@@ -760,13 +760,16 @@ div.opt { cursor: default; }
 @media (max-width: 760px) { .gh-wall { height: 110px; } .gh-bell { width: 64px; } .gh-sign { font-size: 20px; } .gh { --sw: 96px !important; } }
 .gh-bd .gboard .gb-txt { font-size: clamp(18px, 15cqw, 56px); line-height: 1.1; }
 .gh-bd .gboard .stk { font-size: 18px; }
+.art-loading { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--bg, #f6efe0); font-size: 26px; color: #5a4634; text-align: center; padding: 20px; }
+.art-loading small { font-size: 18px; opacity: .75; }
+.ld-ring { width: 64px; height: 64px; border-radius: 50%; border: 8px solid rgba(90, 70, 52, .15); border-top-color: #f2a33a; animation: ldspin .9s linear infinite; }
+@keyframes ldspin { to { transform: rotate(360deg); } }
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="config.js"></script>
-<script src="characters.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -1168,7 +1171,19 @@ const AV_PALETTE = ['#2b1d14', '#5a3825', '#8a5a3b', '#c98a4b', '#e8c170', '#fff
 const SKIN_TONES = ['#ffe8d6', '#f6d2b5', '#f2c9a8', '#e8b48c', '#d49a6a', '#b97a4e', '#8d5a3b', '#6b4430'];
 const EYE_COLORS = ['#3b2a20', '#1e1e24', '#5a3825', '#2f6fdb', '#2fa88a', '#8a4fd6', '#d6486e', '#e0a030'];
 
-function artLoad() {
+/* characters.js는 화면을 막지 않게 따로 불러옴 (처음 한 번만 오래 걸리고, 그다음부터는 브라우저에 저장된 것을 씀) */
+function artScript() {
+  if (window.RV_ART) return Promise.resolve(true);
+  return new Promise(res => {
+    const sc = document.createElement('script'); let done = false;
+    const fin = ok => { if (!done) { done = true; res(ok); } };
+    sc.src = 'characters.js'; sc.async = true; sc.onload = () => fin(!!window.RV_ART); sc.onerror = () => fin(false);
+    setTimeout(() => fin(!!window.RV_ART), 60000); // 1분이 지나도 안 오면 간단한 그림으로 시작
+    document.head.appendChild(sc);
+  });
+}
+async function artLoad() {
+  await artScript();
   return new Promise(res => {
     const A = window.RV_ART;
     if (!A) return res(false);
@@ -1180,9 +1195,7 @@ function artLoad() {
         const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
         const x = c.getContext('2d'); x.drawImage(im, 0, 0);
         if (!asTint) return r(c);
-        const id = x.getImageData(0, 0, im.width, im.height);
-        if (norm) artNormTint(id);
-        r(id);
+        c._norm = !!norm; r(c); // 색칠용 밝기 지도는 처음 쓸 때 픽셀을 읽어요 (시작이 빨라지게)
       };
       im.onerror = () => r(null);
       im.src = src;
@@ -1213,7 +1226,8 @@ function hexRgb(h) { const n = parseInt(String(h || '#888888').replace('#', '').
 function artTinted(key, color) {
   const ck = key + '|' + color;
   if (ART.cache.has(ck)) return ART.cache.get(ck);
-  const src = ART.tint[key]; if (!src) return null;
+  let src = ART.tint[key]; if (!src) return null;
+  if (src.getContext) { const cv = src; src = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height); if (cv._norm) artNormTint(src); ART.tint[key] = src; }
   const [cr, cg, cb] = hexRgb(color);
   const out = new ImageData(src.width, src.height), s = src.data, d = out.data;
   // 아주 밝은 색(흰색 등)은 그림자가 보이게 기준을 살짝 낮춤
@@ -2534,7 +2548,10 @@ async function boot() {
     document.body.prepend(b);
     $('#resetLocal').onclick = () => { Object.keys(localStorage).filter(k => k.startsWith('rvlocal_') || k === 'rv_me').forEach(k => localStorage.removeItem(k)); location.reload(); };
   }
+  const ld = document.createElement('div'); ld.className = 'art-loading'; ld.innerHTML = `<div class="ld-ring"></div><b>캐릭터 그림을 불러오는 중이에요</b><small>처음 한 번만 조금 걸려요. 잠시만 기다려 주세요!</small>`;
+  document.body.appendChild(ld);
   try { await artLoad(); } catch (e) { console.warn('캐릭터 그림을 불러오지 못했어요', e); }
+  ld.remove();
   await bankLoad();
   if (!(await tryAutoResume())) startScreen();
 }
