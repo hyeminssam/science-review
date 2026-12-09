@@ -1788,19 +1788,44 @@ function classSelect() {
   $('#back').onclick = startScreen;
   $$('.cls').forEach(b => b.onclick = () => classMenu(+b.dataset.c));
 }
+/* 서버 오류를 선생님이 알아볼 수 있게 설명 */
+function explainDbError(e) {
+  const m = String((e && (e.message || e)) || ''), c = String((e && e.code) || '');
+  if (c === '42P01' || c === 'PGRST205' || /does not exist|could not find the table|schema cache/i.test(m))
+    return 'Supabase에 게임용 표(rv_session 등)가 없어요. Supabase → SQL Editor에서 setup.sql 전체를 붙여 넣고 Run 하세요. (teacher-password.sql만 실행하면 이렇게 돼요)';
+  if (c === '42501' || /permission denied|row-level security/i.test(m))
+    return 'Supabase 권한 설정이 막혀 있어요. setup.sql 전체를 한 번 더 실행하세요(권한 설정이 다시 들어가요).';
+  if (/invalid api key|jwt|apikey/i.test(m) || c === '401')
+    return 'config.js의 SUPABASE_ANON_KEY가 맞지 않아요. Supabase → Project Settings → API의 anon public 키를 다시 복사해 넣으세요.';
+  if (/failed to fetch|networkerror|load failed/i.test(m))
+    return '서버에 연결하지 못했어요. 인터넷 연결과 config.js의 SUPABASE_URL을 확인하세요. Supabase 무료 프로젝트가 일시 정지(Paused)되었으면 Supabase 대시보드에서 Restore 하세요.';
+  return '서버 오류가 났어요. 잠시 뒤 다시 시도해 보세요.';
+}
+function dbErrorCard(e, retry, back) {
+  console.error(e);
+  app().innerHTML = `<div class="card narrow"><h2>${ic('warn')} 다음 화면을 열지 못했어요</h2><p class="big-p">${esc(explainDbError(e))}</p>
+    <p class="small-p">오류 내용: ${esc((e && (e.code ? e.code + ' ' : '') + (e.message || e)) || '')}</p>
+    <div class="row end"><button class="btn sec" id="eBack">${ic('back')} 뒤로</button><button class="btn" id="eRetry">${ic('refresh')} 다시 시도</button></div></div>`;
+  $('#eBack').onclick = back; $('#eRetry').onclick = retry;
+}
 async function classMenu(cls) {
-  const sess = await findActiveSession(cls);
+  app().innerHTML = `<div class="card narrow center"><h2>${cls}반</h2><p class="big-p">불러오는 중...</p></div>`;
+  let sess;
+  try { sess = await findActiveSession(cls); } catch (e) { dbErrorCard(e, () => classMenu(cls), classSelect); return; }
   app().innerHTML = `<div class="card narrow"><h2>${cls}반</h2>
     ${sess ? `<p class="big-p">진행 중인 게임이 있어요. (${new Date(sess.created_at).toLocaleString('ko-KR')})</p><button class="btn huge" id="cont">${ic('play')} 이어서 하기</button>` : ''}
     <button class="btn ${sess ? 'sec' : 'huge'}" id="new">${ic('sparkle')} 새 게임 열기</button>
     <div class="row end"><button class="btn sec" id="back">${ic('back')} 반 다시 고르기</button></div></div>`;
   $('#back').onclick = classSelect;
-  if (sess) $('#cont').onclick = () => openTeacher(sess);
+  if (sess) $('#cont').onclick = () => openTeacher(sess).catch(e => dbErrorCard(e, () => classMenu(cls), classSelect));
   $('#new').onclick = async () => {
     if (sess && !(await confirmBox('진행 중인 게임을 끝내고 새 게임을 열까요?<br>(이전 점수는 이어지지 않아요)'))) return;
-    await DB.update('rv_session', { class_no: cls, active: true }, { active: false, updated_at: nowIso() });
-    const s = await DB.insert('rv_session', { class_no: cls, stage: 'lobby', phase: 'ready', q_index: 0, stage_data: {}, active: true, updated_at: nowIso() });
-    openTeacher(s);
+    $('#new').disabled = true;
+    try {
+      await DB.update('rv_session', { class_no: cls, active: true }, { active: false, updated_at: nowIso() });
+      const s = await DB.insert('rv_session', { class_no: cls, stage: 'lobby', phase: 'ready', q_index: 0, stage_data: {}, active: true, updated_at: nowIso() });
+      await openTeacher(s);
+    } catch (e) { dbErrorCard(e, () => classMenu(cls), classSelect); }
   };
 }
 async function openTeacher(sess) {
@@ -1975,6 +2000,8 @@ async function boot() {
   }
   if (!(await tryAutoResume())) startScreen();
 }
+
+window.addEventListener('unhandledrejection', ev => { const e = ev.reason; if (e && (e.code || /fetch|supabase|relation|permission/i.test(String(e.message || '')))) toast(explainDbError(e), 'bad'); });
 
 /* =========================================================
    공통: 문제 보기
