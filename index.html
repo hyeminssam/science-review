@@ -341,6 +341,56 @@ div.opt { cursor: default; }
 
 .lv .dot { flex: none; width: 14px; height: 14px; }
 
+/* ---- 최종 순위 발표 (화면 가득) ---- */
+.fin-ov { position: fixed; inset: 0; z-index: 5000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; overflow: hidden; text-align: center;
+  background: radial-gradient(circle at 50% 42%, #fff7dc 0, #ffd98a 42%, #f4a261 100%); }
+.fin-ov::before { content: ''; position: absolute; left: 50%; top: 45%; width: 260vmax; height: 260vmax; margin: -130vmax 0 0 -130vmax;
+  background: repeating-conic-gradient(rgba(255, 255, 255, .32) 0 9deg, rgba(255, 255, 255, 0) 9deg 18deg); animation: finspin 40s linear infinite; }
+.fin-ov > * { position: relative; z-index: 1; }
+.fin-ov.drum { background: radial-gradient(circle at 50% 40%, #6a5590 0, #2e2545 72%); }
+.fin-ov.drum::before { background: repeating-conic-gradient(rgba(255, 255, 255, .06) 0 9deg, rgba(255, 255, 255, 0) 9deg 18deg); animation-duration: 12s; }
+.fin-ov.show.one { background: radial-gradient(circle at 50% 42%, #fffbe6 0, #ffe17a 40%, #f2b33d 100%); }
+.fin-ov.fpodv { background: radial-gradient(circle at 50% 30%, #fff7dc 0, #ffe3a6 50%, #f6b27a 100%); justify-content: flex-start; padding-top: 4vh; }
+@keyframes finspin { to { transform: rotate(360deg); } }
+.fin-q { font-family: var(--display); font-size: clamp(64px, 12vw, 180px); color: #fff; text-shadow: 0 8px 0 rgba(0, 0, 0, .25); animation: finpulse 0.5s ease-in-out infinite alternate; }
+.fin-q.sm { font-size: clamp(34px, 7vw, 64px); animation: none; }
+.fin-q.sm.dark { color: var(--ink); text-shadow: none; }
+@keyframes finpulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+.fin-drum svg { width: clamp(90px, 14vw, 180px); height: auto; color: #ffd98a; animation: finshake .12s linear infinite alternate; }
+@keyframes finshake { from { transform: rotate(-6deg) translateY(-3px); } to { transform: rotate(6deg) translateY(3px); } }
+.fin-rank { font-family: var(--display); font-size: clamp(80px, 14vw, 210px); line-height: 1; color: #fff; display: inline-flex; align-items: center; gap: .1em;
+  text-shadow: 0 0 0 #000, 5px 5px 0 #c0701f, -3px -3px 0 #c0701f, 3px -3px 0 #c0701f, -3px 3px 0 #c0701f, 0 14px 0 rgba(90, 50, 20, .3); animation: finpop .7s cubic-bezier(.3, 1.7, .5, 1) both; }
+.fin-rank svg { width: .8em; height: .8em; color: #f2b21c; stroke-width: 2.6; filter: drop-shadow(0 4px 0 #c0701f); }
+.fin-rank.gold { color: #fff6c2; }
+@keyframes finpop { from { transform: scale(.2) rotate(-12deg); opacity: 0; } }
+.fin-who { display: flex; gap: 4vw; justify-content: center; align-items: flex-end; flex-wrap: wrap; }
+.fin-p { display: flex; flex-direction: column; align-items: center; gap: 10px; animation: finpop .8s cubic-bezier(.3, 1.6, .5, 1) both; }
+.fin-av canvas { filter: drop-shadow(0 10px 0 rgba(90, 60, 30, .25)); }
+.fin-name { font-family: var(--display); font-size: clamp(36px, 5.5vw, 80px); color: var(--ink); background: #fffdf6; border: 5px solid #5a4634; border-radius: 999px; padding: 4px 44px; box-shadow: 0 8px 0 rgba(90, 60, 30, .3); }
+.fin-score { font-family: var(--display); font-size: clamp(28px, 3.6vw, 52px); color: #8a4b12; }
+.fin-next { position: absolute !important; right: 3vw; bottom: 4vh; left: auto !important; width: auto !important; font-size: 30px; padding: 14px 36px; }
+.fin-title { font-family: var(--display); font-size: clamp(44px, 6vw, 80px); color: #8a4b12; margin: 0 0 2vh; display: flex; gap: 16px; align-items: center; }
+.fin-title svg { width: .9em; height: .9em; }
+.fpodium { display: flex; align-items: flex-end; justify-content: center; gap: 2vw; width: min(1200px, 94vw); }
+.fpod { flex: 1; display: flex; flex-direction: column; align-items: center; animation: finpop .8s cubic-bezier(.3, 1.6, .5, 1) both; }
+.fpod.first { animation-delay: .4s; } .fpod.third { animation-delay: .2s; }
+.fpod-who { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
+.fpod-who > div { display: flex; flex-direction: column; align-items: center; }
+.fpod-who.many b { font-size: clamp(16px, 1.7vw, 24px); padding: 2px 10px; }
+.fpod-who b { font-family: var(--display); font-size: clamp(22px, 2.6vw, 38px); background: #fffdf6; border: 3px solid #5a4634; border-radius: 999px; padding: 2px 18px; }
+.fpod-who span { font-family: var(--display); font-size: clamp(18px, 2vw, 28px); color: #8a4b12; }
+.fpod-base { width: 100%; font-family: var(--display); font-size: clamp(40px, 5vw, 70px); color: #fff; display: flex; align-items: flex-start; justify-content: center; gap: 6px; padding-top: 14px; border-radius: 26px 26px 0 0; border: 4px solid #5a4634; border-bottom: none; }
+.fpod-base svg { width: .8em; height: .8em; }
+.fpod.first .fpod-base { height: 22vh; background: linear-gradient(#f6cf5a, #e2a92e); }
+.fpod.second .fpod-base { height: 15vh; background: linear-gradient(#c9d3dc, #9fb0bf); }
+.fpod.third .fpod-base { height: 10vh; background: linear-gradient(#e6a77a, #c97f4e); }
+.fin-rest { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin-top: 2vh; font-family: var(--display); font-size: clamp(22px, 2.4vw, 32px); }
+.fin-rest span { background: rgba(255, 253, 246, .9); border: 3px solid #c9a77c; border-radius: 999px; padding: 4px 20px; }
+.fin-me { background: radial-gradient(circle, #fff7dc 0, #ffd98a 70%); }
+.fin-me .fin-rank { font-size: clamp(70px, 16vw, 150px); }
+.bob { animation: bob 1.2s ease-in-out infinite; }
+.snd-tg { display: flex; gap: 8px; flex-wrap: wrap; }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -403,6 +453,11 @@ const ICONS = {
   key: '<circle cx="8" cy="14" r="3.8"/><path d="M10.7 11.3L19 3.5M16 6.5l2.5 2.5M14 8.5l2 2"/>',
   heart: '<path d="M12 19.5s-7.5-4.4-7.5-9.6A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 2.3c0 5.2-7.5 9.6-7.5 9.6z"/>',
   medal: '<circle cx="12" cy="14.5" r="5"/><path d="M9 9.8L6.5 3.5h4L12 7l1.5-3.5h4L15 9.8"/>',
+  music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  musicOff: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3.5 3.5l17 17"/>',
+  speaker: '<path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',
+  mute: '<path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16.5 10l4 4M20.5 10l-4 4"/>',
+  crown: '<path d="M4 18.5h16M5 16l-1.5-9 5 4L12 5l3.5 6 5-4L19 16z"/>',
   drum: '<ellipse cx="12" cy="9" rx="7" ry="3"/><path d="M5 9v6c0 1.7 3.1 3 7 3s7-1.3 7-3V9"/><path d="M8 3.5l3 4M16 3.5l-3 4"/>'
 };
 function ic(name, cls = '') {
@@ -1114,6 +1169,184 @@ function totalsFromAnswers(answers) {
 }
 
 /* =========================================================
+   소리: 배경 음악 + 효과음 (모두 코드로 직접 만든 소리, 외부 음원 없음)
+   ========================================================= */
+const SND = { ctx: null, role: 's', cur: null, want: null, timer: null, step: 0, next: 0, bgmBus: null, sfxBus: null, noiseBuf: null };
+function sndPref(kind) {
+  const def = SND.role === 't' ? true : kind === 'sfx';
+  try { const v = localStorage.getItem(`rv_snd_${kind}_${SND.role}`); return v == null ? def : v === '1'; } catch (e) { return def; }
+}
+function sndSetPref(kind, on) {
+  try { localStorage.setItem(`rv_snd_${kind}_${SND.role}`, on ? '1' : '0'); } catch (e) { }
+  if (kind === 'bgm') { if (on) bgmPlay(SND.want, true); else bgmStop(); }
+}
+function sndCtx() {
+  if (SND.ctx) { if (SND.ctx.state === 'suspended') SND.ctx.resume().catch(() => { }); return SND.ctx; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  const c = SND.ctx = new AC();
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(c.destination);
+  SND.bgmBus = c.createGain(); SND.bgmBus.gain.value = 0.15; SND.bgmBus.connect(comp);
+  SND.sfxBus = c.createGain(); SND.sfxBus.gain.value = 0.5; SND.sfxBus.connect(comp);
+  const n = c.sampleRate, b = c.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; SND.noiseBuf = b;
+  return c;
+}
+// 브라우저는 화면을 한 번 눌러야 소리를 낼 수 있어요
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { const had = !!SND.ctx; sndCtx(); if (!had && SND.want) bgmPlay(SND.want, true); }, { passive: true }));
+
+/* ---------- 소리 재료 ---------- */
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function tone(f, t, dur, o = {}) {
+  const c = SND.ctx, osc = c.createOscillator(), g = c.createGain();
+  osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
+  if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.slide || dur));
+  if (o.detune) osc.detune.value = o.detune;
+  const peak = o.gain == null ? 0.3 : o.gain, a = o.a || 0.005, r = o.r || Math.min(0.3, dur * 0.6);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.setValueAtTime(peak, t + Math.max(a, dur - r)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  let node = g;
+  if (o.lp) { const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(o.lp, t); if (o.lpTo) fl.frequency.exponentialRampToValueAtTime(o.lpTo, t + dur); g.connect(fl); node = fl; }
+  osc.connect(g); node.connect(o.bus || SND.sfxBus); osc.start(t); osc.stop(t + dur + 0.02);
+}
+function noise(t, dur, o = {}) {
+  const c = SND.ctx, src = c.createBufferSource(), g = c.createGain(), fl = c.createBiquadFilter();
+  src.buffer = SND.noiseBuf; fl.type = o.ft || 'highpass'; fl.frequency.setValueAtTime(o.f || 5000, t); if (o.fTo) fl.frequency.exponentialRampToValueAtTime(o.fTo, t + dur); fl.Q.value = o.q || 0.7;
+  const peak = o.gain == null ? 0.2 : o.gain;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + (o.a || 0.002)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(fl); fl.connect(g); g.connect(o.bus || SND.sfxBus); src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.02);
+}
+function kick(t, bus, v = 0.7) { tone(150, t, 0.22, { to: 45, slide: 0.16, gain: v, bus }); }
+function snare(t, bus, v = 0.25) { noise(t, 0.16, { ft: 'bandpass', f: 1900, gain: v, bus }); tone(190, t, 0.08, { gain: v * 0.6, type: 'triangle', bus }); }
+function hat(t, bus, v = 0.07) { noise(t, 0.04, { f: 7500, gain: v, bus }); }
+function brass(notes, t, dur, gain = 0.12, bus) {
+  notes.forEach(m => [-8, 8].forEach(dt => tone(mtof(m), t, dur, { type: 'sawtooth', detune: dt, gain, a: 0.02, r: Math.min(0.25, dur * 0.5), lp: 900, lpTo: dur > 0.4 ? 2600 : 2000, bus })));
+}
+function crash(t, dur = 1.6, v = 0.18) { noise(t, dur, { f: 4500, gain: v }); }
+
+/* ---------- 효과음 ---------- */
+function sfx(name) {
+  if (!sndPref('sfx')) return;
+  const c = sndCtx(); if (!c || c.state !== 'running') return;
+  const t = c.currentTime + 0.01;
+  switch (name) {
+    case 'click': tone(900, t, 0.05, { type: 'triangle', gain: 0.12, to: 1300, slide: 0.04 }); break;
+    case 'pop': tone(500, t, 0.09, { gain: 0.25, to: 1100 }); break;
+    case 'correct': [1047, 1319, 1568, 2093].forEach((f, k) => tone(f, t + k * 0.07, 0.22, { type: 'triangle', gain: 0.2 })); break;
+    case 'wrong': tone(240, t, 0.18, { type: 'sawtooth', gain: 0.16, to: 200, lp: 1100 }); tone(200, t + 0.2, 0.32, { type: 'sawtooth', gain: 0.16, to: 120, lp: 900 }); break;
+    case 'tick': tone(1600, t, 0.04, { type: 'square', gain: 0.07 }); break;
+    case 'tock': tone(1000, t, 0.06, { type: 'square', gain: 0.09 }); break;
+    case 'reveal': tone(400, t, 0.3, { gain: 0.16, to: 1600 }); [1319, 1760].forEach((f, k) => tone(f, t + 0.28 + k * 0.08, 0.35, { type: 'triangle', gain: 0.18 })); break;
+    case 'stage': noise(t, 0.5, { ft: 'bandpass', f: 600, fTo: 4000, q: 2, gain: 0.25 }); [784, 1047, 1319].forEach((f, k) => tone(f, t + 0.35 + k * 0.08, 0.3, { type: 'triangle', gain: 0.18 })); break;
+    case 'coin': tone(988, t, 0.07, { type: 'square', gain: 0.08 }); tone(1319, t + 0.07, 0.16, { type: 'square', gain: 0.08 }); break;
+    case 'star': [1047, 1319, 1568, 2093, 2637].forEach((f, k) => tone(f, t + k * 0.04, 0.14, { type: 'square', gain: 0.06 })); break;
+    case 'bonk': tone(180, t, 0.18, { gain: 0.4, to: 55 }); noise(t, 0.08, { ft: 'lowpass', f: 700, gain: 0.25 }); break;
+    case 'chest': noise(t, 0.6, { f: 6000, gain: 0.08 }); [1047, 1319, 1568, 2093, 2637].forEach((f, k) => tone(f, t + k * 0.06, 0.4, { type: 'triangle', gain: 0.15 })); break;
+    case 'key': [2093, 2637].forEach((f, k) => tone(f, t + 0.45 + k * 0.12, 0.3, { gain: 0.16 })); break;
+    case 'door': tone(80, t, 0.7, { type: 'sawtooth', gain: 0.12, to: 150, lp: 500 }); noise(t + 0.65, 0.25, { ft: 'lowpass', f: 300, gain: 0.4 }); tone(70, t + 0.65, 0.3, { gain: 0.4, to: 40 }); break;
+    case 'locked': tone(140, t, 0.08, { type: 'square', gain: 0.12, lp: 600 }); tone(140, t + 0.12, 0.08, { type: 'square', gain: 0.12, lp: 600 }); break;
+    case 'slime': tone(420, t, 0.35, { gain: 0.3, to: 90 }); noise(t, 0.2, { ft: 'lowpass', f: 900, gain: 0.2 }); break;
+    case 'throw': noise(t, 0.7, { ft: 'lowpass', f: 1800, fTo: 300, gain: 0.25 }); break;
+    case 'lose': [[392, 370], [370, 349], [349, 311]].forEach(([a, b], k) => tone(a, t + k * 0.32, k === 2 ? 0.7 : 0.3, { type: 'sawtooth', gain: 0.12, to: b, lp: 1200 })); break;
+    case 'buzzer': tone(330, t, 0.25, { type: 'square', gain: 0.12, lp: 1500 }); tone(330, t + 0.32, 0.45, { type: 'square', gain: 0.12, lp: 1500 }); break;
+    case 'fanfare': fanfare(t, false); break;
+    case 'fanfareBig': fanfare(t, true); break;
+    case 'drumroll': drumroll(t, 2.2); break;
+    case 'cheer': for (let k = 0; k < 14; k++) tone(1200 + Math.random() * 1600, t + Math.random() * 0.9, 0.12, { type: 'triangle', gain: 0.05 }); noise(t, 1.3, { ft: 'bandpass', f: 2500, gain: 0.06, a: 0.2 }); break;
+  }
+}
+/* 빠-바-밤! */
+function fanfare(t, big) {
+  const s = 0.15;
+  if (big) {
+    brass([67, 71, 74], t, s, 0.1); brass([67, 71, 74], t + s, s, 0.1); brass([67, 71, 74], t + 2 * s, s, 0.1);
+    brass([72, 76, 79, 84], t + 3 * s, 1.6, 0.11); kick(t + 3 * s, SND.sfxBus, 0.9); crash(t + 3 * s, 2.2, 0.22);
+    [84, 88, 91, 96].forEach((m, k) => tone(mtof(m), t + 3 * s + 0.2 + k * 0.09, 0.5, { type: 'triangle', gain: 0.1 }));
+    for (let k = 0; k < 3; k++) snare(t + k * s, SND.sfxBus, 0.3);
+  } else {
+    brass([67, 71, 74], t, s, 0.11); brass([67, 71, 74], t + s, s, 0.11);
+    brass([72, 76, 79], t + 2 * s, 1.1, 0.12); kick(t + 2 * s, SND.sfxBus, 0.8); crash(t + 2 * s, 1.5, 0.16);
+    snare(t, SND.sfxBus, 0.28); snare(t + s, SND.sfxBus, 0.28);
+  }
+}
+function drumroll(t, dur) {
+  const n = Math.floor(dur / 0.045);
+  for (let k = 0; k < n; k++) { const u = k / n; noise(t + k * 0.045, 0.07, { ft: 'bandpass', f: 1700, gain: 0.08 + u * 0.22 }); }
+  tone(90, t, dur, { gain: 0.15, a: dur * 0.8, type: 'triangle' });
+}
+
+/* ---------- 배경 음악 (4마디 반복, 8분음표 단위) ---------- */
+const SONGS = {
+  lobby: { bpm: 108, drums: 'light', chords: [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], bass: [48, 45, 41, 43],
+    lead: [72, 0, 76, 0, 79, 0, 76, 0, 72, 0, 76, 0, 81, 0, 79, 0, 77, 0, 81, 0, 79, 0, 77, 0, 74, 0, 76, 0, 79, 0, 0, 0] },
+  game: { bpm: 138, drums: 'full', chords: [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]], bass: [48, 43, 45, 41],
+    lead: [76, 0, 79, 76, 72, 74, 76, 0, 74, 0, 79, 74, 71, 72, 74, 0, 72, 74, 76, 72, 69, 0, 72, 76, 77, 76, 74, 72, 74, 0, 0, 0] },
+  adventure: { bpm: 126, drums: 'full', chords: [[62, 65, 69], [60, 64, 67], [58, 62, 65], [60, 64, 67]], bass: [50, 48, 46, 48],
+    lead: [74, 0, 72, 69, 0, 69, 72, 74, 76, 0, 74, 72, 0, 67, 72, 0, 74, 77, 76, 74, 70, 0, 74, 0, 72, 0, 76, 0, 79, 0, 0, 0] },
+  tense: { bpm: 96, drums: 'tick', chords: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]], bass: [45, 41, 48, 43], lead: null }
+};
+function bgmPlay(name, force) {
+  SND.want = name || null;
+  if (!name || !sndPref('bgm')) { bgmStop(true); return; }
+  if (SND.cur === name && SND.timer && !force) return;
+  const c = sndCtx(); if (!c) return;
+  bgmStop(true); SND.want = name;
+  SND.cur = name; SND.step = 0; SND.next = c.currentTime + 0.1;
+  SND.bgmBus.gain.cancelScheduledValues(c.currentTime); SND.bgmBus.gain.setValueAtTime(0.15, c.currentTime);
+  SND.timer = setInterval(bgmTick, 60);
+}
+function bgmStop(keepWant) {
+  if (!keepWant) SND.want = null;
+  clearInterval(SND.timer); SND.timer = null; SND.cur = null;
+  if (SND.ctx && SND.bgmBus) { const t = SND.ctx.currentTime; SND.bgmBus.gain.cancelScheduledValues(t); SND.bgmBus.gain.setValueAtTime(SND.bgmBus.gain.value, t); SND.bgmBus.gain.linearRampToValueAtTime(0.0001, t + 0.3); }
+}
+function bgmTick() {
+  const c = SND.ctx, song = SONGS[SND.cur]; if (!c || !song || c.state !== 'running') return;
+  const st = 60 / song.bpm / 2, B = SND.bgmBus;
+  if (B.gain.value < 0.01) { B.gain.cancelScheduledValues(c.currentTime); B.gain.setValueAtTime(0.15, c.currentTime); }
+  while (SND.next < c.currentTime + 0.25) {
+    const t = SND.next, k = SND.step % 32, bar = Math.floor(k / 8), s = k % 8, loop = Math.floor(SND.step / 32);
+    const ch = song.chords[bar], root = song.bass[bar];
+    // 베이스
+    if ([0, 3, 4, 6].includes(s)) tone(mtof(s === 4 ? root + 12 : root), t, st * 0.9, { type: 'triangle', gain: 0.55, bus: B });
+    // 코드 (뒷박)
+    if (s % 2 === 1 && song.drums !== 'tick') ch.forEach(m => tone(mtof(m), t, st * 0.7, { type: 'triangle', gain: 0.09, bus: B }));
+    if (song.drums === 'tick' && s % 4 === 0) ch.forEach(m => tone(mtof(m), t, st * 3.5, { type: 'sine', gain: 0.07, a: 0.1, bus: B }));
+    // 멜로디 (두 번째 바퀴는 한 옥타브 위 장식)
+    const m = song.lead && song.lead[k];
+    if (m) { tone(mtof(m), t, st * 0.85, { type: 'square', gain: 0.07, lp: 2600, bus: B }); if (loop % 2) tone(mtof(m + 12), t, st * 0.6, { type: 'triangle', gain: 0.04, bus: B }); }
+    // 북
+    if (song.drums === 'full') { if (s === 0 || s === 4 || (s === 7 && bar === 3)) kick(t, B, 0.6); if (s === 2 || s === 6) snare(t, B, 0.18); hat(t, B, s % 2 ? 0.05 : 0.08); }
+    else if (song.drums === 'light') { if (s === 0) kick(t, B, 0.5); if (s === 4) snare(t, B, 0.12); if (s % 2) hat(t, B, 0.05); }
+    else { hat(t, B, 0.06); if (s === 0) kick(t, B, 0.45); }
+    SND.next += st; SND.step++;
+  }
+}
+/* 단계에 맞는 음악 고르기 */
+function bgmForSession(s) {
+  if (!s) return null;
+  const st = STAGE_BY_ID[s.stage] || STAGES[0];
+  if (st.type === 'final') return null;
+  if (st.type === 'lobby') return 'lobby';
+  if (st.type === 'golden') return s.phase === 'question' || s.phase === 'closed' ? 'tense' : 'lobby';
+  if (st.type === 'escape') return s.phase === 'play' ? 'adventure' : 'lobby';
+  if (st.type === 'quiz') return s.phase === 'question' ? 'game' : 'lobby';
+  return s.phase === 'play' ? 'game' : 'lobby';
+}
+/* 버튼 누르는 소리 */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn, .chip, .opt, .padbtn'); if (b && !b.disabled) sfx('click'); }, true);
+/* 남은 시간 째깍 소리 */
+function sndCountdown(prevRef, left) {
+  const sec = Math.ceil(left);
+  if (sec !== prevRef.v && sec <= 5 && sec >= 1) sfx(sec === 1 ? 'tock' : 'tick');
+  prevRef.v = sec;
+}
+function soundToggles(cls = '') {
+  return `<div class="snd-tg ${cls}"><button class="btn sec small" data-snd="bgm">${ic(sndPref('bgm') ? 'music' : 'musicOff')} 배경 음악 ${sndPref('bgm') ? '켜짐' : '꺼짐'}</button><button class="btn sec small" data-snd="sfx">${ic(sndPref('sfx') ? 'speaker' : 'mute')} 효과음 ${sndPref('sfx') ? '켜짐' : '꺼짐'}</button></div>`;
+}
+function bindSoundToggles(root, after) {
+  $$('[data-snd]', root).forEach(b => b.onclick = () => { const k = b.dataset.snd; sndSetPref(k, !sndPref(k)); if (after) after(); });
+}
+
+/* =========================================================
    공통 도구
    ========================================================= */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1312,6 +1545,7 @@ async function tryAutoResume() {
    학생: 게임 화면
    ========================================================= */
 async function studentResume(sess, me) {
+  SND.role = 's';
   ST.unsubs.forEach(u => u()); ST.unsubs = [];
   ST.session = sess; ST.me = me; ST.lastKey = ''; loadEscAttempts();
   ST.myAnswers = await DB.select('rv_answer', { player_id: me.id });
@@ -1373,7 +1607,9 @@ function studentMenu() {
     <label class="lbl">새 닉네임 요청 (선생님이 허락해야 바뀌어요)</label>
     <div class="row"><input class="big" id="newNick" maxlength="10" placeholder="새 닉네임"><button class="btn blue dice" id="rnd2">${ic('dice')} 랜덤</button></div>
     <div class="err" id="err2"></div>
-    <div class="row end"><button class="btn" id="sendReq">요청 보내기</button></div>`);
+    <div class="row end"><button class="btn" id="sendReq">요청 보내기</button></div>
+    <label class="lbl">소리</label><div id="sndBox">${soundToggles()}</div>`);
+  const sb = () => { $('#sndBox', m.el).innerHTML = soundToggles(); bindSoundToggles(m.el, sb); }; bindSoundToggles(m.el, sb);
   $('#rnd2', m.el).onclick = () => { $('#newNick', m.el).value = randomNick(); };
   $('#sendReq', m.el).onclick = async () => {
     const n = $('#newNick', m.el).value.trim().replace(/\s+/g, ' ');
@@ -1404,7 +1640,7 @@ function renderStudent(force) {
   const s = ST.session;
   const key = ST.me.avatar ? `${s.stage}|${s.phase}|${s.q_index}` : 'customize';
   if (!force && key === ST.lastKey) return;
-  ST.lastKey = key;
+  ST.lastKey = key; bgmPlay(bgmForSession(s));
   stageClean(); ST.onMyAnswer = null;
   const main = $('#main'); main.innerHTML = '';
   if (!ST.me.avatar) return customizeScreen(main);
@@ -1568,6 +1804,7 @@ async function classMenu(cls) {
   };
 }
 async function openTeacher(sess) {
+  SND.role = 't';
   TC.unsubs.forEach(u => u()); TC.unsubs = [];
   TC.session = sess; TC.key = '';
   document.body.classList.add('teacher-mode');
@@ -1618,6 +1855,8 @@ function renderTeacherTop() {
     <div class="tb-right">
       <button class="btn small yellow" id="rankBtn">${ic('trophy')} 순위판</button>
       <button class="btn small sec" id="mgrBtn">${ic('users')} 학생 관리${reqs ? `<span class="badge">${reqs}</span>` : ''}</button>
+      <button class="btn small sec icon-only" id="bgmBtn" title="배경 음악 켜기/끄기">${ic(sndPref('bgm') ? 'music' : 'musicOff')}</button>
+      <button class="btn small sec icon-only" id="sfxBtn" title="효과음 켜기/끄기">${ic(sndPref('sfx') ? 'speaker' : 'mute')}</button>
       <button class="btn small sec icon-only" id="fsBtn" title="전체 화면">${ic('expand')}</button>
       <button class="btn small sec icon-only" id="exitBtn" title="나가기">${ic('power')}</button>
     </div>`;
@@ -1625,6 +1864,8 @@ function renderTeacherTop() {
     if (b.dataset.s === s.stage) return;
     if (await confirmBox(`'${STAGE_BY_ID[b.dataset.s].name}' 단계로 이동할까요?`)) gotoStage(b.dataset.s);
   });
+  $('#bgmBtn').onclick = () => { sndSetPref('bgm', !sndPref('bgm')); if (sndPref('bgm')) bgmPlay(bgmForSession(TC.session), true); renderTeacherTop(); toast(sndPref('bgm') ? '배경 음악 켜짐' : '배경 음악 꺼짐'); };
+  $('#sfxBtn').onclick = () => { sndSetPref('sfx', !sndPref('sfx')); renderTeacherTop(); toast(sndPref('sfx') ? '효과음 켜짐' : '효과음 꺼짐'); };
   $('#rankBtn').onclick = () => rankingOverlay();
   $('#mgrBtn').onclick = () => managerOverlay();
   $('#fsBtn').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
@@ -1641,7 +1882,8 @@ function renderTeacher(force) {
   const s = TC.session;
   const key = `${s.stage}|${s.phase}|${s.q_index}|${s.stage_data && s.stage_data.round || ''}`;
   if (!force && key === TC.key) return;
-  TC.key = key;
+  if (TC.key && TC.key.split('|')[0] !== s.stage) sfx('stage');
+  TC.key = key; bgmPlay(bgmForSession(s));
   stageClean(); TC.panel = null;
   const main = $('#tMain'); main.innerHTML = '';
   const stage = STAGE_BY_ID[s.stage] || STAGES[0];
@@ -1842,11 +2084,12 @@ function T_quiz(main, stage, s) {
   };
   if (s.phase === 'question') {
     const start = (s.stage_data && s.stage_data.qStart) || Date.now();
-    const tick = () => { const left = q.time - (Date.now() - start) / 1000; const el = $('#tm', main); if (!el) return; el.textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5); if (left <= 0) reveal(); };
+    const cd = { v: null };
+    const tick = () => { const left = q.time - (Date.now() - start) / 1000; const el = $('#tm', main); if (!el) return; el.textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5); sndCountdown(cd, left); if (left <= 0) reveal(); };
     tick(); const iv = setInterval(tick, 250); onStageClean(() => clearInterval(iv));
     $('#ctrl', main).innerHTML = `<button class="btn" id="rv">정답 공개</button>`; $('#rv', main).onclick = reveal;
   } else {
-    $('#tm', main).innerHTML = ic('check');
+    $('#tm', main).innerHTML = ic('check'); sfx('reveal');
     $$('.opt', main).forEach(o => o.classList.add(+o.dataset.k === q.a ? 'correct' : 'dim'));
     const last = i >= qs.length - 1;
     $('#ctrl', main).innerHTML = last ? nextStageBtn() : `<button class="btn" id="nx">다음 문제 ${ic('next')}</button>`;
@@ -1870,7 +2113,7 @@ function S_quiz(main, stage, s) {
         ${m && m.correct ? `${order ? `<p class="big-p">정답자 중 <b>${order.k}번째</b>로 맞혔어요!</p>` : ''}<div class="res-pts">${m.points ? '+' + m.points + '점' : '점수 계산 중...'}</div>` : ''}
         <p class="big-p">정답: <b>${esc(right)}</b></p><div class="exp">${ic('bulb')}<div>${esc(q.exp)}</div></div></div>`;
     };
-    draw();
+    draw(); { const m0 = myAnswer(stage.id, q.id); sfx(m0 && m0.correct ? 'correct' : 'wrong'); }
     ST.onMyAnswer = row => { if (row.stage === stage.id && row.qid === q.id) draw(); };
     if (mine && mine.correct) myCorrectOrder(stage.id, q.id).then(o => { order = o; if (ST.session.phase === 'reveal' && ST.session.q_index === i) draw(); }).catch(() => { });
     return;
@@ -1884,11 +2127,11 @@ function S_quiz(main, stage, s) {
     <div class="q-head"><span class="pill">${stage.icon} ${i + 1} / ${qs.length}</span><div class="timer" id="tm"></div></div>
     <div class="q-text">${qTextHtml(q)}</div>${q.img ? `<div class="q-img">${q.img}</div>` : ''}
     <div class="opts ${q.type === 'ox' ? 'ox' : ''}">${q.opts.map((o, k) => { const st = optStyle(q, k); return `<button class="opt" data-k="${k}" style="--c:${st.c};--cd:${st.cd}"><span class="shape">${st.s}</span><span class="ot">${esc(o)}</span></button>`; }).join('')}</div></div>`;
-  let done = false;
+  let done = false; const cd = { v: null };
   const left = () => q.time - (performance.now() - ST.qStart[q.id]) / 1000;
   const tick = () => {
     const l = left(), el = $('#tm', main); if (!el) return;
-    el.textContent = Math.max(0, Math.ceil(l)); el.classList.toggle('low', l <= 5);
+    el.textContent = Math.max(0, Math.ceil(l)); el.classList.toggle('low', l <= 5); if (!done) sndCountdown(cd, l);
     if (l <= 0 && !done) { done = true; $$('.opt', main).forEach(b => b.disabled = true); el.innerHTML = ic('clock'); }
   };
   tick(); const iv = setInterval(tick, 200); onStageClean(() => clearInterval(iv));
@@ -1897,7 +2140,7 @@ function S_quiz(main, stage, s) {
     const k = +b.dataset.k;
     const correct = k === q.a;
     const pts = 0; // 점수는 정답 공개 때 맞힌 순서로 매겨져요 (미리 점수가 보이면 정답이 새어 나가요)
-    $$('.opt', main).forEach(x => x.disabled = true); b.classList.add('picked');
+    $$('.opt', main).forEach(x => x.disabled = true); b.classList.add('picked'); sfx('pop');
     await submitAnswer(stage.id, q.id, k, correct, pts);
     if (ST.session.stage === stage.id && ST.session.q_index === i && ST.session.phase === 'question') waiting(k);
   });
@@ -1990,12 +2233,12 @@ function runCatch(host, avatar, onEnd) {
       for (const it of items) {
         it.vy += g * dt; it.y += it.vy * dt; it.rot += it.spin * dt;
         if (!it.done && it.y > 368 && it.y < 402 && Math.abs(it.x - px) < 58) {
-          it.done = true; const v = it.e === 'star' ? 30 : it.e === 'rock' ? -20 : 10; score += v;
+          it.done = true; const v = it.e === 'star' ? 30 : it.e === 'rock' ? -20 : 10; score += v; sfx(it.e === 'star' ? 'star' : it.e === 'rock' ? 'bonk' : 'coin');
           pops.push({ x: it.x, y: 360, v, life: 0.9 });
         }
       }
       items = items.filter(it => !it.done && it.y < 520);
-      if (t >= CATCH_SECONDS) { phase = 'end'; finish(); }
+      if (t >= CATCH_SECONDS) { phase = 'end'; sfx('buzzer'); finish(); }
     }
     for (const it of items) drawCatchItem(ctx, it);
     // 캐릭터 + 바구니
@@ -2257,7 +2500,7 @@ function runCurling(host, o) {
   const enqueue = fn => (queue = queue.then(fn).catch(e => console.error(e)));
   function doThrow(shot) {
     if (whose() !== shot.by || busy) return;
-    busy = true; clearTimers();
+    busy = true; clearTimers(); sfx('throw');
     const { final, frames } = curlSim(stones, shot, true);
     shots = shots.concat([shot]);
     const winner = shots.length >= CURL_SHOTS ? curlWinner(final) : null;
@@ -2301,6 +2544,7 @@ function runCurling(host, o) {
     $('#cst', host).innerHTML = `<b class="myturn">${res === 'win' ? '승리!' : res === 'draw' ? '무승부' : '아쉬운 패배'}</b><br><small>+${pts}점</small>`;
     $('#cctrl', host).classList.add('off'); $('#thr', host).disabled = true; $('#ttm', host).textContent = '';
     if (res === 'win') confetti(2500);
+    sfx(res === 'win' ? 'fanfare' : res === 'draw' ? 'pop' : 'lose');
     await submitAnswer('curling', 'curl' + o.round, res, res === 'win', pts);
   }
   function draw(ts) {
@@ -2349,7 +2593,8 @@ function T_golden(main, stage, s) {
   if (s.phase === 'question') {
     const start = (s.stage_data && s.stage_data.qStart) || Date.now();
     const close = () => setTimeout(() => { if (TC.session.phase === 'question' && TC.session.q_index === i && TC.session.stage === 'golden') setSession({ phase: 'closed' }); }, 0);
-    const tick = () => { const l = q.time - (Date.now() - start) / 1000; const el = $('#tm', main); if (!el) return; el.textContent = Math.max(0, Math.ceil(l)); el.classList.toggle('low', l <= 5); if (l <= 0) close(); };
+    const cd = { v: null };
+    const tick = () => { const l = q.time - (Date.now() - start) / 1000; const el = $('#tm', main); if (!el) return; el.textContent = Math.max(0, Math.ceil(l)); el.classList.toggle('low', l <= 5); sndCountdown(cd, l); if (l <= 0) close(); };
     tick(); const iv = setInterval(tick, 250); onStageClean(() => clearInterval(iv));
     $('#gArea', main).innerHTML = `<p class="big-p center">${ic('pencil')} 보드판에 정답을 쓰는 중...</p>`;
     $('#ctrl', main).innerHTML = `<button class="btn" id="cl">${ic('hand')} 답 마감</button>`; $('#cl', main).onclick = close;
@@ -2381,7 +2626,7 @@ function T_golden(main, stage, s) {
   const gap = Math.max(140, Math.min(450, 7000 / Math.max(1, cells.length)));
   const iv = setInterval(() => {
     if (revealed >= cells.length) { clearInterval(iv); summary(); return; }
-    fill(cells[revealed]); cells[revealed].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); revealed++;
+    fill(cells[revealed]); { const a = A().find(x => x.player_id === cells[revealed].dataset.p); sfx(a && a.correct ? 'coin' : 'locked'); } cells[revealed].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); revealed++;
   }, gap);
   onStageClean(() => clearInterval(iv));
   const summary = () => {
@@ -2458,7 +2703,7 @@ function S_golden(main, stage, s) {
     main.innerHTML = `<div class="card">${header.replace('<div class="timer" id="tm"></div>', `<div class="timer">${ic('check')}</div>`)}${boardHtml(board, `${who}<div class="gb-txt">${a ? esc(a.answer) : '(무응답)'}</div><div class="stamp">${a && a.correct ? ic('o') : ic('x')}</div>`, `big ${a && a.correct ? 'is-o' : 'is-x'}`)}
       <div class="center"><p class="big-p">정답: <b>${esc(q.show)}</b></p>${a && a.correct ? `${order ? `<p class="big-p">정답자 중 <b>${order.k}번째</b>로 맞혔어요!</p>` : ''}<div class="res-pts">${a.points ? '+' + a.points + '점' : '점수 계산 중...'}</div>` : ''}</div></div>`;
   };
-  drawReveal();
+  drawReveal(); sfx(m && m.correct ? 'correct' : 'wrong');
   if (m && m.correct) myCorrectOrder('golden', q.id).then(o => { order = o; if (ST.session.phase === 'reveal' && ST.session.q_index === i) drawReveal(); }).catch(() => { });
   ST.onMyAnswer = row => { if (row.stage === 'golden' && row.qid === q.id) drawReveal(); };
 }
@@ -2466,42 +2711,120 @@ function S_golden(main, stage, s) {
 /* =========================================================
    최종 순위
    ========================================================= */
-function T_final(main) {
-  main.innerHTML = `<div class="card center final"><h1>최종 순위 발표</h1><div id="fin"><button class="btn huge" id="go">${ic('drum')} 발표 시작!</button></div></div>`;
-  $('#go', main).onclick = async () => {
-    const list = rankedPlayers();
-    const fin = $('#fin', main);
-    fin.innerHTML = `<div class="podium" id="pod"></div><div class="rank-list" id="rest"></div>`;
-    $('#rest', main).innerHTML = list.filter(r => r.rank > 3).map(r => `<div class="rank-row fadein">${rankBadge(r.rank)}${avatarImg(r.p.avatar, 40, 49)}<div class="rn">${esc(r.p.nickname)}</div><div class="rs">${r.score.toLocaleString()}</div></div>`).join('');
-    const pod = $('#pod', main);
-    const slots = { 2: 'second', 1: 'first', 3: 'third' };
-    pod.innerHTML = [2, 1, 3].map(k => `<div class="pslot ${slots[k]}" id="ps${k}"></div>`).join('');
-    for (const k of [3, 2, 1]) {
-      await sleep(k === 1 ? 2200 : 1500);
-      const winners = list.filter(r => r.rank === k);
-      const el = $('#ps' + k, main); if (!el) return;
-      el.innerHTML = `<div class="pwho">${winners.map(r => `<div>${avatarImg(r.p.avatar, k === 1 ? 110 : 86, k === 1 ? 135 : 105)}<b>${esc(r.p.nickname)}</b><span>${r.score.toLocaleString()}점</span></div>`).join('') || '<div>—</div>'}</div><div class="pbase">${k}등</div>`;
-      el.classList.add('show');
-    }
-    confetti(5000);
-  };
+/* ---------- 최종 순위 발표 (5등 → 1등, 화면 가득) ----------
+   q_index = 진행 단계: 홀수 = "N등은...?" 북소리, 짝수 = N등 공개, 마지막 = 시상대 */
+function finSteps(seq) { return seq.length * 2 + 1; }
+function finStepInfo(seq, step) {
+  const L = seq.length;
+  if (step >= 1 && step <= 2 * L) return { kind: step % 2 ? 'drum' : 'show', rank: seq[Math.floor((step - 1) / 2)], revealed: seq.slice(0, Math.floor(step / 2)) };
+  return { kind: 'podium', revealed: seq.slice() };
 }
-async function S_final(main) {
+function finRankHtml(r) { return `<div class="fin-rank ${r === 1 ? 'gold' : ''}">${r === 1 ? ic('crown') : ''}${r}등</div>`; }
+function finPeople(rows, big) {
+  return `<div class="fin-who">${rows.map((r, k) => `<div class="fin-p" style="animation-delay:${0.15 + k * 0.15}s"><div class="fin-av" data-av="${k}"></div><div class="fin-name">${esc(r.nick)}</div><div class="fin-score" data-to="${r.score}">0점</div></div>`).join('')}</div>`;
+}
+function finMountAvatars(root, rows, big) {
+  const W = big ? 260 : 210, H = Math.round(W * 1.23), sc = rows.length > 2 ? 0.75 : 1;
+  rows.forEach((r, k) => { const el = root.querySelector(`[data-av="${k}"]`); if (el) el.appendChild(avatarCanvas(r.avatar, Math.round(W * sc), Math.round(H * sc))); });
+  $$('.fin-score', root).forEach(el => { const to = +el.dataset.to, t0 = performance.now(); const f = () => { const u = Math.min(1, (performance.now() - t0) / 1200); el.textContent = Math.round(to * (1 - Math.pow(1 - u, 3))).toLocaleString() + '점'; if (u < 1 && el.isConnected) requestAnimationFrame(f); }; f(); });
+}
+function finPodiumHtml(list) {
+  const at = r => list.filter(x => x.rank === r);
+  const slot = (r, cls) => `<div class="fpod ${cls}"><div class="fpod-who ${at(r).length > 1 ? 'many' : ''}">${at(r).map((x, k) => `<div><div class="fin-av" data-pav="${r}-${k}"></div><b>${esc(x.nick)}</b><span>${x.score.toLocaleString()}점</span></div>`).join('') || '<div><b>—</b></div>'}</div><div class="fpod-base">${r === 1 ? ic('crown') : ''}${r}등</div></div>`;
+  const rest = list.filter(x => x.rank === 4 || x.rank === 5);
+  return `<h1 class="fin-title">${ic('trophy')} 최종 순위 ${ic('trophy')}</h1><div class="fpodium">${slot(2, 'second')}${slot(1, 'first')}${slot(3, 'third')}</div>
+    ${rest.length ? `<div class="fin-rest">${rest.map(x => `<span>${x.rank}등 <b>${esc(x.nick)}</b> ${x.score.toLocaleString()}점</span>`).join('')}</div>` : ''}`;
+}
+function finMountPodium(root, list) {
+  $$('[data-pav]', root).forEach(el => { const [r, k] = el.dataset.pav.split('-').map(Number); const x = list.filter(y => y.rank === r)[k]; if (!x) return; const n = list.filter(y => y.rank === r).length, w = Math.round((r === 1 ? 150 : 120) / (n > 1 ? 1.6 : 1)); el.appendChild(avatarCanvas(x.avatar, w, Math.round(w * 1.23))); });
+}
+function finListFromTeacher() { return rankedPlayers().map(r => ({ id: r.p.id, nick: r.p.nickname, avatar: r.p.avatar, score: r.score, rank: r.rank })); }
+function T_final(main, stage, s) {
+  const list = finListFromTeacher();
+  if (s.phase === 'ready') {
+    main.innerHTML = `<div class="card center final"><div class="intro-icon">${ic('trophy')}</div><h1>최종 순위 발표</h1><p class="big-p">화면 가득 5등부터 1등까지 차례로 발표해요.<br>"다음" 버튼(또는 스페이스)을 누르며 진행하세요. 학생 화면도 함께 바뀌어요.</p><button class="btn huge" id="go">${ic('drum')} 발표 시작!</button></div>`;
+    $('#go', main).onclick = () => {
+      try { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { }); } catch (e) { }
+      const seq = [...new Set(list.filter(r => r.rank <= 5).map(r => r.rank))].sort((a, b) => b - a);
+      if (!seq.length) { toast('참가한 학생이 없어요', 'bad'); return; }
+      setSession({ phase: 'reveal', q_index: 1, stage_data: { seq } });
+    };
+    return;
+  }
+  if (s.phase === 'reveal') {
+    const seq = (s.stage_data && s.stage_data.seq) || [];
+    const step = s.q_index || 1, info = finStepInfo(seq, step);
+    const ov = document.createElement('div'); ov.className = 'fin-ov ' + (info.kind === 'podium' ? 'fpodv' : info.kind) + (info.rank === 1 ? ' one' : ''); document.body.appendChild(ov);
+    let timer = null;
+    const go = () => { if (ov.dataset.went) return; ov.dataset.went = 1; if (info.kind === 'podium') setSession({ phase: 'end' }); else setSession({ q_index: step + 1 }); };
+    const kd = e => { if ([' ', 'Enter', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(); } };
+    addEventListener('keydown', kd);
+    onStageClean(() => { clearTimeout(timer); removeEventListener('keydown', kd); ov.remove(); });
+    if (info.kind === 'drum') {
+      ov.innerHTML = `<div class="fin-q">${info.rank}등은...?</div><div class="fin-drum">${ic('drum')}</div>`;
+      sfx('drumroll'); timer = setTimeout(go, 2500);
+    } else if (info.kind === 'show') {
+      const rows = list.filter(r => r.rank === info.rank);
+      ov.innerHTML = `${finRankHtml(info.rank)}${finPeople(rows, info.rank === 1)}<button class="btn huge fin-next" id="fnx">${info.rank === 1 ? '시상대 보기' : '다음'} ${ic('next')}</button>`;
+      finMountAvatars(ov, rows, info.rank === 1);
+      sfx(info.rank === 1 ? 'fanfareBig' : 'fanfare'); setTimeout(() => sfx('cheer'), 700);
+      confetti(info.rank === 1 ? 7000 : 2200);
+      $('#fnx', ov).onclick = go;
+    } else {
+      ov.innerHTML = `${finPodiumHtml(list)}<button class="btn huge fin-next" id="fnx">닫기 ${ic('check')}</button>`;
+      finMountPodium(ov, list); sfx('cheer'); confetti(5000);
+      $('#fnx', ov).onclick = go;
+    }
+    return;
+  }
+  // 끝: 전체 순위 목록
+  main.innerHTML = `<div class="card final"><div class="row between"><h1>${ic('trophy')} 최종 순위</h1><button class="btn sec" id="again">${ic('refresh')} 발표 다시 보기</button></div>
+    <div class="rank-list">${list.map(r => `<div class="rank-row">${rankBadge(r.rank)}${avatarImg(r.avatar, 40, 49)}<div class="rn">${esc(r.nick)}</div><div class="rs">${r.score.toLocaleString()}</div></div>`).join('')}</div></div>`;
+  $('#again', main).onclick = () => setSession({ phase: 'ready', q_index: 0, stage_data: {} });
+}
+async function S_final(main, stage, s) {
   const myKey = ST.lastKey;
+  if (s.phase === 'ready') {
+    main.innerHTML = `<div class="card center final"><div class="big-av bob" id="fav"></div><h1>곧 최종 순위 발표!</h1><p class="big-p">선생님 화면을 봐 주세요. 두근두근...</p></div>`;
+    $('#fav', main).appendChild(avatarCanvas(ST.me.avatar, 160, 196));
+    return;
+  }
   main.innerHTML = `<div class="card center"><p class="big-p">점수를 모으는 중...</p></div>`;
-  const [players, answers] = await Promise.all([DB.select('rv_player', { session_id: ST.session.id }), DB.select('rv_answer', { session_id: ST.session.id })]);
+  let cache = ST._fin && ST._fin.sid === ST.session.id && ST._fin;
+  if (!cache) {
+    const [players, answers] = await Promise.all([DB.select('rv_player', { session_id: ST.session.id }), DB.select('rv_answer', { session_id: ST.session.id })]);
+    const tot = totalsFromAnswers(answers);
+    const list = players.filter(p => !p.kicked).map(p => ({ id: p.id, nick: p.nickname, avatar: p.avatar, sno: p.student_no, score: tot[p.id] || 0 })).sort((a, b) => b.score - a.score || String(a.sno).localeCompare(String(b.sno)));
+    let rk = 0, prev = null; list.forEach((r, i) => { if (r.score !== prev) { rk = i + 1; prev = r.score; } r.rank = rk; });
+    cache = ST._fin = { sid: ST.session.id, list, answers };
+  }
   if (ST.lastKey !== myKey) return;
-  const tot = totalsFromAnswers(answers);
-  const list = players.filter(p => !p.kicked).map(p => ({ id: p.id, score: tot[p.id] || 0 })).sort((a, b) => b.score - a.score);
-  const me = tot[ST.me.id] || 0;
-  const rank = list.filter(r => r.score > me).length + 1;
-  const by = id => answers.filter(a => a.player_id === ST.me.id && a.stage === id).reduce((s, a) => s + a.points, 0);
-  main.innerHTML = `<div class="card center final"><h1>수고했어요!</h1><div class="big-av" id="fav"></div>
-    <div class="res-big">${rank}등 <small>/ ${list.length}명</small></div><div class="res-pts">${me.toLocaleString()}점</div>
-    <div class="breakdown">${STAGES.filter(x => !['lobby', 'final'].includes(x.id)).map(x => `<div><span>${x.icon} ${esc(x.name.replace('미니게임: ', ''))}</span><b>${by(x.id).toLocaleString()}</b></div>`).join('')}</div>
-    <p class="big-p">선생님 화면에서 순위 발표를 함께 봐요!</p></div>`;
-  $('#fav', main).appendChild(avatarCanvas(ST.me.avatar, 160, 196));
-  if (rank <= 3) confetti();
+  const { list, answers } = cache;
+  const me = list.find(r => r.id === ST.me.id) || { rank: list.length, score: 0 };
+  const seq = (s.stage_data && s.stage_data.seq) || [];
+  const summary = () => {
+    const by = id => answers.filter(a => a.player_id === ST.me.id && a.stage === id).reduce((t, a) => t + a.points, 0);
+    main.innerHTML = `<div class="card center final"><h1>수고했어요!</h1><div class="big-av" id="fav"></div>
+      <div class="res-big">${me.rank}등 <small>/ ${list.length}명</small></div><div class="res-pts">${me.score.toLocaleString()}점</div>
+      <div class="breakdown">${STAGES.filter(x => !['lobby', 'final'].includes(x.id)).map(x => `<div><span>${x.icon} ${esc(x.name.replace('미니게임: ', ''))}</span><b>${by(x.id).toLocaleString()}</b></div>`).join('')}</div></div>`;
+    $('#fav', main).appendChild(avatarCanvas(ST.me.avatar, 160, 196));
+  };
+  if (s.phase === 'end') { summary(); if (me.rank <= 3) confetti(); return; }
+  const info = finStepInfo(seq, s.q_index || 1);
+  if (info.kind === 'podium') { summary(); if (me.rank <= 5) confetti(); return; }
+  const mineShown = info.revealed.includes(me.rank);
+  if (info.kind === 'show' && info.rank === me.rank) {
+    // 내 차례! 내 화면도 가득 축하
+    const rows = list.filter(r => r.rank === me.rank);
+    main.innerHTML = `<div class="card center fin-me">${finRankHtml(me.rank)}<div class="fin-q sm">내가 ${me.rank}등!</div>${finPeople(rows.filter(r => r.id === ST.me.id), me.rank === 1)}</div>`;
+    finMountAvatars(main, rows.filter(r => r.id === ST.me.id), me.rank === 1);
+    sfx(me.rank === 1 ? 'fanfareBig' : 'fanfare'); confetti(me.rank === 1 ? 6000 : 3000);
+    return;
+  }
+  const now = info.kind === 'drum' ? `<div class="fin-q sm dark">${info.rank}등은...?</div>` : `<div class="fin-q sm dark">${info.rank}등: ${list.filter(r => r.rank === info.rank).map(r => esc(r.nick)).join(', ')}</div>`;
+  main.innerHTML = `<div class="card center final">${now}<div class="big-av ${mineShown ? '' : 'bob'}" id="fav"></div>
+    ${mineShown ? `<div class="res-big">나는 ${me.rank}등!</div><div class="res-pts">${me.score.toLocaleString()}점</div>` : `<p class="big-p">두근두근... 선생님 화면을 봐요!</p>`}</div>`;
+  $('#fav', main).appendChild(avatarCanvas(ST.me.avatar, 140, 172));
 }
 
 /* =========================================================
@@ -2961,12 +3284,12 @@ function escAsk(host, kind, i) {
       $$('.opt', ov).forEach(b => b.onclick = async () => {
         const k = +b.dataset.k; $$('.opt', ov).forEach(x => x.disabled = true); $('#qx', ov).disabled = true;
         if (k === q.a) {
-          b.classList.add('correct'); $('#qmsg', ov).className = 'qmsg good';
+          b.classList.add('correct'); sfx('correct'); $('#qmsg', ov).className = 'qmsg good';
           $('#qmsg', ov).innerHTML = `정답! ${kind === 'chest' ? '열쇠를 얻었어요' : '문이 열려요'} <small>${esc(q.exp)}</small>`;
           await submitAnswer('escape', key, `${q.id}|틀린 횟수 ${att}`, true, pts);
           await sleep(1700); ov.remove(); res(true);
         } else {
-          b.classList.add('wrong'); ST.escAttempt[key] = att + 1; saveEscAttempts();
+          b.classList.add('wrong'); sfx('wrong'); ST.escAttempt[key] = att + 1; saveEscAttempts();
           for (let t = 5; t > 0; t--) { if (!ov.isConnected) return res(false); $('#qmsg', ov).className = 'qmsg bad'; $('#qmsg', ov).innerHTML = `앗, 아니에요! <b>${t}</b>초 뒤 다른 문제가 나와요 <small>(틀릴 때마다 −${SCORE.escWrong}점)</small>`; await sleep(1000); }
           if (ov.isConnected) show(); else res(false);
         }
@@ -3037,27 +3360,27 @@ function runEscape(host, opt) {
   async function interact() {
     if (paused || timeUp || !near) return;
     const { kind, i } = near;
-    if (kind === 'locked') { say(`${ic('lock')} 열쇠가 필요해요!<br><small>이 방 어딘가의 보물상자를 먼저 찾아요</small>`); return; }
+    if (kind === 'locked') { sfx('locked'); say(`${ic('lock')} 열쇠가 필요해요!<br><small>이 방 어딘가의 보물상자를 먼저 찾아요</small>`); return; }
     paused = true; keys.clear(); padDir = { x: 0, z: 0 }; act.classList.add('hidden');
     const ok = await opt.ask(kind, i);
     paused = false;
     if (!ok) return;
-    if (kind === 'chest') { opt.chests.add(i); level.setChestOpen(i, true); say(`${ic('key')} 열쇠를 얻었어요!<br><small>이제 문으로 가요</small>`); }
-    else { opt.doors.add(i); level.setDoorOpen(i, true); }
+    if (kind === 'chest') { opt.chests.add(i); level.setChestOpen(i, true); sfx('chest'); sfx('key'); say(`${ic('key')} 열쇠를 얻었어요!<br><small>이제 문으로 가요</small>`); }
+    else { opt.doors.add(i); level.setDoorOpen(i, true); sfx('door'); }
   }
   function hitSlime() {
     if (invul > 0 || paused) return;
     const room = roomOf(pz); if (room >= N) return;
     for (const s of level.rooms[room].slimes) { if (s.pos && Math.hypot(s.pos.x - px, s.pos.z - pz) < ESC.R + ESC.SLIME_R) {
       invul = 1.6; const e = entrance(room); px = e.x; pz = e.z; cam.position.set(0, 7, pz + 7);
-      flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
+      flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on'); sfx('slime');
       say('슬라임에게 닿았어요!<br><small>방 입구로 돌아가요</small>', 2.2); return; } }
   }
   function loop(ts) {
     const dt = Math.min(0.1, (ts - (last || ts)) / 1000); last = ts; t += dt;
     const tl = opt.timeLeft(), tStage = (Date.now() - opt.start) / 1000;
     const te = $('#eTime', wrap); if (te) { te.textContent = tl > 0 ? fmtSec(tl) : '시간 끝'; te.classList.toggle('low', tl < 60); }
-    if (tl <= 0 && !timeUp && !exited) { timeUp = true; ban.classList.remove('small'); ban.innerHTML = '시간 끝!<br><small>선생님의 다음 안내를 기다려요</small>'; ban.classList.remove('hidden'); msgT = 1e9; $$('.esc-q', host).forEach(e => e.remove()); }
+    if (tl <= 0 && !timeUp && !exited) { timeUp = true; sfx('buzzer'); ban.classList.remove('small'); ban.innerHTML = '시간 끝!<br><small>선생님의 다음 안내를 기다려요</small>'; ban.classList.remove('hidden'); msgT = 1e9; $$('.esc-q', host).forEach(e => e.remove()); }
     if (msgT > 0) { msgT -= dt; if (msgT <= 0) ban.classList.add('hidden'); }
     invul = Math.max(0, invul - dt);
     let dx = padDir.x, dz = padDir.z;
@@ -3096,7 +3419,7 @@ function runEscape(host, opt) {
       hh.textContent = opt.doors.has(room) ? '문이 열렸어요! 다음 방으로' : opt.chests.has(room) ? '열쇠로 문을 열어요 (문 앞에서 스페이스)' : '보물상자를 찾아 열쇠를 얻어요' + (ESC_LAYOUT[room].slimes.length ? ' · 슬라임 조심!' : '');
     } else { hr.innerHTML = `${ic('flag')} 탈출 정원`; hk.innerHTML = `${ic('trophy')} 탈출!`; hk.classList.add('on'); hh.textContent = '모든 문을 열었어요!'; }
     // 탈출
-    if (!exited && pz < -(N * ROOM + 2.5) && opt.doors.size === N) { exited = true; ban.classList.remove('small'); ban.innerHTML = `${ic('trophy')} 탈출 성공!`; ban.classList.remove('hidden'); msgT = 3.5; opt.onExit(); }
+    if (!exited && pz < -(N * ROOM + 2.5) && opt.doors.size === N) { exited = true; ban.classList.remove('small'); ban.innerHTML = `${ic('trophy')} 탈출 성공!`; ban.classList.remove('hidden'); msgT = 3.5; sfx('fanfare'); opt.onExit(); }
     // 위치 보내기 (교사 중계용, 움직일 때만 1초에 2번 이하)
     if (opt.send && t - lastSend > (Math.hypot(px - sentX, pz - sentZ) > 0.25 ? 0.5 : 6)) { lastSend = t; sentX = px; sentZ = pz; opt.send({ x: Math.round(px * 100) / 100, z: Math.round(pz * 100) / 100, r: Math.round(player.rotation.y * 100) / 100 }); }
     // 카메라·분위기
