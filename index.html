@@ -540,7 +540,7 @@ div.opt { cursor: default; }
 .gb-big-edit { display: flex; flex-direction: column; gap: 16px; }
 .bd-wrap { position: relative; width: min(100%, 980px); margin: 0 auto; }
 .bd-wrap .gboard.big { aspect-ratio: 5 / 3; max-width: none; margin: 0; min-height: 0; }
-.bd-guide { position: absolute; left: 15%; right: 15%; top: 25%; bottom: 25%; border: 3px dashed rgba(255, 255, 255, .7); border-radius: 18px; pointer-events: none; z-index: 4; }
+.bd-guide { position: absolute; left: 19%; right: 19%; top: 28.3%; bottom: 28.3%; border: 3px dashed rgba(255, 255, 255, .7); border-radius: 18px; pointer-events: none; z-index: 4; }
 #bdCv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; cursor: crosshair; }
 .gb-tools .chips { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .chip.big { font-size: 22px; padding: 10px 20px; } .chip.color.big { width: 60px; height: 60px; padding: 0; } .chip.emo.big { font-size: 34px; padding: 6px 14px; }
@@ -683,6 +683,48 @@ div.opt { cursor: default; }
   .topbar { margin-bottom: 6px; }
 }
 .timer:empty { display: none; }
+.hide-tab { display: none !important; } .tp-tabs { margin: 6px 0 10px; } .tp-tabs .chip { font-size: 20px; } .bonus-pick { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; } .bonus-pick .btn { justify-content: flex-start; } .bonus-pick small { margin-left: 10px; font-size: 16px; opacity: .8; } .schip.bonus { border-style: dashed; }
+.teach-key { font-family: var(--display); font-size: 26px; margin: 14px 0; } .kbd { display: inline-block; min-width: 40px; padding: 2px 10px; border: 3px solid var(--line2); border-bottom-width: 6px; border-radius: 10px; background: #fff; margin: 0 4px 0 12px; }
+/* 골든벨 보드판 (넓게, 도장, 캐릭터가 들고 있기) */
+.gboard { aspect-ratio: 5 / 3; min-height: 0 !important; container-type: inline-size; justify-content: center; }
+.gboard.big { max-width: 900px; width: 100%; margin: 10px auto; }
+.gboard .gb-txt { font-size: clamp(20px, 9cqw, 64px); }
+.gboard.mini .gb-txt { font-size: clamp(16px, 10cqw, 40px); }
+.gb-stamp { position: absolute; transform: translate(-50%, -50%); font-size: calc(var(--ss) * 1cqw); line-height: 1; z-index: 2; pointer-events: none; }
+.gboard.f-candy { border: 14px solid #ff8fab; box-shadow: inset 0 0 0 4px #fff, 0 6px 0 #e0607f; background-image: none; }
+.gboard.f-star { border: 12px solid #3b3b6b; box-shadow: inset 0 0 18px rgba(255, 230, 120, .6), 0 6px 0 #26264a; }
+.gboard .stk { font-size: 7cqw; }
+.gb-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.tool-tabs { margin: 0 0 6px; }
+.bd-wrap .gboard.big { aspect-ratio: 5 / 3; }
+.bholder { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 38%; }
+.bholder.big { max-width: 760px; margin: 0 auto; padding-top: 34%; }
+.bh-av { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 46%; z-index: 0; }
+.bh-av img { width: 100%; height: auto; display: block; }
+.bh-b { position: relative; width: 100%; z-index: 1; }
+.bh-b .gboard { margin: 0; }
+.bh-hand { position: absolute; top: 3%; width: 8%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #5a3e2b; z-index: 3; }
+.bh-hand.l { left: 24%; } .bh-hand.r { right: 24%; }
+.bh-name { margin-top: 6px; background: rgba(255, 253, 246, .95); border: 2.5px solid var(--line2); border-radius: 999px; padding: 2px 16px; font-family: var(--display); font-size: 20px; }
+.bholder.big .bh-name { font-size: 26px; }
+/* 문제 관리 */
+.bk-tabs, .bk-units { margin: 4px 0; gap: 6px; } .chip.small { font-size: 15px; padding: 4px 10px; }
+.bk-body { max-height: 62vh; overflow-y: auto; padding-right: 4px; }
+.bk-form { background: #fffaf0; border: 2px dashed var(--line2); border-radius: 18px; padding: 10px 14px; margin: 8px 0; }
+.bk-form summary { font-family: var(--display); font-size: 20px; cursor: pointer; }
+.bk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 8px; }
+.bk-grid label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 16px; }
+.bk-grid label.wide { grid-column: 1 / -1; }
+.bk-grid label.opt-in { flex-direction: row; align-items: center; gap: 6px; } .bk-grid label.opt-in input:not([type=radio]) { flex: 1; }
+.bk-grid input, .bk-grid textarea, .bk-grid select, .bk-form select, .bk-form input { font-size: 17px; padding: 6px 10px; border: 2px solid var(--line2); border-radius: 10px; font-family: inherit; }
+.bk-list { display: flex; flex-direction: column; gap: 8px; }
+.bk-item { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: 17px; }
+.bk-item.off { opacity: .5; }
+.bk-q { font-weight: 700; } .bk-opts { margin: 4px 0; padding-left: 1.4em; } .bk-opts li.ans { color: var(--leaf-d); font-weight: 800; }
+.bk-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.bk-w { background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 3px 4px 3px 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 17px; }
+.bk-w.off { opacity: .45; text-decoration: line-through; } .bk-w small { color: var(--sky-d); }
+.bk-w .x { border: 0; background: #f3ece0; border-radius: 50%; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -701,6 +743,7 @@ const ICONS = {
   play: '<path d="M8 5.5v13l10-6.5z" fill="currentColor"/>',
   back: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
   next: '<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+  download: '<path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>',
   up: '<path d="M5.5 15L12 8.5l6.5 6.5"/>', down: '<path d="M5.5 9L12 15.5 18.5 9"/>',
   left: '<path d="M15 5.5L8.5 12l6.5 6.5"/>', right: '<path d="M9 5.5l6.5 6.5L9 18.5"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -867,15 +910,16 @@ const STAGES = [
   { id: 'lobby', type: 'lobby', icon: ic('palette'), name: '입장 · 캐릭터 꾸미기', min: 4 },
   { id: 'speed', type: 'quiz', icon: ic('bolt'), name: '스피드 퀴즈', sub: '모든 단원이 골고루 섞여 나와요', count: 12, min: 7 },
   { id: 'catch', type: 'catch', icon: ic('apple'), name: '행성 중력 받기', sub: '다른 행성으로 가면 중력이 어떻게 변할까?', min: 3 },
-  { id: 'rps', type: 'rps', icon: ic('hand'), name: '보너스: 가위바위보', sub: '랜덤 1대1 대결', min: 2 },
-  { id: 'escape', type: 'escape', icon: ic('door'), name: '미로 방탈출', sub: '모두 한 맵에서! 단원이 골고루 섞인 문제', min: 12 },
-  { id: 'tele', type: 'tele', icon: ic('pencil'), name: '그림 이어 그리기', sub: '텔레스테이션 · 기다리는 동안 방탈출', min: 15 },
-  { id: 'teach', type: 'teach', icon: ic('star'), name: '보너스: 선생님을 이겨라', sub: '선생님과 가위바위보', min: 2 },
+  { id: 'tele', type: 'tele', icon: ic('pencil'), name: '그림 이어 그리기 + 방탈출', sub: '내 차례가 아닐 때는 방탈출!', min: 20 },
   { id: 'curling', type: 'curling', icon: ic('stone'), name: '컬링 대결', sub: '스윕으로 마찰력을 줄여라!', min: 8 },
-  { id: 'five', type: 'five', icon: ic('clock'), name: '보너스: 정확히 5초', sub: '마음속으로 5초 세기', min: 2 },
   { id: 'golden', type: 'golden', icon: ic('bell'), name: '골든벨 결승', sub: '모든 단원 단답형', min: 6 },
-  { id: 'final', type: 'final', icon: ic('trophy'), name: '최종 순위 발표', min: 3 }
+  { id: 'final', type: 'final', icon: ic('trophy'), name: '최종 순위 발표', min: 3 },
+  // 보너스 게임: 순서에 넣지 않고, 선생님이 위쪽 [보너스] 버튼으로 아무 때나 골라서 함
+  { id: 'rps', type: 'rps', bonus: true, icon: ic('hand'), name: '보너스: 가위바위보', sub: '랜덤 1대1 대결', min: 2 },
+  { id: 'teach', type: 'teach', bonus: true, icon: ic('star'), name: '보너스: 선생님을 이겨라', sub: '선생님과 가위바위보', min: 2 },
+  { id: 'five', type: 'five', bonus: true, icon: ic('clock'), name: '보너스: 정확히 5초', sub: '마음속으로 5초 세기', min: 2 }
 ];
+const MAIN_STAGES = STAGES.filter(s => !s.bonus), BONUS_STAGES = STAGES.filter(s => s.bonus);
 const STAGE_BY_ID = Object.fromEntries(STAGES.map(s => [s.id, s]));
 const ESCAPE_DEFAULT_MIN = 12;
 
@@ -1062,7 +1106,7 @@ function artLoad() {
     });
     const add = (key, src, tint) => { if (!src) return; jobs.push(decode(src, tint).then(v => { if (v) (tint ? ART.tint : ART.rgba)[key] = v; })); };
     add('base', A.base, false); add('skin', A.skin, true); add('ut', A.ut, true); add('ub', A.ub, true);
-    for (const cat of ['hair', 'top', 'bottom', 'shoes', 'hat']) (A[cat] || []).forEach((p, i) => add(cat + i, p.p, true));
+    for (const cat of ['hair', 'top', 'bottom', 'shoes', 'hat', 'set']) (A[cat] || []).forEach((p, i) => { add(cat + i, p.p, true); if (p.p2) add(cat + i + 'b', p.p2, true); });
     for (const cat of ['eyes', 'nose', 'mouth', 'acc']) (A[cat] || []).forEach((p, i) => { add(cat + i, p.p, false); if (p.t) add(cat + i + 't', p.t, true); });
     Promise.all(jobs).then(() => { ART.ready = !!ART.rgba.base; res(ART.ready); });
   });
@@ -1095,16 +1139,17 @@ function artName(cat, i) { const p = ((window.RV_ART || {})[cat] || [])[i]; retu
 /* ---------- 캐릭터 데이터 ---------- */
 function defaultAvatar() {
   return { v: 2, skin: '#f2c9a8', hair: 0, hairColor: '#5a3825', eyes: 0, eyeColor: '#3b2a20', nose: 0, mouth: 0, cheek: true,
-    top: 0, topColor: '#4dabf7', bottom: 0, bottomColor: '#3b5bdb', shoes: 0, shoesColor: '#f7f7f7', hat: -1, hatColor: '#e5484d', acc: -1 };
+    top: 0, topColor: '#4dabf7', bottom: 0, bottomColor: '#3b5bdb', shoes: 0, shoesColor: '#f7f7f7', outfit: 'tb', set: 0, setColor: '#e5484d', setColor2: '#3b5bdb', hat: -1, hatColor: '#e5484d', acc: -1 };
 }
 function normAvatar(a) {
   const d = defaultAvatar();
   if (!a || a.v !== 2) return d;
   const o = Object.assign(d, a);
   const fix = (k, cat, none) => { const n = artCount(cat); if (!n) { o[k] = none ? -1 : 0; return; } o[k] = Math.max(none ? -1 : 0, Math.min(n - 1, +o[k] || 0)); if (isNaN(o[k])) o[k] = none ? -1 : 0; };
-  fix('hair', 'hair'); fix('eyes', 'eyes'); fix('nose', 'nose'); fix('mouth', 'mouth'); fix('top', 'top'); fix('bottom', 'bottom'); fix('shoes', 'shoes'); fix('hat', 'hat', true); fix('acc', 'acc', true);
+  fix('hair', 'hair'); fix('eyes', 'eyes'); fix('nose', 'nose'); fix('mouth', 'mouth'); fix('top', 'top'); fix('bottom', 'bottom'); fix('shoes', 'shoes'); fix('set', 'set'); fix('hat', 'hat', true);
+  o.outfit = o.outfit === 'set' && artCount('set') ? 'set' : 'tb'; fix('acc', 'acc', true);
   const col = v => /^#[0-9a-fA-F]{6}$/.test(v || '') ? v : null;
-  ['skin', 'hairColor', 'eyeColor', 'topColor', 'bottomColor', 'shoesColor', 'hatColor'].forEach(k => { o[k] = col(o[k]) || d[k]; });
+  ['skin', 'hairColor', 'eyeColor', 'topColor', 'bottomColor', 'shoesColor', 'hatColor', 'setColor', 'setColor2'].forEach(k => { o[k] = col(o[k]) || d[k]; });
   return o;
 }
 function randomAvatar() {
@@ -1112,7 +1157,7 @@ function randomAvatar() {
   const bright = AV_PALETTE.slice(9);
   return normAvatar({ v: 2, skin: pick(SKIN_TONES.slice(0, 6)), hair: r(artCount('hair')), hairColor: pick(AV_PALETTE.slice(0, 7).concat(bright)), eyes: r(artCount('eyes')), eyeColor: pick(EYE_COLORS),
     nose: r(artCount('nose')), mouth: r(artCount('mouth')), cheek: Math.random() < .7, top: r(artCount('top')), topColor: pick(bright), bottom: r(artCount('bottom')), bottomColor: pick(AV_PALETTE),
-    shoes: r(artCount('shoes')), shoesColor: pick(AV_PALETTE), hat: Math.random() < .35 ? r(artCount('hat')) : -1, hatColor: pick(bright), acc: Math.random() < .25 ? r(artCount('acc')) : -1 });
+    shoes: r(artCount('shoes')), shoesColor: pick(AV_PALETTE), outfit: Math.random() < .3 ? 'set' : 'tb', set: r(artCount('set')), setColor: pick(bright), setColor2: pick(AV_PALETTE), hat: Math.random() < .35 ? r(artCount('hat')) : -1, hatColor: pick(bright), acc: Math.random() < .25 ? r(artCount('acc')) : -1 });
 }
 /* 겹쳐 그리기 → ART.W x ART.H 캔버스 */
 function composeAvatar(a) {
@@ -1124,13 +1169,21 @@ function composeAvatar(a) {
   const put = cv => { if (cv) x.drawImage(cv, 0, 0); };
   put(ART.rgba.base); put(artTinted('skin', a.skin));
   // 기본 속옷(회색)을 고른 옷 색으로 칠해 겉옷과 한 벌처럼 보이게
-  put(artTinted('ub', a.bottomColor)); put(artTinted('ut', a.topColor));
-  put(artTinted('bottom' + a.bottom, a.bottomColor));
-  put(artTinted('shoes' + a.shoes, a.shoesColor));
-  put(artTinted('top' + a.top, a.topColor));
-  if (a.cheek) { x.fillStyle = 'rgba(255,120,130,.32)'; const cy = ART.H * 0.37; for (const cx of [ART.W * 0.33, ART.W * 0.67]) { x.beginPath(); x.ellipse(cx, cy, ART.W * 0.05, ART.W * 0.028, 0, 0, Math.PI * 2); x.fill(); } }
+  if (a.outfit === 'set') {
+    // 한 벌 옷: 위아래가 이어진 옷 하나만 (상의·하의는 입지 않음)
+    const c2 = a.setColor2 || a.setColor;
+    put(artTinted('ub', c2)); put(artTinted('ut', a.setColor));
+    put(artTinted('set' + a.set + 'b', c2)); put(artTinted('set' + a.set, a.setColor));
+    put(artTinted('shoes' + a.shoes, a.shoesColor));
+  } else {
+    put(artTinted('ub', a.bottomColor)); put(artTinted('ut', a.topColor));
+    put(artTinted('bottom' + a.bottom, a.bottomColor));
+    put(artTinted('shoes' + a.shoes, a.shoesColor));
+    put(artTinted('top' + a.top, a.topColor));
+  }
+  if (a.cheek) { x.fillStyle = 'rgba(255,120,130,.32)'; const cy = ART.H * 0.425; for (const cx of [ART.W * 0.34, ART.W * 0.66]) { x.beginPath(); x.ellipse(cx, cy, ART.W * 0.05, ART.W * 0.028, 0, 0, Math.PI * 2); x.fill(); } }
   put(ART.rgba['eyes' + a.eyes]); put(artTinted('eyes' + a.eyes + 't', a.eyeColor));
-  put(ART.rgba['nose' + a.nose]); put(ART.rgba['mouth' + a.mouth]);
+  { const n = ART.rgba['nose' + a.nose]; if (n) x.drawImage(n, 0, -Math.round(ART.H * 7 / 492)); } put(ART.rgba['mouth' + a.mouth]);
   put(artTinted('hair' + a.hair, a.hairColor));
   if (a.hat >= 0) put(artTinted('hat' + a.hat, a.hatColor));
   if (a.acc >= 0) put(ART.rgba['acc' + a.acc]);
@@ -1380,6 +1433,7 @@ const SupaDB = () => {
   return {
     async select(table, eq, opt = {}) {
       let q = apply(sb.from(table).select(opt.cols || '*'), eq);
+      for (const [k, v] of Object.entries(opt.neq || {})) q = q.neq(k, v);
       if (opt.order) q = q.order(opt.order, { ascending: !opt.desc });
       if (opt.limit) q = q.limit(opt.limit);
       const { data, error } = await q;
@@ -1442,10 +1496,10 @@ const LocalDB = () => {
   const UNIQUE = { rv_player: [['session_id', 'student_no']], rv_answer: [['player_id', 'stage', 'qid']] };
   return {
     async select(table, eq, opt = {}) {
-      let rows = load(table).filter(r => match(r, eq));
+      let rows = load(table).filter(r => match(r, eq) && Object.entries(opt.neq || {}).every(([k, v]) => r[k] !== v));
       if (opt.order) rows.sort((a, b) => (a[opt.order] > b[opt.order] ? 1 : -1) * (opt.desc ? -1 : 1));
       if (opt.limit) rows = rows.slice(0, opt.limit);
-      if (opt.cols) { const cs = opt.cols.split(',').map(c => c.trim()); rows = rows.map(r => Object.fromEntries(cs.map(c => [c, r[c]]))); }
+      if (opt.cols) { const cs = opt.cols.split(',').map(c => c.trim()); rows = rows.map(r => Object.fromEntries(cs.map(c => { const m = /^(\w+):(\w+)->(\w+)$/.exec(c); return m ? [m[1], r[m[2]] ? r[m[2]][m[3]] : null] : [c, r[c]]; }))); }
       return JSON.parse(JSON.stringify(rows));
     },
     async insert(table, row) {
@@ -2000,11 +2054,13 @@ const CUST_TABS = [
   { k: 'face', label: '코·입·볼', crop: 'face' },
   { k: 'top', label: '윗옷', cat: 'top', color: 'topColor', crop: 'body' },
   { k: 'bottom', label: '아래옷', cat: 'bottom', color: 'bottomColor', crop: 'legs' },
+  { k: 'set', label: '한 벌 옷', cat: 'set', color: 'setColor', color2: 'setColor2', crop: 'outfit' },
   { k: 'shoes', label: '신발', cat: 'shoes', color: 'shoesColor', crop: 'feet' },
   { k: 'hat', label: '모자', cat: 'hat', color: 'hatColor', crop: 'head', none: true },
   { k: 'acc', label: '얼굴 장식', cat: 'acc', crop: 'face', none: true }
 ];
-const CROPS = { head: [0.08, 0.0, 0.92, 0.58], face: [0.22, 0.16, 0.78, 0.52], body: [0.12, 0.42, 0.88, 0.86], legs: [0.2, 0.6, 0.8, 1.0], feet: [0.22, 0.82, 0.78, 1.0], full: [0, 0, 1, 1] };
+const CROPS = { head: [0.08, 0.0, 0.92, 0.58], face: [0.22, 0.16, 0.78, 0.52], body: [0.12, 0.42, 0.88, 0.86], legs: [0.2, 0.6, 0.8, 1.0], feet: [0.22, 0.82, 0.78, 1.0], outfit: [0.1, 0.42, 0.9, 1.0], full: [0, 0, 1, 1] };
+const OUTFIT_MODE = { top: 'tb', bottom: 'tb', set: 'set' };
 function avatarThumb(a, crop, size = 86) {
   const c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
   c.width = c.height = size * dpr; c.style.width = c.style.height = size + 'px';
@@ -2028,19 +2084,21 @@ function customizeScreen(main) {
   </div>`;
   const prev = $('#prev');
   const drawPrev = () => { prev.innerHTML = ''; prev.appendChild(avatarCanvas(av, 280, 330)); };
-  const colorRow = (key, list) => `<div class="crow"><span class="clab">색</span>${list.map(c => `<button class="sw ${av[key] === c ? 'on' : ''}" data-ck="${key}" data-c="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('')}
+  const colorRow = (key, list, lab = '색') => `<div class="crow"><span class="clab">${lab}</span>${list.map(c => `<button class="sw ${av[key] === c ? 'on' : ''}" data-ck="${key}" data-c="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('')}
       <label class="sw-custom" title="색 직접 고르기">${ic('palette')}<input type="color" data-ckey="${key}" value="${av[key]}"></label></div>`;
   const shapeGrid = (cat, field, crop, none) => {
     const n = artCount(cat);
     if (!n) return '<p class="small-p">그림을 불러오는 중이에요.</p>';
     const items = (none ? [-1] : []).concat([...Array(n).keys()]);
-    return `<div class="sgrid">${items.map(i => `<button class="sbtn ${av[field] === i ? 'on' : ''}" data-f="${field}" data-v="${i}" title="${esc(i < 0 ? '없음' : artName(cat, i))}">${i < 0 ? `<span class="none">${ic('x')}<small>없음</small></span>` : ''}</button>`).join('')}</div>`;
+    const mode = OUTFIT_MODE[field], act = !mode || av.outfit === mode;
+    return `<div class="sgrid">${items.map(i => `<button class="sbtn ${act && av[field] === i ? 'on' : ''}" data-f="${field}" data-v="${i}" title="${esc(i < 0 ? '없음' : artName(cat, i))}">${i < 0 ? `<span class="none">${ic('x')}<small>없음</small></span>` : ''}</button>`).join('')}</div>`;
   };
   const fillThumbs = () => {
     $$('.sbtn', main).forEach(b => {
       const v = +b.dataset.v; if (v < 0) return;
       const t = CUST_TABS.find(t => t.k === tab) || {}, crop = b.dataset.crop || t.crop;
-      b.appendChild(avatarThumb(Object.assign({}, av, { [b.dataset.f]: v }), crop));
+      const o = { [b.dataset.f]: v }; if (OUTFIT_MODE[b.dataset.f]) o.outfit = OUTFIT_MODE[b.dataset.f];
+      b.appendChild(avatarThumb(Object.assign({}, av, o), crop));
     });
   };
   const drawTabs = () => {
@@ -2056,11 +2114,13 @@ function customizeScreen(main) {
         <div class="crow"><span class="clab">볼터치</span><button class="chip ${av.cheek ? 'on' : ''}" data-cheek="1">있음</button><button class="chip ${!av.cheek ? 'on' : ''}" data-cheek="0">없음</button></div>`;
     } else {
       // 색 고르기를 위에 두어 휴대폰에서도 스크롤 없이 바로 바꿀 수 있게
-      h = (t.color ? colorRow(t.color, t.colors === 'eye' ? EYE_COLORS.concat(AV_PALETTE.slice(9)) : AV_PALETTE) : '') + shapeGrid(t.cat, t.k, t.crop, t.none);
+      const note = t.k === 'set' ? `<p class="small-p outfit-note">${ic('bulb')} 한 벌 옷(한복·우비·원피스 등)을 고르면 윗옷·아래옷은 벗어요.${av.outfit === 'set' ? '' : ' <b>지금은 윗옷+아래옷을 입고 있어요.</b>'}</p>`
+        : (t.k === 'top' || t.k === 'bottom') ? `<p class="small-p outfit-note">${ic('bulb')} 윗옷과 아래옷은 함께 입어요.${av.outfit === 'set' ? ' <b>지금은 한 벌 옷을 입고 있어요 — 여기서 고르면 윗옷+아래옷으로 바뀌어요.</b>' : ''}</p>` : '';
+      h = note + (t.color ? colorRow(t.color, t.colors === 'eye' ? EYE_COLORS.concat(AV_PALETTE.slice(9)) : AV_PALETTE, t.color2 ? '윗부분 색' : '색') : '') + (t.color2 ? colorRow(t.color2, AV_PALETTE, '아랫부분 색') : '') + shapeGrid(t.cat, t.k, t.crop, t.none);
     }
     $('#panel').innerHTML = h;
     fillThumbs();
-    $$('#panel .sbtn').forEach(b => b.onclick = () => { av[b.dataset.f] = +b.dataset.v; drawPrev(); drawPanel(); });
+    $$('#panel .sbtn').forEach(b => b.onclick = () => { av[b.dataset.f] = +b.dataset.v; if (OUTFIT_MODE[b.dataset.f]) av.outfit = OUTFIT_MODE[b.dataset.f]; drawPrev(); drawPanel(); });
     $$('#panel .sw').forEach(b => b.onclick = () => { av[b.dataset.ck] = b.dataset.c; drawPrev(); drawPanel(); });
     $$('#panel input[type=color]').forEach(inp => inp.oninput = () => { av[inp.dataset.ckey] = inp.value; drawPrev(); $$('#panel .sw').forEach(s => s.classList.remove('on')); });
     $$('#panel input[type=color]').forEach(inp => inp.onchange = () => drawPanel());
@@ -2203,12 +2263,15 @@ async function openTeacher(sess) {
   // 실시간 연결이 끊겨도 따라잡도록 주기적으로 다시 읽기
   const poll = setInterval(async () => {
     try {
-      const [p, a, m] = await Promise.all([DB.select('rv_player', { session_id: sess.id }, { order: 'student_no' }), DB.select('rv_answer', { session_id: sess.id }), DB.select('rv_match', { session_id: sess.id })]);
+      // 그림(큰 데이터)은 다시 받지 않고, 나머지만 가볍게 받기 (Supabase 무료 데이터 전송량 아끼기)
+      const [p, light, full, m] = await Promise.all([DB.select('rv_player', { session_id: sess.id }, { order: 'student_no' }), DB.select('rv_answer', { session_id: sess.id }, { cols: 'id,session_id,player_id,student_no,stage,qid,correct,points,created_at' }), DB.select('rv_answer', { session_id: sess.id }, { neq: { stage: 'tele' } }), DB.select('rv_match', { session_id: sess.id })]);
+      const fullBy = new Map(full.map(r => [r.id, r])), oldBy = new Map(TC.answers.map(r => [r.id, r]));
+      const a = light.map(r => fullBy.get(r.id) || Object.assign({}, r, { answer: (oldBy.get(r.id) || {}).answer }));
       const changed = p.length !== TC.players.length || a.length !== TC.answers.length || JSON.stringify(m) !== JSON.stringify(TC.matches) || JSON.stringify(p) !== JSON.stringify(TC.players);
       TC.players = p; TC.answers = a; TC.matches = m;
       if (changed) teacherDataChanged('poll');
     } catch (e) { }
-  }, 6000);
+  }, 8000);
   TC.unsubs.push(() => clearInterval(poll));
   app().innerHTML = `<div class="tbar" id="tTop"></div><div id="tMain"></div>`;
   renderTeacher(true);
@@ -2222,7 +2285,18 @@ async function setSession(patch) {
   try { await DB.update('rv_session', { id: TC.session.id }, p); } catch (e) { toast('저장 실패: 인터넷 연결을 확인하세요', 'bad'); }
 }
 function gotoStage(id) { return setSession({ stage: id, phase: 'ready', q_index: 0, stage_data: {} }); }
-function nextStageId() { const i = STAGES.findIndex(s => s.id === TC.session.stage); return STAGES[i + 1] ? STAGES[i + 1].id : null; }
+const bonusRetKey = () => 'rv_bonus_ret_' + (TC.session && TC.session.id);
+function startBonus(id) {
+  TC._teachPick = null;
+  const cur = STAGE_BY_ID[TC.session.stage];
+  if (cur && !cur.bonus) { try { localStorage.setItem(bonusRetKey(), cur.id); } catch (e) { } }
+  return gotoStage(id);
+}
+function nextStageId() {
+  let cur = TC.session.stage;
+  if (STAGE_BY_ID[cur] && STAGE_BY_ID[cur].bonus) { let r = null; try { r = localStorage.getItem(bonusRetKey()); } catch (e) { } cur = r || 'lobby'; }
+  const i = MAIN_STAGES.findIndex(s => s.id === cur); return MAIN_STAGES[i + 1] ? MAIN_STAGES[i + 1].id : null;
+}
 function nextStageBtn(label) {
   const n = nextStageId(); if (!n) return '';
   return `<button class="btn green" data-next-stage>${label || `다음: ${STAGE_BY_ID[n].name} ${ic('next')}`}</button>`;
@@ -2234,9 +2308,11 @@ function renderTeacherTop() {
   const s = TC.session;
   const reqs = TC.players.filter(p => p.nick_request && !p.kicked).length;
   el.innerHTML = `<div class="tb-left"><b>${s.class_no}반</b> 과학 총정리 대작전 <span class="pill">${ic('users')} ${activePlayers().length}명</span></div>
-    <div class="stage-chips">${STAGES.map((st, i) => `<button class="schip ${st.id === s.stage ? 'on' : ''}" data-s="${st.id}" title="${esc(st.name)}">${st.icon}<span>${i}. ${esc(st.name.replace('미니게임: ', ''))}</span></button>`).join('')}</div>
+    <div class="stage-chips">${MAIN_STAGES.map((st, i) => `<button class="schip ${st.id === s.stage ? 'on' : ''}" data-s="${st.id}" title="${esc(st.name)}">${st.icon}<span>${i}. ${esc(st.name)}</span></button>`).join('')}
+      <button class="schip bonus ${STAGE_BY_ID[s.stage] && STAGE_BY_ID[s.stage].bonus ? 'on' : ''}" id="bonusBtn" title="보너스 게임">${ic('dice')}<span>${STAGE_BY_ID[s.stage] && STAGE_BY_ID[s.stage].bonus ? esc(STAGE_BY_ID[s.stage].name) : '보너스 게임'}</span></button></div>
     <div class="tb-right">
       <button class="btn small yellow" id="rankBtn">${ic('trophy')} 순위판</button>
+      <button class="btn small sec" id="bankBtn">${ic('book')} 문제 관리</button>
       <button class="btn small sec" id="mgrBtn">${ic('users')} 학생 관리${reqs ? `<span class="badge">${reqs}</span>` : ''}</button>
       <button class="btn small sec icon-only" id="bgmBtn" title="배경 음악 켜기/끄기">${ic(sndPref('bgm') ? 'music' : 'musicOff')}</button>
       <button class="btn small sec icon-only" id="sfxBtn" title="효과음 켜기/끄기">${ic(sndPref('sfx') ? 'speaker' : 'mute')}</button>
@@ -2247,9 +2323,16 @@ function renderTeacherTop() {
     if (b.dataset.s === s.stage) return;
     if (await confirmBox(`'${STAGE_BY_ID[b.dataset.s].name}' 단계로 이동할까요?`)) gotoStage(b.dataset.s);
   });
+  $('#bonusBtn').onclick = () => {
+    const m = modal(`<h2>${ic('dice')} 보너스 게임</h2><p class="big-p">다음 게임으로 넘어가기 전에 하나 골라서 해요. 끝나면 [다음] 버튼으로 원래 순서의 다음 게임으로 가요.</p>
+      <div class="bonus-pick">${BONUS_STAGES.map(b => `<button class="btn huge-btn" data-b="${b.id}">${b.icon} ${esc(b.name.replace('보너스: ', ''))}<small>${esc(b.sub || '')}</small></button>`).join('')}</div><div class="row end"><button class="btn sec" id="bx">닫기</button></div>`);
+    $$('[data-b]', m.el).forEach(b => b.onclick = () => { m.close(); startBonus(b.dataset.b); });
+    $('#bx', m.el).onclick = () => m.close();
+  };
   $('#bgmBtn').onclick = () => { sndSetPref('bgm', !sndPref('bgm')); if (sndPref('bgm')) bgmPlay(bgmForSession(TC.session), true); renderTeacherTop(); toast(sndPref('bgm') ? '배경 음악 켜짐' : '배경 음악 꺼짐'); };
   $('#sfxBtn').onclick = () => { sndSetPref('sfx', !sndPref('sfx')); renderTeacherTop(); toast(sndPref('sfx') ? '효과음 켜짐' : '효과음 꺼짐'); };
   $('#rankBtn').onclick = () => rankingOverlay();
+  $('#bankBtn').onclick = () => bankOverlay();
   $('#mgrBtn').onclick = () => managerOverlay();
   $('#fsBtn').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
   $('#exitBtn').onclick = async () => {
@@ -2283,7 +2366,8 @@ function rankedPlayers() {
   return list;
 }
 function rankingOverlay() {
-  const m = modal(`<h2>실시간 순위</h2><div class="row"><label class="chk"><input type="checkbox" id="showNo"> 학번 보이기</label></div><div id="rankList" class="rank-list"></div>`, { wide: true, onClose: () => TC.ov.delete(draw) });
+  const m = modal(`<h2>실시간 순위</h2><div class="row"><label class="chk"><input type="checkbox" id="showNo"> 학번 보이기</label><button class="btn small" id="csvR">${ic('download')} 순위 파일 저장 (엑셀)</button></div><div id="rankList" class="rank-list"></div>`, { wide: true, onClose: () => TC.ov.delete(draw) });
+  $('#csvR', m.el).onclick = exportRanking;
   function draw() {
     const showNo = $('#showNo', m.el).checked;
     $('#rankList', m.el).innerHTML = rankedPlayers().map(r => `<div class="rank-row ${r.rank <= 3 ? 'top' + r.rank : ''}">
@@ -2358,6 +2442,7 @@ async function boot() {
     $('#resetLocal').onclick = () => { Object.keys(localStorage).filter(k => k.startsWith('rvlocal_') || k === 'rv_me').forEach(k => localStorage.removeItem(k)); location.reload(); };
   }
   try { await artLoad(); } catch (e) { console.warn('캐릭터 그림을 불러오지 못했어요', e); }
+  await bankLoad();
   if (!(await tryAutoResume())) startScreen();
 }
 
@@ -2564,8 +2649,11 @@ function S_quiz(main, stage, s) {
    ========================================================= */
 function T_catch(main, stage, s) {
   if (s.phase === 'ready') {
-    main.innerHTML = introCard(stage, `<p class="big-p">떨어지는 물건을 바구니로 받다가, 중간에 <b>다른 행성과 위성</b>으로 3번 이동해요!<br>이동하기 전에 <b>중력이 커질지 작아질지</b> 맞히면 +30점. 중력이 크면 물건이 빨리 떨어져요.</p><p class="big-p">별 +30 · 과일과 공 +10 · 돌멩이 −20 · 약 1분 20초</p><button class="btn huge" id="go">${ic('play')} 게임 시작</button>`);
-    $('#go', main).onclick = () => setSession({ phase: 'play', stage_data: { start: Date.now() } });
+    const seg = { v: TC._catchSeg || 11 };
+    main.innerHTML = introCard(stage, `<p class="big-p">떨어지는 물건을 바구니로 받다가, 중간에 <b>다른 행성과 위성</b>으로 3번 이동해요!<br>새 천체에서 직접 받아 본 뒤 <b>그 전 천체보다 중력이 컸는지 작았는지</b> 맞히면 +30점. 중력이 크면 물건이 빨리 떨어져요.</p><p class="big-p">별 +30 · 과일과 공 +10 · 돌멩이 −20</p>${countPicker('천체 하나에서 받는 시간', seg, 6, 30, '초')}<p class="small-p" id="tot"></p><button class="btn huge" id="go">${ic('play')} 게임 시작</button>`);
+    const tot = () => { const t = catchTotal(seg.v); $('#tot', main).textContent = `천체 4곳 · 맞히기 3번 포함 약 ${Math.floor(t / 60)}분 ${t % 60}초`; };
+    bindCountPicker(main, seg, 6, 30, '초', v => { TC._catchSeg = v; tot(); }); tot();
+    $('#go', main).onclick = () => setSession({ phase: 'play', stage_data: { start: Date.now(), seg: seg.v } });
     return;
   }
   main.innerHTML = `<div class="card"><div class="row between"><h2>떨어지는 물건 받기 <small id="cnt"></small></h2><div class="timer" id="tm"></div></div>
@@ -2574,7 +2662,8 @@ function T_catch(main, stage, s) {
   if (s.phase === 'play') {
     $('#ctrl', main).innerHTML = `<button class="btn" id="end">${ic('pause')} 결과 보기</button>`;
     $('#end', main).onclick = () => setSession({ phase: 'end' });
-    const tick = () => { const l = 84 - (Date.now() - start) / 1000; const el = $('#tm', main); if (el) el.innerHTML = l > 0 ? Math.ceil(l) : ic('clock'); };
+    const total = catchTotal((s.stage_data && s.stage_data.seg) || 11) + 8;
+    const tick = () => { const l = total - (Date.now() - start) / 1000; const el = $('#tm', main); if (el) el.innerHTML = l > 0 ? Math.ceil(l) : ic('clock'); };
     tick(); const iv = setInterval(tick, 300); onStageClean(() => clearInterval(iv));
   } else { $('#tm', main).innerHTML = ic('flag'); $('#ctrl', main).innerHTML = nextStageBtn(); bindNextStage(main); }
   const update = () => {
@@ -2588,7 +2677,7 @@ function T_catch(main, stage, s) {
 }
 function S_catch(main, stage, s) {
   const mine = myAnswer('catch', 'catch');
-  if (s.phase === 'ready') { main.innerHTML = introCard(stage, `<p class="big-p">방향키나 화면 버튼으로 움직여서<br>떨어지는 물건을 바구니로 받아요!</p><p class="big-p">중간에 다른 행성으로 이동해요. <b>중력이 커질까, 작아질까?</b> 맞히면 +30점!</p><p class="big-p">별 +30 · 과일과 공 +10 · 돌멩이 −20</p><p class="big-p">선생님이 시작하면 바로 시작돼요.</p>`); return; }
+  if (s.phase === 'ready') { main.innerHTML = introCard(stage, `<p class="big-p">방향키나 화면 버튼으로 움직여서<br>떨어지는 물건을 바구니로 받아요!</p><p class="big-p">중간에 다른 행성으로 이동해요. 직접 받아 본 뒤 <b>그 전보다 중력이 컸을까, 작았을까?</b> 맞히면 +30점!</p><p class="big-p">별 +30 · 과일과 공 +10 · 돌멩이 −20</p><p class="big-p">선생님이 시작하면 바로 시작돼요.</p>`); return; }
   if (mine || s.phase === 'end') {
     main.innerHTML = `<div class="card center result ok"><div class="res-big">${mine ? ic('flag') + ' 게임 끝!' : '이번 게임은 참여하지 못했어요'}</div>${mine ? `<div class="res-pts">${mine.points}점</div>` : ''}<p class="big-p">다음 단계를 기다려요.</p></div>`;
     return;
@@ -2597,7 +2686,7 @@ function S_catch(main, stage, s) {
   runCatch($('#catchHost'), ST.me.avatar, async (total, info) => {
     await submitAnswer('catch', 'catch', `${total}|받기 ${info.score}|중력 ${info.guesses}`, true, Math.max(0, total));
     if (ST.session.stage === 'catch') renderStudent(true);
-  }, (s.stage_data && s.stage_data.start) || 1);
+  }, (s.stage_data && s.stage_data.start) || 1, (s.stage_data && s.stage_data.seg) || 11);
 }
 /* 천체별 중력 (지구 = 1) */
 const BODIES = {
@@ -2620,8 +2709,9 @@ function catchRoute(seed) {
   }
   return ['earth', 'moon', 'jupiter', 'mars'];
 }
-const CATCH_SEG = [12, 11, 11, 11];
-function runCatch(host, avatar, onEnd, seed) {
+const catchTotal = seg => (seg + 1) + seg * 3 + 3 * 11 + 3 * 2;  // 받기 + 맞히기(약 11초) + 이동 안내
+function runCatch(host, avatar, onEnd, seed, segSec = 11) {
+  const CATCH_SEG = [segSec + 1, segSec, segSec, segSec];
   host.innerHTML = `<div class="game-wrap">
     <div class="ghud"><span id="cs">점수 0</span><span id="cb"></span><span id="ct"></span></div>
     <div class="gstage"><canvas id="cv" width="800" height="500" class="gcanvas"></canvas><div class="gq hidden" id="gq"></div></div>
@@ -2646,19 +2736,25 @@ function runCatch(host, avatar, onEnd, seed) {
     onEnd(score + bonus, { score, bonus, guesses: guesses.join('') });
   };
   onStageClean(() => { if (!finished) finish(); });
-  // 다른 천체로 이동하기 전: 중력이 커질까 작아질까?
+  // 새 천체에서 직접 받아 본 뒤: 방금 천체의 중력이 앞 천체보다 컸을까 작았을까?
   let guessTimer = null;
+  const nextBody = () => {
+    if (seg >= route.length - 1) { phase = 'end'; sfx('buzzer'); finish(); return; }
+    phase = 'move'; items = []; dir = 0; keys.clear();
+    const to = BODIES[route[seg + 1]];
+    gq.innerHTML = `<div class="gq-box"><div class="gq-t">${ic('star')} 다른 천체로 이동!</div><div class="gq-q">이번에는 <b>${esc(to.n)}</b>예요. 물건이 떨어지는 빠르기를 잘 느껴 봐요!</div></div>`;
+    gq.classList.remove('hidden'); sfx('stage');
+    setTimeout(() => { if (finished) return; gq.classList.add('hidden'); seg++; segT = 0; phase = 'play'; spawnT = 0.3; }, 2200);
+  };
   function askGuess() {
     phase = 'guess'; items = []; dir = 0; keys.clear();
-    const from = BODIES[route[seg]], to = BODIES[route[seg + 1]], up = to.g > from.g;
-    let left = 6;
-    const draw = () => {
-      gq.innerHTML = `<div class="gq-box"><div class="gq-t">${ic('star')} 다음은 <b>${to.n}</b>(으)로 이동!</div>
-        <div class="gq-q">${esc(to.n)}의 중력은 ${esc(from.n)}보다 클까요, 작을까요?</div>
-        <div class="gq-b"><button class="btn huge-btn" data-g="up">${ic('up')} 더 커져요</button><button class="btn huge-btn blue" data-g="down">${ic('down')} 더 작아져요</button></div>
+    const from = BODIES[route[seg - 1]], to = BODIES[route[seg]], up = to.g > from.g;
+    let left = 8;
+    gq.innerHTML = `<div class="gq-box"><div class="gq-t">${ic('star')} 느낌으로 맞혀요!</div>
+        <div class="gq-q">방금 <b>${esc(to.n)}</b>의 중력은 그 전에 있던 <b>${esc(from.n)}</b>보다 컸을까요, 작았을까요?<br><small>물건이 더 빨리 떨어졌으면 중력이 더 큰 거예요</small></div>
+        <div class="gq-b"><button class="btn huge-btn" data-g="up">${ic('up')} 더 컸어요</button><button class="btn huge-btn blue" data-g="down">${ic('down')} 더 작았어요</button></div>
         <div class="gq-tm">${left}초</div></div>`;
-      $$('[data-g]', gq).forEach(b => b.onclick = () => answer(b.dataset.g === 'up'));
-    };
+    $$('[data-g]', gq).forEach(b => b.onclick = () => answer(b.dataset.g === 'up'));
     const answer = pickUp => {
       clearInterval(guessTimer); guessTimer = null;
       const ok = pickUp === up;
@@ -2666,10 +2762,10 @@ function runCatch(host, avatar, onEnd, seed) {
       guesses.push(pickUp == null ? '-' : ok ? 'O' : 'X');
       const ratio = to.g / from.g;
       gq.innerHTML = `<div class="gq-box ${ok ? 'ok' : 'no'}"><div class="gq-t">${pickUp == null ? '시간이 끝났어요' : ok ? ic('o') + ' 정답! +30' : ic('x') + ' 아쉬워요'}</div>
-        <div class="gq-q">${esc(to.n)}의 중력은 지구의 약 <b>${to.g}배</b><br>${esc(from.n)}보다 ${up ? `<b>${ratio.toFixed(1)}배 커서</b> 물건이 더 빨리 떨어져요!` : `<b>약 ${(1 / ratio).toFixed(1)}분의 1</b>이라 물건이 천천히 떨어져요!`}</div></div>`;
-      setTimeout(() => { if (finished) return; gq.classList.add('hidden'); seg++; segT = 0; phase = 'play'; spawnT = 0.3; }, 2600);
+        <div class="gq-q">${esc(to.n)}의 중력은 지구의 약 <b>${to.g}배</b><br>${esc(from.n)}보다 ${up ? `<b>${ratio.toFixed(1)}배 커서</b> 물건이 더 빨리 떨어졌어요!` : `<b>약 ${(1 / ratio).toFixed(1)}분의 1</b>이라 물건이 천천히 떨어졌어요!`}</div></div>`;
+      setTimeout(() => { if (finished) return; gq.classList.add('hidden'); nextBody(); }, 2600);
     };
-    draw(); gq.classList.remove('hidden');
+    gq.classList.remove('hidden');
     guessTimer = setInterval(() => { left--; if (left <= 0) answer(null); else { const el = $('.gq-tm', gq); if (el) el.textContent = left + '초'; } }, 1000);
   }
   onStageClean(() => clearInterval(guessTimer));
@@ -2702,10 +2798,7 @@ function runCatch(host, avatar, onEnd, seed) {
         }
       }
       items = items.filter(it => !it.done && it.y < 520);
-      if (segT >= CATCH_SEG[seg]) {
-        if (seg >= route.length - 1) { phase = 'end'; sfx('buzzer'); finish(); }
-        else askGuess();
-      }
+      if (segT >= CATCH_SEG[seg]) { if (seg === 0) nextBody(); else askGuess(); }
     }
     for (const it of items) drawCatchItem(ctx, it);
     ctx.drawImage(sprite, px - 42, 382, 84, 103);
@@ -2780,13 +2873,13 @@ function drawBasket(ctx, x, y) {
    골든벨 결승 (단답형)
    ========================================================= */
 const BOARD_OPTS = {
-  color: ['#3f7d5a', '#3d6b7d', '#7a5c9e', '#c96b7a', '#4f97c0', '#fbf3e0', '#6b4e3d', '#d9824a'],
-  frame: [['wood', '나무'], ['gold', '황금'], ['neon', '네온'], ['dots', '물방울'], ['none', '없음']],
-  sticker: ['⭐', '🔬', '🧪', '🌙', '🪐', '🧲', '❄️', '🔥', '🌱', '🦒', '🚀', '💡']
+  color: ['#3f7d5a', '#3d6b7d', '#7a5c9e', '#c96b7a', '#4f97c0', '#fbf3e0', '#6b4e3d', '#d9824a', '#2b2d42', '#f7c6d9', '#bde0fe', '#ffe066'],
+  frame: [['wood', '나무'], ['gold', '황금'], ['neon', '네온'], ['dots', '물방울'], ['candy', '사탕'], ['star', '별빛'], ['none', '없음']],
+  sticker: ['⭐', '🔬', '🧪', '🌙', '🪐', '🧲', '❄️', '🔥', '🌱', '🦒', '🚀', '💡', '🌈', '💖', '🍀', '🌸', '☀️', '⚡', '🎈', '🐱', '🐶', '🦋', '🍎', '🎵', '👑', '🏆', '🌍', '🔭']
 };
 function defaultBoard() { return { color: '#3f7d5a', frame: 'wood', sticker: '⭐' }; }
 /* 보드판 낙서: 1000×600 좌표, 가운데(정답 칸)에는 못 그리고 테두리 쪽에만 그림 */
-const BD = { W: 1000, H: 600, IN: [150, 150, 850, 450], MAX: 14000 };
+const BD = { W: 1000, H: 600, IN: [190, 170, 810, 430], MAX: 16000, STAMPS: 16 };
 const bdInside = (x, y) => x > BD.IN[0] && x < BD.IN[2] && y > BD.IN[1] && y < BD.IN[3];
 function bdSvg(dw) {
   if (!Array.isArray(dw) || !dw.length) return '';
@@ -2794,42 +2887,58 @@ function bdSvg(dw) {
   return `<svg class="gb-doodle" viewBox="0 0 ${BD.W} ${BD.H}" preserveAspectRatio="none" aria-hidden="true">${dw.map(k => {
     const pts = String(k.p || '').split(' ').filter(Boolean); if (!pts.length) return '';
     const d = 'M' + pts.join('L') + (pts.length === 1 ? 'l.1 0' : '');
-    return `<path d="${d.replace(/[^0-9.,MLl ]/g, '')}" stroke="${safeC(k.c)}" stroke-width="${Math.max(4, Math.min(40, +k.w || 10))}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return `<path d="${d.replace(/[^0-9.,MLl ]/g, '')}" stroke="${safeC(k.c)}" stroke-width="${Math.max(3, Math.min(40, +k.w || 10))}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
   }).join('')}</svg>`;
+}
+function bdStamps(st) {
+  if (!Array.isArray(st)) return '';
+  return st.slice(0, BD.STAMPS).filter(k => BOARD_OPTS.sticker.includes(k.e)).map(k => `<span class="gb-stamp" style="left:${Math.max(0, Math.min(100, +k.x / 10))}%;top:${Math.max(0, Math.min(100, +k.y / 6))}%;--ss:${Math.max(3, Math.min(14, +k.s || 7))}">${k.e}</span>`).join('');
 }
 function boardHtml(b, inner, extraCls = '') {
   b = Object.assign(defaultBoard(), b || {});
   if (!BOARD_OPTS.color.includes(b.color)) b.color = defaultBoard().color;
   if (!BOARD_OPTS.frame.some(f => f[0] === b.frame)) b.frame = 'wood';
   if (!BOARD_OPTS.sticker.includes(b.sticker)) b.sticker = '⭐';
-  const light = b.color === '#fbf3e0';
-  return `<div class="gboard f-${b.frame} ${light ? 'light' : ''} ${extraCls}" style="--bc:${b.color}">${bdSvg(b.dw)}<span class="stk">${b.sticker}</span><div class="gb-in">${inner}</div></div>`;
+  const light = ['#fbf3e0', '#f7c6d9', '#bde0fe', '#ffe066'].includes(b.color);
+  return `<div class="gboard f-${b.frame} ${light ? 'light' : ''} ${extraCls}" style="--bc:${b.color}">${bdSvg(b.dw)}${bdStamps(b.st)}<span class="stk">${b.sticker}</span><div class="gb-in">${inner}</div></div>`;
 }
-/* 보드판 꾸미기: 크게 + 테두리에 펜으로 직접 쓰기 */
+/* 캐릭터가 보드판을 들고 있는 모습 (닉네임은 아래에) */
+function boardHolder(p, inner, cls = '') {
+  const av = p && p.avatar, sk = (av && /^#[0-9a-f]{6}$/i.test(av.skin || '') ? av.skin : '#f2c9a8');
+  const sz = cls.includes('big') ? 'big' : 'mini', extra = cls.split(' ').filter(c => c && c !== 'mini' && c !== 'big').join(' ');
+  return `<div class="bholder ${sz}">${av ? `<div class="bh-av">${avatarImg(av, 140, 172)}</div>` : ''}<div class="bh-b">${boardHtml(p && p.board, inner, sz + ' ' + extra)}<i class="bh-hand l" style="background:${sk}"></i><i class="bh-hand r" style="background:${sk}"></i></div>${p ? `<div class="bh-name">${esc(p.nickname || '')}</div>` : ''}</div>`;
+}
+/* 보드판 꾸미기: 크게 + 테두리에 펜·도장으로 직접 꾸미기 */
 function boardEditor(main, board, onSave) {
-  let b = JSON.parse(JSON.stringify(board)); if (!Array.isArray(b.dw)) b.dw = [];
-  let pen = '#ffffff', width = 12, erase = false;
-  const PENS = ['#ffffff', '#2b1d14', '#ffd43b', '#ff8787', '#69db7c', '#74c0fc', '#b197fc', '#f783ac'];
+  let b = JSON.parse(JSON.stringify(board)); if (!Array.isArray(b.dw)) b.dw = []; if (!Array.isArray(b.st)) b.st = [];
+  let pen = '#ffffff', width = 10, tool = 'pen', stamp = '⭐', ssize = 7;
+  const hist = []; // 되돌리기 순서 ('d' 낙서, 's' 도장)
+  const PENS = ['#ffffff', '#2b1d14', '#ffd43b', '#ff8787', '#69db7c', '#74c0fc', '#b197fc', '#f783ac', '#ff922b', '#e64980', '#20c997', '#1c7ed6', '#868e96', '#a0522d', '#fff3bf', '#d0bfff'];
   const draw = () => {
     main.innerHTML = `<div class="card"><h2>결승전 보드판 꾸미기</h2>
-      <p class="big-p">테두리 쪽(점선 바깥)에 손가락이나 펜으로 글씨·그림을 그려요. 가운데는 정답 칸이라 비워 둬요.</p>
-      <div class="gb-big-edit"><div id="bdWrap" class="bd-wrap">${boardHtml(b, `<div class="gb-who">${avatarImg(ST.me.avatar, 46, 56)}<span>${esc(ST.me.nickname)}</span></div><div class="gb-txt">정답은 여기에!</div>`, 'big edit')}<div class="bd-guide"></div><canvas id="bdCv" width="1000" height="600"></canvas></div>
+      <p class="big-p">점선 바깥 테두리를 펜과 도장으로 마음껏 꾸며요. 가운데는 정답 칸이라 비워 둬요.</p>
+      <div class="gb-big-edit"><div id="bdWrap" class="bd-wrap">${boardHtml(b, `<div class="gb-txt">정답은 여기에!</div>`, 'big edit')}<div class="bd-guide"></div><canvas id="bdCv" width="1000" height="600"></canvas></div>
       <div class="gb-tools">
-        <div class="lbl">${ic('pencil')} 펜</div><div class="chips">${PENS.map(c => `<button class="chip color big ${!erase && pen === c ? 'on' : ''}" data-pen="${c}" style="background:${c}"></button>`).join('')}
-          ${[6, 12, 22].map(w => `<button class="chip ${width === w ? 'on' : ''}" data-w="${w}"><i class="dotw" style="width:${w}px;height:${w}px"></i></button>`).join('')}
-          <button class="chip ${erase ? 'on' : ''}" id="bdEr">지우개</button><button class="chip" id="bdUn">되돌리기</button><button class="chip" id="bdCl">낙서 모두 지우기</button></div>
+        <div class="row tool-tabs"><button class="chip big ${tool === 'pen' ? 'on' : ''}" data-tool="pen">${ic('pencil')} 펜</button><button class="chip big ${tool === 'stamp' ? 'on' : ''}" data-tool="stamp">${ic('star')} 도장 찍기</button><button class="chip big ${tool === 'erase' ? 'on' : ''}" data-tool="erase">지우개</button><button class="chip big" id="bdUn">${ic('undo')} 되돌리기</button><button class="chip big" id="bdCl">모두 지우기</button></div>
+        ${tool === 'pen' ? `<div class="lbl">펜 색</div><div class="chips">${PENS.map(c => `<button class="chip color big ${pen === c ? 'on' : ''}" data-pen="${c}" style="background:${c}"></button>`).join('')}<label class="sw-custom" title="다른 색"><input type="color" id="penC" value="${pen}"></label></div>
+          <div class="lbl">펜 굵기</div><div class="chips">${[4, 8, 14, 24].map(w => `<button class="chip ${width === w ? 'on' : ''}" data-w="${w}"><i class="dotw" style="width:${w}px;height:${w}px"></i></button>`).join('')}</div>` : ''}
+        ${tool === 'stamp' ? `<div class="lbl">도장 고르기 <small>(테두리를 누르면 찍혀요 · <span id="stN">${b.st.length}</span>/${BD.STAMPS})</small></div><div class="chips">${BOARD_OPTS.sticker.map(k => `<button class="chip emo big ${stamp === k ? 'on' : ''}" data-stamp="${k}">${k}</button>`).join('')}</div>
+          <div class="lbl">도장 크기</div><div class="chips">${[[4, '작게'], [7, '보통'], [11, '크게']].map(([v, n]) => `<button class="chip big ${ssize === v ? 'on' : ''}" data-ss="${v}">${n}</button>`).join('')}</div>` : ''}
         <div class="lbl">보드 색</div><div class="chips">${BOARD_OPTS.color.map(c => `<button class="chip color big ${b.color === c ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
         <div class="lbl">테두리</div><div class="chips">${BOARD_OPTS.frame.map(([k, n]) => `<button class="chip big ${b.frame === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}</div>
-        <div class="lbl">스티커</div><div class="chips">${BOARD_OPTS.sticker.map(k => `<button class="chip emo big ${b.sticker === k ? 'on' : ''}" data-s="${k}">${k}</button>`).join('')}</div>
+        <div class="lbl">오른쪽 위 큰 스티커</div><div class="chips">${BOARD_OPTS.sticker.map(k => `<button class="chip emo big ${b.sticker === k ? 'on' : ''}" data-s="${k}">${k}</button>`).join('')}</div>
         <div class="row end"><button class="btn huge-btn" id="save">${ic('check')} 저장</button></div></div></div></div>`;
+    $$('[data-tool]', main).forEach(x => x.onclick = () => { tool = x.dataset.tool; draw(); });
     $$('[data-c]', main).forEach(x => x.onclick = () => { b.color = x.dataset.c; draw(); });
     $$('[data-f]', main).forEach(x => x.onclick = () => { b.frame = x.dataset.f; draw(); });
     $$('[data-s]', main).forEach(x => x.onclick = () => { b.sticker = x.dataset.s; draw(); });
-    $$('[data-pen]', main).forEach(x => x.onclick = () => { pen = x.dataset.pen; erase = false; draw(); });
+    $$('[data-pen]', main).forEach(x => x.onclick = () => { pen = x.dataset.pen; draw(); });
+    const pc = $('#penC', main); if (pc) pc.onchange = () => { pen = pc.value; draw(); };
     $$('[data-w]', main).forEach(x => x.onclick = () => { width = +x.dataset.w; draw(); });
-    $('#bdEr', main).onclick = () => { erase = !erase; draw(); };
-    $('#bdUn', main).onclick = () => { b.dw.pop(); draw(); };
-    $('#bdCl', main).onclick = async () => { if (await confirmBox('낙서를 모두 지울까요?')) { b.dw = []; draw(); } };
+    $$('[data-stamp]', main).forEach(x => x.onclick = () => { stamp = x.dataset.stamp; draw(); });
+    $$('[data-ss]', main).forEach(x => x.onclick = () => { ssize = +x.dataset.ss; draw(); });
+    $('#bdUn', main).onclick = () => { const h = hist.pop(); if (h === 's') b.st.pop(); else if (h === 'd') b.dw.pop(); else if (b.dw.length) b.dw.pop(); draw(); };
+    $('#bdCl', main).onclick = async () => { if (await confirmBox('낙서와 도장을 모두 지울까요?')) { b.dw = []; b.st = []; hist.length = 0; draw(); } };
     $('#save', main).onclick = () => onSave(b);
     bindPad();
   };
@@ -2838,26 +2947,35 @@ function boardEditor(main, board, onSave) {
     let cur = null;
     const pos = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * BD.W), Math.round((e.clientY - r.top) / r.height * BD.H)]; };
     const size = () => JSON.stringify(b.dw).length;
-    const eraseAt = (px, py) => { const before = b.dw.length; b.dw = b.dw.filter(k => !String(k.p).split(' ').some(t => { const [a, c] = t.split(',').map(Number); return Math.hypot(a - px, c - py) < 26; })); if (b.dw.length !== before) refresh(); };
-    const refresh = () => { const old = $('.gb-doodle', main); const n = bdSvg(b.dw); if (old) old.outerHTML = n || '<i class="gb-doodle"></i>'; else $('.gboard', main).insertAdjacentHTML('afterbegin', n); };
+    const eraseAt = (px, py) => {
+      const n1 = b.dw.length, n2 = b.st.length;
+      b.dw = b.dw.filter(k => !String(k.p).split(' ').some(t => { const [a, c] = t.split(',').map(Number); return Math.hypot(a - px, c - py) < 22; }));
+      b.st = b.st.filter(k => Math.hypot(k.x - px, k.y - py) > k.s * 6);
+      if (b.dw.length !== n1 || b.st.length !== n2) refresh();
+    };
+    const refresh = () => { const bw = $('#bdWrap', main), old = $('.gboard', bw); old.outerHTML = boardHtml(b, `<div class="gb-txt">정답은 여기에!</div>`, 'big edit'); const n = $('#stN', main); if (n) n.textContent = b.st.length; };
     cv.addEventListener('pointerdown', e => {
       e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) { }
       const [px, py] = pos(e);
-      if (erase) { eraseAt(px, py); cur = { erase: true }; return; }
-      if (bdInside(px, py)) { toast('가운데는 정답 칸이에요. 테두리 쪽에 그려 주세요!'); return; }
+      if (tool === 'erase') { eraseAt(px, py); cur = { erase: true }; return; }
+      if (bdInside(px, py)) { toast('가운데는 정답 칸이에요. 테두리 쪽을 꾸며 주세요!'); return; }
+      if (tool === 'stamp') {
+        if (b.st.length >= BD.STAMPS) { toast(`도장은 ${BD.STAMPS}개까지 찍을 수 있어요`); return; }
+        b.st.push({ e: stamp, x: px, y: py, s: ssize }); hist.push('s'); sfx('pop'); refresh(); return;
+      }
       if (size() > BD.MAX) { toast('낙서가 너무 많아요. 몇 개 지우고 그려 주세요', 'bad'); return; }
       cur = { c: pen, w: width, pts: [[px, py]] };
     });
     cv.addEventListener('pointermove', e => {
       if (!cur) return; const [px, py] = pos(e);
       if (cur.erase) { eraseAt(px, py); return; }
-      const l = cur.pts[cur.pts.length - 1]; if (Math.hypot(px - l[0], py - l[1]) < 6) return;
+      const l = cur.pts[cur.pts.length - 1]; if (Math.hypot(px - l[0], py - l[1]) < 4) return;
       if (bdInside(px, py)) { finish(); return; } // 정답 칸에 닿으면 선을 끊음
       cur.pts.push([px, py]);
       x.clearRect(0, 0, BD.W, BD.H); x.strokeStyle = cur.c; x.lineWidth = cur.w; x.lineCap = x.lineJoin = 'round';
       x.beginPath(); cur.pts.forEach(([a, c], i) => i ? x.lineTo(a, c) : x.moveTo(a, c)); x.stroke();
     });
-    const finish = () => { if (cur && !cur.erase && cur.pts) { b.dw.push({ c: cur.c, w: cur.w, p: cur.pts.map(q => q.join(',')).join(' ') }); refresh(); } cur = null; x.clearRect(0, 0, BD.W, BD.H); };
+    const finish = () => { if (cur && !cur.erase && cur.pts) { b.dw.push({ c: cur.c, w: cur.w, p: cur.pts.map(q => q.join(',')).join(' ') }); hist.push('d'); refresh(); } cur = null; x.clearRect(0, 0, BD.W, BD.H); };
     cv.addEventListener('pointerup', finish); cv.addEventListener('pointercancel', finish);
   };
   draw();
@@ -2867,7 +2985,7 @@ function T_golden(main, stage, s) {
   const qs = goldenList(s), i = s.q_index || 0, q = qs[i];
   const startQ = n => {
     let d = s.stage_data || {};
-    if (!d.qids) { const m = TC._goldN || 5; d = { main: m, qids: balancedPick(Q_GOLD, Math.min(Q_GOLD.length, m + 2)).map(x => x.id) }; }
+    if (!d.qids) { const m = TC._goldN || 5, pool = Q_GOLD.filter(q => q.unit !== 'Ⅰ'); d = { main: m, qids: balancedPick(pool, Math.min(pool.length, m + 2)).map(x => x.id) }; }
     setSession({ phase: 'question', q_index: n, stage_data: Object.assign({}, d, { qStart: Date.now() }) });
   };
   if (s.phase === 'ready') {
@@ -2880,8 +2998,8 @@ function T_golden(main, stage, s) {
       const ps = activePlayers(); $('#ready', main).textContent = `보드판 꾸미기 완료 ${ps.filter(p => p.board).length} / ${ps.length}명`;
       const done = ps.filter(p => p.board), ns = JSON.stringify(done.map(p => [p.id, p.board]));
       if (ns === sig) return; sig = ns;
-      $('#bdg', main).innerHTML = done.map(p => `<div class="gb-cell">${boardHtml(p.board, `<div class="gb-who">${avatarImg(p.avatar, 30, 37)}<span>${esc(p.nickname)}</span></div>`, 'mini')}${(p.board.dw || []).length ? `<button class="btn small red" data-wipe="${p.id}">낙서 지우기</button>` : ''}</div>`).join('');
-      $$('[data-wipe]', main).forEach(b => b.onclick = async () => { const p = playerById(b.dataset.wipe); if (!p || !(await confirmBox(esc(p.nickname) + ' 학생의 보드판 낙서를 지울까요?'))) return; const nb = Object.assign({}, p.board, { dw: [] }); try { await DB.update('rv_player', { id: p.id }, { board: nb }); p.board = nb; update(); } catch (e) { toast('지우기 실패', 'bad'); } });
+      $('#bdg', main).innerHTML = done.map(p => `<div class="gb-cell">${boardHolder(p, '', 'mini')}${(p.board.dw || []).length || (p.board.st || []).length ? `<button class="btn small red" data-wipe="${p.id}">낙서 지우기</button>` : ''}</div>`).join('');
+      $$('[data-wipe]', main).forEach(b => b.onclick = async () => { const p = playerById(b.dataset.wipe); if (!p || !(await confirmBox(esc(p.nickname) + ' 학생의 보드판 낙서를 지울까요?'))) return; const nb = Object.assign({}, p.board, { dw: [], st: [] }); try { await DB.update('rv_player', { id: p.id }, { board: nb }); p.board = nb; update(); } catch (e) { toast('지우기 실패', 'bad'); } });
     };
     update(); return { update };
   }
@@ -2909,7 +3027,7 @@ function T_golden(main, stage, s) {
   // 정답 확인: 한 명씩 빠르게 공개
   $('#tm', main).innerHTML = ic('check');
   const ps = activePlayers().slice().sort((a, b) => a.student_no.localeCompare(b.student_no));
-  $('#gArea', main).innerHTML = `<div class="g-ans">정답: <b>${esc(q.show)}</b> <small>(카드를 누르면 O/X를 바꿀 수 있어요)</small></div><div class="gb-grid" id="grid">${ps.map(p => `<div class="gb-cell" data-p="${p.id}">${boardHtml(p.board, `<div class="gb-who">${avatarImg(p.avatar, 30, 37)}<span>${esc(p.nickname)}</span></div><div class="gb-txt">?</div><div class="stamp"></div>`, 'mini hidden-ans')}</div>`).join('')}</div><div id="gSum" class="rate"></div>`;
+  $('#gArea', main).innerHTML = `<div class="g-ans">정답: <b>${esc(q.show)}</b> <small>(카드를 누르면 O/X를 바꿀 수 있어요)</small></div><div class="gb-grid" id="grid">${ps.map(p => `<div class="gb-cell" data-p="${p.id}">${boardHolder(p, `<div class="gb-txt">?</div><div class="stamp"></div>`, 'mini hidden-ans')}</div>`).join('')}</div><div id="gSum" class="rate"></div>`;
   let revealed = 0;
   const fill = (cell) => {
     const a = A().find(x => x.player_id === cell.dataset.p);
@@ -2954,7 +3072,7 @@ function S_golden(main, stage, s) {
   }
   const mine = () => myAnswer('golden', q.id);
   const header = `<div class="q-head"><span class="pill">${ic('bell')} ${q.spare ? '예비 문제' : `${i + 1} / ${(s.stage_data && s.stage_data.main) || 5}`}</span><div class="timer" id="tm"></div></div><div class="q-text">${esc(q.q)}</div>`;
-  const who = `<div class="gb-who">${avatarImg(ST.me.avatar, 40, 49)}<span>${esc(ST.me.nickname)}</span></div>`;
+  const who = '', meP = Object.assign({}, ST.me, { board });
   if (s.phase === 'question') {
     if (!ST.qStart[q.id]) ST.qStart[q.id] = performance.now();
     let sending = false;
@@ -2981,13 +3099,13 @@ function S_golden(main, stage, s) {
   }
   const m = mine();
   if (s.phase === 'closed') {
-    main.innerHTML = `<div class="card">${header.replace('<div class="timer" id="tm"></div>', `<div class="timer">${ic('hand')}</div>`)}${boardHtml(board, `${who}<div class="gb-txt">${m ? esc(m.answer) : '(무응답)'}</div>`, 'big')}<p class="big-p center">마감! 보드판을 들고 정답 확인을 기다려요</p></div>`;
+    main.innerHTML = `<div class="card">${header.replace('<div class="timer" id="tm"></div>', `<div class="timer">${ic('hand')}</div>`)}${boardHolder(meP, `<div class="gb-txt">${m ? esc(m.answer) : '(무응답)'}</div>`, 'big')}<p class="big-p center">마감! 보드판을 들고 정답 확인을 기다려요</p></div>`;
     return;
   }
   let order = null;
   const drawReveal = () => {
     const a = mine();
-    main.innerHTML = `<div class="card">${header.replace('<div class="timer" id="tm"></div>', `<div class="timer">${ic('check')}</div>`)}${boardHtml(board, `${who}<div class="gb-txt">${a ? esc(a.answer) : '(무응답)'}</div><div class="stamp">${a && a.correct ? ic('o') : ic('x')}</div>`, `big ${a && a.correct ? 'is-o' : 'is-x'}`)}
+    main.innerHTML = `<div class="card">${header.replace('<div class="timer" id="tm"></div>', `<div class="timer">${ic('check')}</div>`)}${boardHolder(meP, `<div class="gb-txt">${a ? esc(a.answer) : '(무응답)'}</div><div class="stamp">${a && a.correct ? ic('o') : ic('x')}</div>`, `big ${a && a.correct ? 'is-o' : 'is-x'}`)}
       <div class="center"><p class="big-p">정답: <b>${esc(q.show)}</b></p>${a && a.correct ? `${order ? `<p class="big-p">정답자 중 <b>${order.k}번째</b>로 맞혔어요!</p>` : ''}<div class="res-pts">${a.points ? '+' + a.points + '점' : '점수 계산 중...'}</div>` : ''}</div></div>`;
   };
   drawReveal(); sfx(m && m.correct ? 'correct' : 'wrong');
@@ -3029,7 +3147,8 @@ function finListFromTeacher() { return rankedPlayers().map(r => ({ id: r.p.id, n
 function T_final(main, stage, s) {
   const list = finListFromTeacher();
   if (s.phase === 'ready') {
-    main.innerHTML = `<div class="card center final"><div class="intro-icon">${ic('trophy')}</div><h1>최종 순위 발표</h1><p class="big-p">화면 가득 5등부터 1등까지 차례로 발표해요.<br>"다음" 버튼(또는 스페이스)을 누르며 진행하세요. 학생 화면도 함께 바뀌어요.</p><button class="btn huge" id="go">${ic('drum')} 발표 시작!</button></div>`;
+    main.innerHTML = `<div class="card center final"><div class="intro-icon">${ic('trophy')}</div><h1>최종 순위 발표</h1><p class="big-p">화면 가득 5등부터 1등까지 차례로 발표해요.<br>"다음" 버튼(또는 스페이스)을 누르며 진행하세요. 학생 화면도 함께 바뀌어요.</p><div class="row center"><button class="btn huge" id="go">${ic('drum')} 발표 시작!</button><button class="btn sec" id="csv">${ic('download')} 순위 파일 저장</button></div></div>`;
+    $('#csv', main).onclick = exportRanking;
     $('#go', main).onclick = () => {
       try { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { }); } catch (e) { }
       const seq = [...new Set(list.filter(r => r.rank <= 5).map(r => r.rank))].sort((a, b) => b - a);
@@ -3065,9 +3184,10 @@ function T_final(main, stage, s) {
     return;
   }
   // 끝: 전체 순위 목록
-  main.innerHTML = `<div class="card final"><div class="row between"><h1>${ic('trophy')} 최종 순위</h1><button class="btn sec" id="again">${ic('refresh')} 발표 다시 보기</button></div>
+  main.innerHTML = `<div class="card final"><div class="row between"><h1>${ic('trophy')} 최종 순위</h1><div class="row"><button class="btn" id="csv">${ic('download')} 순위 파일 저장 (엑셀)</button><button class="btn sec" id="again">${ic('refresh')} 발표 다시 보기</button></div></div>
     <div class="rank-list">${list.map(r => `<div class="rank-row">${rankBadge(r.rank)}${avatarImg(r.avatar, 40, 49)}<div class="rn">${esc(r.nick)}</div><div class="rs">${r.score.toLocaleString()}</div></div>`).join('')}</div></div>`;
   $('#again', main).onclick = () => setSession({ phase: 'ready', q_index: 0, stage_data: {} });
+  $('#csv', main).onclick = exportRanking;
 }
 async function S_final(main, stage, s) {
   const myKey = ST.lastKey;
@@ -3090,10 +3210,10 @@ async function S_final(main, stage, s) {
   const me = list.find(r => r.id === ST.me.id) || { rank: list.length, score: 0 };
   const seq = (s.stage_data && s.stage_data.seq) || [];
   const summary = () => {
-    const by = id => answers.filter(a => a.player_id === ST.me.id && a.stage === id).reduce((t, a) => t + a.points, 0);
+    const by = id => answers.filter(a => a.player_id === ST.me.id && (a.stage === id || (id === 'tele' && (a.stage === 'escape' || a.stage === 'lounge')))).reduce((t, a) => t + a.points, 0);
     main.innerHTML = `<div class="card center final"><h1>수고했어요!</h1><div class="big-av" id="fav"></div>
       <div class="res-big">${me.rank}등 <small>/ ${list.length}명</small></div><div class="res-pts">${me.score.toLocaleString()}점</div>
-      <div class="breakdown">${STAGES.filter(x => !['lobby', 'final'].includes(x.id)).map(x => `<div><span>${x.icon} ${esc(x.name.replace('미니게임: ', ''))}</span><b>${by(x.id).toLocaleString()}</b></div>`).join('')}</div></div>`;
+      <div class="breakdown">${STAGES.filter(x => !['lobby', 'final'].includes(x.id)).filter(x => !x.bonus || by(x.id)).map(x => `<div><span>${x.icon} ${esc(x.name.replace('미니게임: ', ''))}</span><b>${by(x.id).toLocaleString()}</b></div>`).join('')}</div></div>`;
     $('#fav', main).appendChild(avatarCanvas(ST.me.avatar, 160, 196));
   };
   if (s.phase === 'end') { summary(); if (me.rank <= 3) confetti(); return; }
@@ -3120,76 +3240,111 @@ async function S_final(main, stage, s) {
    ========================================================= */
 const MZ = { T: 32, ZW: 21, ZH: 15, ZONES: 10, CHESTS: 3 };
 const MZ_THEME = [
-  { n: '새싹 숲', floor: ['#cfe8b4', '#c4e0a6'], wall: '#6dab5c', top: '#8fcb76', deco: 'flower' },
-  { n: '모래 사막', floor: ['#f3e2b3', '#ecd8a2'], wall: '#c99b5b', top: '#e0b878', deco: 'cactus' },
-  { n: '얼음 동굴', floor: ['#e3f3f8', '#d4ecf3'], wall: '#7fb6cc', top: '#a9d6e6', deco: 'crystal' },
-  { n: '버섯 마을', floor: ['#ead9f0', '#e0cbe8'], wall: '#9b7bb8', top: '#bb9ad6', deco: 'mushroom' },
-  { n: '화산 기슭', floor: ['#f1d0c0', '#e9c1ae'], wall: '#a45c48', top: '#c87a62', deco: 'rock' },
-  { n: '바닷가', floor: ['#fdf0cf', '#f6e6bd'], wall: '#5fa9c9', top: '#86c6e0', deco: 'shell' },
-  { n: '별빛 실험실', floor: ['#e6e8f3', '#dcdfee'], wall: '#7a84b8', top: '#9ea7d6', deco: 'flask' },
-  { n: '꽃 정원', floor: ['#f8e1e8', '#f2d3dd'], wall: '#d07a98', top: '#e79ab4', deco: 'flower' },
-  { n: '마지막 금고', floor: ['#f1e6c8', '#e8dbb6'], wall: '#b08a3a', top: '#d4ab55', deco: 'gold' },
-  { n: '탈출 정원', floor: ['#c8eab0', '#bde29f'], wall: '#62a85a', top: '#86c76d', deco: 'flower' }
+  { n: '새싹 숲 미로', type: 'maze', floor: ['#cfe8b4', '#c4e0a6'], wall: '#6dab5c', top: '#8fcb76', deco: 'flower' },
+  { n: '오래된 도서관', type: 'room', furn: 'library', floor: ['#ead7bb', '#e2cdae'], wall: '#8a5a3b', top: '#a8754f', deco: 'paper' },
+  { n: '얼음 동굴', type: 'cave', floor: ['#e3f3f8', '#d4ecf3'], wall: '#7fb6cc', top: '#a9d6e6', deco: 'crystal' },
+  { n: '버섯 마을', type: 'room', furn: 'village', floor: ['#ead9f0', '#e0cbe8'], wall: '#9b7bb8', top: '#bb9ad6', deco: 'mushroom' },
+  { n: '용암 다리', type: 'river', liquid: 'lava', floor: ['#f1d0c0', '#e9c1ae'], wall: '#a45c48', top: '#c87a62', deco: 'rock' },
+  { n: '바닷가 섬', type: 'river', liquid: 'water', floor: ['#fdf0cf', '#f6e6bd'], wall: '#5fa9c9', top: '#86c6e0', deco: 'shell' },
+  { n: '별빛 실험실', type: 'room', furn: 'lab', floor: ['#e6e8f3', '#dcdfee'], wall: '#7a84b8', top: '#9ea7d6', deco: 'flask' },
+  { n: '꽃 정원 미로', type: 'maze', floor: ['#f8e1e8', '#f2d3dd'], wall: '#d07a98', top: '#e79ab4', deco: 'flower' },
+  { n: '깜깜한 금고', type: 'cave', dark: true, floor: ['#f1e6c8', '#e8dbb6'], wall: '#6b5a3a', top: '#8a7550', deco: 'gold' },
+  { n: '탈출 정원', type: 'garden', floor: ['#c8eab0', '#bde29f'], wall: '#62a85a', top: '#86c76d', deco: 'flower' }
 ];
 function mzRand(seed) { let s = (Math.abs(Math.floor(seed)) % 2147483646) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 function mzZonePos(z) { return z < 5 ? { col: z, row: 0 } : { col: 9 - z, row: 1 }; }
 function mzExitSide(z) { return z < 4 ? 'R' : z === 4 ? 'B' : 'L'; }
 function mzEntrySide(z) { return z <= 4 ? 'L' : z === 5 ? 'T' : 'R'; }
-/* 맵 만들기 (항상 같은 모양) */
+/* 맵 만들기 (항상 같은 모양). g: 0 바닥, 1 벽, 2 가구·물건, 3 물·용암 */
 function mzBuild() {
   const { ZW, ZH, ZONES } = MZ, W = ZW * 5, H = ZH * 2;
-  const g = Array.from({ length: H }, () => new Uint8Array(W).fill(1)); // 1 = 벽
+  const g = Array.from({ length: H }, () => new Uint8Array(W).fill(1));
   const zoneOf = Array.from({ length: H }, () => new Int8Array(W).fill(-1));
   const zones = [];
   const midY = (ZH - 1) / 2, midX = 11;
   const sidePt = s => s === 'L' ? [0, midY] : s === 'R' ? [ZW - 1, midY] : s === 'T' ? [midX, 0] : [midX, ZH - 1];
   const inside = s => s === 'L' ? [1, midY] : s === 'R' ? [ZW - 2, midY] : s === 'T' ? [midX, 1] : [midX, ZH - 2];
+  const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   for (let z = 0; z < ZONES; z++) {
-    const { col, row } = mzZonePos(z), ox = col * ZW, oy = row * ZH;
+    const { col, row } = mzZonePos(z), ox = col * ZW, oy = row * ZH, th = MZ_THEME[z];
     for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) zoneOf[oy + y][ox + x] = z;
-    const Z = { z, ox, oy, chests: [], door: null, entry: null };
+    const Z = { z, ox, oy, chests: [], door: null, entry: null, furn: [], bridges: [], type: th.type };
     zones.push(Z);
-    if (z === ZONES - 1) {
-      for (let y = 1; y < ZH - 1; y++) for (let x = 1; x < ZW - 1; x++) g[oy + y][ox + x] = 0;
-      const [ex0, ey0] = sidePt('R'); g[oy + ey0][ox + ex0] = 0; Z.entry = { x: ox + ex0, y: oy + ey0 };
+    const L = (x, y) => g[oy + y][ox + x], S = (x, y, v) => { g[oy + y][ox + x] = v; };
+    const rnd = mzRand(7919 * (z + 3));
+    if (th.type === 'garden') {
+      for (let y = 1; y < ZH - 1; y++) for (let x = 1; x < ZW - 1; x++) S(x, y, 0);
+      const [ex0, ey0] = sidePt('R'); S(ex0, ey0, 0); Z.entry = { x: ox + ex0, y: oy + ey0 };
       continue;
     }
-    const rnd = mzRand(7919 * (z + 3));
-    const cw = (ZW - 1) / 2, ch = (ZH - 1) / 2, seen = Array.from({ length: ch }, () => new Uint8Array(cw));
-    const sy0 = Math.floor(ch / 2), stk = [[0, sy0]]; seen[sy0][0] = 1; g[oy + 1 + sy0 * 2][ox + 1] = 0;
-    while (stk.length) {
-      const [cx, cy] = stk[stk.length - 1];
-      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [cx + dx, cy + dy, dx, dy]).filter(([nx, ny]) => nx >= 0 && ny >= 0 && nx < cw && ny < ch && !seen[ny][nx]);
-      if (!nb.length) { stk.pop(); continue; }
-      const [nx, ny, dx, dy] = nb[Math.floor(rnd() * nb.length)];
-      seen[ny][nx] = 1; g[oy + 1 + ny * 2][ox + 1 + nx * 2] = 0; g[oy + 1 + cy * 2 + dy][ox + 1 + cx * 2 + dx] = 0;
-      stk.push([nx, ny]);
+    const ent = mzEntrySide(z), ex = mzExitSide(z), [six, siy] = inside(ent), [dix, diy] = inside(ex);
+    if (th.type === 'maze') {
+      const cw = (ZW - 1) / 2, ch = (ZH - 1) / 2, seen = Array.from({ length: ch }, () => new Uint8Array(cw));
+      const sy0 = Math.floor(ch / 2), stk = [[0, sy0]]; seen[sy0][0] = 1; S(1, 1 + sy0 * 2, 0);
+      while (stk.length) {
+        const [cx, cy] = stk[stk.length - 1];
+        const nb = D4.map(([dx, dy]) => [cx + dx, cy + dy, dx, dy]).filter(([nx, ny]) => nx >= 0 && ny >= 0 && nx < cw && ny < ch && !seen[ny][nx]);
+        if (!nb.length) { stk.pop(); continue; }
+        const [nx, ny, dx, dy] = nb[Math.floor(rnd() * nb.length)];
+        seen[ny][nx] = 1; S(1 + nx * 2, 1 + ny * 2, 0); S(1 + cx * 2 + dx, 1 + cy * 2 + dy, 0);
+        stk.push([nx, ny]);
+      }
+      for (let k = 0; k < 16; k++) { const x = 1 + Math.floor(rnd() * (ZW - 2)), y = 1 + Math.floor(rnd() * (ZH - 2)); if (L(x, y) === 1 && ((x % 2 === 0 && y % 2 === 1) || (x % 2 === 1 && y % 2 === 0))) S(x, y, 0); }
+    } else if (th.type === 'cave') {
+      let m = Array.from({ length: ZH }, (_, y) => Array.from({ length: ZW }, (_, x) => (x === 0 || y === 0 || x === ZW - 1 || y === ZH - 1) ? 1 : rnd() < 0.44 ? 1 : 0));
+      for (let it = 0; it < 4; it++) m = m.map((rowA, y) => rowA.map((v, x) => { if (x === 0 || y === 0 || x === ZW - 1 || y === ZH - 1) return 1; let n = 0; for (let yy = -1; yy <= 1; yy++) for (let xx = -1; xx <= 1; xx++) n += m[y + yy][x + xx]; return n >= 5 ? 1 : 0; }));
+      for (let y = 1; y < ZH - 1; y++) for (let x = 1; x < ZW - 1; x++) S(x, y, m[y][x]);
+      // 입구에서 출구까지 굽은 굴 하나는 꼭 뚫기
+      let x = six, y = siy; const tx = dix, ty = diy;
+      for (let guard = 0; guard < 400 && (x !== tx || y !== ty); guard++) { S(x, y, 0); const r = rnd(); if (r < 0.55 && x !== tx) x += Math.sign(tx - x); else if (r < 0.8 && y !== ty) y += Math.sign(ty - y); else y = Math.max(1, Math.min(ZH - 2, y + (rnd() < 0.5 ? 1 : -1))); }
+      S(tx, ty, 0);
+    } else {
+      for (let y = 1; y < ZH - 1; y++) for (let x = 1; x < ZW - 1; x++) S(x, y, 0);
+      if (th.type === 'river') {
+        // 가운데를 가로지르는 물(용암) 두 줄기, 다리 몇 개
+        const rivers = [7, 13];
+        for (const rx of rivers) { const br = new Set([2 + Math.floor(rnd() * 3), ZH - 3 - Math.floor(rnd() * 3)]); for (let y = 1; y < ZH - 1; y++) { const wob = Math.round(Math.sin(y * 0.9 + rx) * 0.8); for (let k = 0; k < 2; k++) { if (!br.has(y)) S(rx + wob + k, y, 3); else Z.bridges.push({ x: ox + rx + wob + k, y: oy + y }); } } }
+        // 바위 몇 개
+        for (let k = 0; k < 10; k++) { const x = 2 + Math.floor(rnd() * (ZW - 4)), y = 2 + Math.floor(rnd() * (ZH - 4)); if (!L(x, y)) { S(x, y, 2); Z.furn.push({ x: ox + x, y: oy + y, w: 1, h: 1, kind: th.liquid === 'lava' ? 'rock' : 'palm' }); } }
+      } else {
+        const kinds = { library: [['shelf', 3, 1], ['shelf', 1, 3], ['table', 2, 2], ['shelf', 4, 1]], village: [['house', 3, 2], ['mush', 1, 1], ['house', 2, 2], ['mush', 2, 1]], lab: [['bench', 3, 1], ['bench', 1, 3], ['tank', 2, 2], ['bench', 4, 1]] }[th.furn];
+        let tries = 0;
+        while (Z.furn.length < 14 && tries++ < 400) {
+          const [kind, w, h] = kinds[Math.floor(rnd() * kinds.length)];
+          const x = 2 + Math.floor(rnd() * (ZW - 3 - w)), y = 2 + Math.floor(rnd() * (ZH - 3 - h));
+          let ok = true;
+          for (let yy = y - 1; yy <= y + h && ok; yy++) for (let xx = x - 1; xx <= x + w && ok; xx++) if (L(xx, yy) !== 0 && !(xx === 0 || yy === 0 || xx === ZW - 1 || yy === ZH - 1)) ok = false;
+          if (!ok) continue;
+          for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) S(xx, yy, 2);
+          Z.furn.push({ x: ox + x, y: oy + y, w, h, kind });
+        }
+      }
     }
-    for (let k = 0; k < 16; k++) { // 고리 길 조금
-      const x = 1 + Math.floor(rnd() * (ZW - 2)), y = 1 + Math.floor(rnd() * (ZH - 2));
-      if (g[oy + y][ox + x] === 1 && ((x % 2 === 0 && y % 2 === 1) || (x % 2 === 1 && y % 2 === 0))) g[oy + y][ox + x] = 0;
-    }
-    const ent = mzEntrySide(z), ex = mzExitSide(z);
-    const [ex0, ey0] = sidePt(ent); g[oy + ey0][ox + ex0] = 0; Z.entry = { x: ox + ex0, y: oy + ey0 };
-    { const [ix, iy] = inside(ent); g[oy + iy][ox + ix] = 0; }
-    const [dx0, dy0] = sidePt(ex); Z.door = { x: ox + dx0, y: oy + dy0, side: ex }; g[oy + dy0][ox + dx0] = 0;
-    { const [ix, iy] = inside(ex); g[oy + iy][ox + ix] = 0; }
-    // 입구에서 먼 막다른 길에 보물상자
-    const [sx, sy] = inside(ent), dist = Array.from({ length: ZH }, () => new Int16Array(ZW).fill(-1)), q = [[sx, sy]]; dist[sy][sx] = 0;
-    while (q.length) { const [x, y] = q.shift(); for (const [ddx, ddy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + ddx, ny = y + ddy; if (nx < 1 || ny < 1 || nx > ZW - 2 || ny > ZH - 2) continue; if (g[oy + ny][ox + nx] || dist[ny][nx] >= 0) continue; dist[ny][nx] = dist[y][x] + 1; q.push([nx, ny]); } }
-    const [dix, diy] = inside(ex), dead = [];
+    const [ex0, ey0] = sidePt(ent); S(ex0, ey0, 0); S(six, siy, 0); Z.entry = { x: ox + ex0, y: oy + ey0 };
+    const [dx0, dy0] = sidePt(ex); Z.door = { x: ox + dx0, y: oy + dy0, side: ex }; S(dx0, dy0, 0); S(dix, diy, 0);
+    // 입구에서 갈 수 있는 곳만 남기기 (막힌 굴은 벽으로)
+    const bfs = (block) => { const dist = Array.from({ length: ZH }, () => new Int16Array(ZW).fill(-1)), q = [[six, siy]]; dist[siy][six] = 0; while (q.length) { const [x, y] = q.shift(); for (const [a, b] of D4) { const nx = x + a, ny = y + b; if (nx < 1 || ny < 1 || nx > ZW - 2 || ny > ZH - 2) continue; if (L(nx, ny) || dist[ny][nx] >= 0 || (block && block.has(nx + ',' + ny))) continue; dist[ny][nx] = dist[y][x] + 1; q.push([nx, ny]); } } return dist; };
+    let dist = bfs();
+    if (th.type === 'cave') for (let y = 1; y < ZH - 1; y++) for (let x = 1; x < ZW - 1; x++) if (!L(x, y) && dist[y][x] < 0) S(x, y, 1);
+    // 보물상자: 입구에서 멀고, 서로 떨어져 있고, 길을 막지 않는 곳
+    const cand = [];
     for (let y = 1; y < ZH - 1; y++) for (let x = 1; x < ZW - 1; x++) {
-      if (g[oy + y][ox + x] || dist[y][x] < 0 || (x === dix && y === diy) || (x === sx && y === sy)) continue;
-      const open = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => !g[oy + y + b][ox + x + a]).length;
-      if (open === 1) dead.push({ x, y, d: dist[y][x] });
+      if (L(x, y) || dist[y][x] < 4 || (Math.abs(x - dix) + Math.abs(y - diy) < 3)) continue;
+      const open = D4.filter(([a, b]) => !L(x + a, y + b)).length;
+      cand.push({ x, y, d: dist[y][x] + (open === 1 ? 30 : 0) + rnd() * 6 });
     }
-    dead.sort((a, b) => b.d - a.d);
-    const picked = [];
-    for (const d of dead) { if (picked.every(p => Math.abs(p.x - d.x) + Math.abs(p.y - d.y) > 6)) picked.push(d); if (picked.length === MZ.CHESTS) break; }
-    for (const d of dead) { if (picked.length >= MZ.CHESTS) break; if (!picked.includes(d)) picked.push(d); }
-    Z.chests = picked.slice(0, MZ.CHESTS).map((p, k) => ({ x: ox + p.x, y: oy + p.y, k }));
+    cand.sort((a, b) => b.d - a.d);
+    const picked = [], block = new Set();
+    const okWith = (c) => {
+      const bl = new Set(block); bl.add(c.x + ',' + c.y);
+      const dd = bfs(bl);
+      if (dd[diy][dix] < 0) return false;
+      return picked.concat([c]).every(p => D4.some(([a, b]) => { const nx = p.x + a, ny = p.y + b; return nx > 0 && ny > 0 && nx < ZW - 1 && ny < ZH - 1 && dd[ny][nx] >= 0; }));
+    };
+    for (const c of cand) { if (picked.length >= MZ.CHESTS) break; if (!picked.every(p => Math.abs(p.x - c.x) + Math.abs(p.y - c.y) > 6)) continue; if (okWith(c)) { picked.push(c); block.add(c.x + ',' + c.y); } }
+    for (const c of cand) { if (picked.length >= MZ.CHESTS) break; if (picked.includes(c)) continue; if (okWith(c)) { picked.push(c); block.add(c.x + ',' + c.y); } }
+    Z.chests = picked.map((p, k) => ({ x: ox + p.x, y: oy + p.y, k }));
   }
-  // 문과 다음 방 입구 잇기
   for (let z = 0; z < ZONES - 1; z++) {
     const d = zones[z].door, e = zones[z + 1].entry;
     let x = d.x, y = d.y; while (x !== e.x || y !== e.y) { x += Math.sign(e.x - x); y += Math.sign(e.y - y); g[y][x] = 0; }
@@ -3237,9 +3392,20 @@ function mzRenderStatic() {
   const x = c.getContext('2d');
   for (let ty = 0; ty < M.H; ty++) for (let tx = 0; tx < M.W; tx++) { const th = MZ_THEME[Math.max(0, M.zoneOf[ty][tx])]; x.fillStyle = th.floor[(tx + ty) % 2]; x.fillRect(tx * T, ty * T, T, T); }
   for (const d of M.deco) mzDeco(x, MZ_THEME[Math.max(0, M.zoneOf[d.y][d.x])].deco, d.x * T + T / 2, d.y * T + T / 2, d.s);
-  for (let ty = 0; ty < M.H; ty++) for (let tx = 0; tx < M.W; tx++) if (M.g[ty][tx]) { x.fillStyle = 'rgba(60,40,30,.18)'; x.fillRect(tx * T + 3, ty * T + 6, T, T); }
-  for (let ty = 0; ty < M.H; ty++) for (let tx = 0; tx < M.W; tx++) if (M.g[ty][tx]) {
-    const th = MZ_THEME[Math.max(0, M.zoneOf[ty][tx])], px = tx * T, py = ty * T, below = ty + 1 < M.H && !M.g[ty + 1][tx];
+  // 물·용암
+  for (let ty = 0; ty < M.H; ty++) for (let tx = 0; tx < M.W; tx++) if (M.g[ty][tx] === 3) {
+    const th = MZ_THEME[Math.max(0, M.zoneOf[ty][tx])], lava = th.liquid === 'lava', px = tx * T, py = ty * T;
+    x.fillStyle = lava ? '#e8572e' : '#4fa8d8'; x.fillRect(px, py, T, T);
+    x.fillStyle = lava ? '#ffb347' : '#8fd3f4'; for (let k = 0; k < 2; k++) { x.beginPath(); x.ellipse(px + 8 + k * 14, py + 10 + ((tx + ty + k) % 3) * 6, 6, 2.5, 0, 0, 7); x.fill(); }
+    if (ty > 0 && M.g[ty - 1][tx] !== 3) { x.fillStyle = 'rgba(0,0,0,.15)'; x.fillRect(px, py, T, 5); }
+  }
+  // 다리
+  M.zones.forEach(Z => Z.bridges.forEach(b => { const px = b.x * T, py = b.y * T; x.fillStyle = '#b07a46'; x.fillRect(px, py + 3, T, T - 6); x.strokeStyle = '#7a5230'; x.lineWidth = 2; for (let k = 3; k < T; k += 7) { x.beginPath(); x.moveTo(px + k, py + 3); x.lineTo(px + k, py + T - 3); x.stroke(); } x.fillStyle = '#7a5230'; x.fillRect(px, py + 1, T, 3); x.fillRect(px, py + T - 4, T, 3); }));
+  // 가구·물건
+  M.zones.forEach(Z => Z.furn.forEach(f => mzFurniture(x, f, T)));
+  for (let ty = 0; ty < M.H; ty++) for (let tx = 0; tx < M.W; tx++) if (M.g[ty][tx] === 1) { x.fillStyle = 'rgba(60,40,30,.18)'; x.fillRect(tx * T + 3, ty * T + 6, T, T); }
+  for (let ty = 0; ty < M.H; ty++) for (let tx = 0; tx < M.W; tx++) if (M.g[ty][tx] === 1) {
+    const th = MZ_THEME[Math.max(0, M.zoneOf[ty][tx])], px = tx * T, py = ty * T, below = ty + 1 < M.H && M.g[ty + 1][tx] !== 1;
     x.fillStyle = th.wall; x.fillRect(px, py, T, T);
     x.fillStyle = th.top; x.fillRect(px, py, T, below ? T - 9 : T);
     x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(px + 3, py + 3, T - 6, 4);
@@ -3255,6 +3421,42 @@ function mzRenderStatic() {
   x.fillStyle = '#5a4634'; x.font = '30px Jua, sans-serif'; x.fillText('탈출 성공!', gx, gy - 60);
   return (MZ_STATIC = c);
 }
+/* 방 안의 가구·물건 (예전 3D 방처럼) */
+function mzFurniture(x, f, T) {
+  const px = f.x * T, py = f.y * T, w = f.w * T, h = f.h * T;
+  x.save();
+  x.fillStyle = 'rgba(60,40,30,.2)'; x.beginPath(); x.roundRect(px + 3, py + 6, w, h, 6); x.fill();
+  const box = (fill, stroke, r = 6) => { x.fillStyle = fill; x.strokeStyle = stroke; x.lineWidth = 2.5; x.beginPath(); x.roundRect(px + 2, py + 2, w - 4, h - 4, r); x.fill(); x.stroke(); };
+  if (f.kind === 'shelf') {
+    box('#8a5a3b', '#4a2f18', 4);
+    const cols = ['#e5484d', '#4dabf7', '#ffd43b', '#40c057', '#be4bdb', '#ff9f43'];
+    const horiz = f.w >= f.h;
+    for (let i = 0; i < (horiz ? f.w * 5 : f.h * 5); i++) { x.fillStyle = cols[(i * 7 + f.x + f.y) % cols.length]; if (horiz) x.fillRect(px + 6 + i * 6, py + 7, 4, h - 14); else x.fillRect(px + 7, py + 6 + i * 6, w - 14, 4); }
+  } else if (f.kind === 'table') {
+    box('#c98a4b', '#7a5230', 10); x.fillStyle = '#fffdf6'; x.fillRect(px + w / 2 - 10, py + h / 2 - 7, 20, 14); x.strokeStyle = '#ccc'; x.strokeRect(px + w / 2 - 10, py + h / 2 - 7, 20, 14);
+    x.fillStyle = '#e5484d'; x.beginPath(); x.arc(px + 14, py + 14, 5, 0, 7); x.fill();
+  } else if (f.kind === 'house') {
+    x.fillStyle = '#fff3e6'; x.strokeStyle = '#7a5a48'; x.lineWidth = 2.5; x.beginPath(); x.roundRect(px + 4, py + h * 0.35, w - 8, h * 0.62, 4); x.fill(); x.stroke();
+    x.fillStyle = '#e5484d'; x.beginPath(); x.moveTo(px, py + h * 0.42); x.quadraticCurveTo(px + w / 2, py - 6, px + w, py + h * 0.42); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { x.beginPath(); x.arc(px + w * (0.25 + k * 0.25), py + h * 0.22, 4, 0, 7); x.fill(); }
+    x.fillStyle = '#8a5a30'; x.fillRect(px + w / 2 - 6, py + h - 20, 12, 16);
+  } else if (f.kind === 'mush') {
+    for (let i = 0; i < f.w; i++) { const cx = px + i * T + T / 2, cy = py + h / 2; x.fillStyle = '#fff3e6'; x.fillRect(cx - 4, cy - 2, 8, 12); x.fillStyle = '#be4bdb'; x.beginPath(); x.arc(cx, cy - 2, 12, Math.PI, 0); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(cx - 4, cy - 7, 2.5, 0, 7); x.arc(cx + 5, cy - 6, 2, 0, 7); x.fill(); }
+  } else if (f.kind === 'bench') {
+    box('#dfe3f0', '#5a6390', 5);
+    const n = Math.max(f.w, f.h) * 2; const horiz = f.w >= f.h;
+    for (let i = 0; i < n; i++) { const cx = horiz ? px + 10 + i * (w - 20) / Math.max(1, n - 1) : px + w / 2, cy = horiz ? py + h / 2 : py + 10 + i * (h - 20) / Math.max(1, n - 1); x.fillStyle = ['rgba(77,171,247,.8)', 'rgba(64,192,87,.8)', 'rgba(229,72,77,.8)', 'rgba(190,75,219,.8)'][i % 4]; x.beginPath(); x.moveTo(cx - 2, cy - 7); x.lineTo(cx + 2, cy - 7); x.lineTo(cx + 2, cy - 2); x.lineTo(cx + 6, cy + 6); x.lineTo(cx - 6, cy + 6); x.lineTo(cx - 2, cy - 2); x.closePath(); x.fill(); }
+  } else if (f.kind === 'tank') {
+    box('#bfe6f5', '#5a6390', 14); x.fillStyle = 'rgba(77,171,247,.5)'; x.beginPath(); x.roundRect(px + 8, py + h * 0.4, w - 16, h * 0.5, 8); x.fill();
+    x.fillStyle = '#fff'; for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(px + 16 + k * 9, py + h * 0.55 + (k % 2) * 8, 3, 0, 7); x.fill(); }
+  } else if (f.kind === 'rock') {
+    x.fillStyle = '#7a6a64'; x.strokeStyle = '#4a3f3a'; x.lineWidth = 2; x.beginPath(); x.ellipse(px + T / 2, py + T / 2 + 2, 13, 10, 0, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#9c8a80'; x.beginPath(); x.ellipse(px + T / 2 - 3, py + T / 2 - 2, 6, 4, 0, 0, 7); x.fill();
+  } else if (f.kind === 'palm') {
+    x.fillStyle = '#a0703c'; x.fillRect(px + T / 2 - 3, py + 8, 6, 20); x.fillStyle = '#40c057';
+    for (let k = 0; k < 5; k++) { const a = k * 1.25; x.beginPath(); x.ellipse(px + T / 2 + Math.cos(a) * 8, py + 9 + Math.sin(a) * 5, 9, 3.5, a, 0, 7); x.fill(); }
+  }
+  x.restore();
+}
 function mzDeco(x, kind, cx, cy, s) {
   x.save(); x.translate(cx + (s - 0.5) * 10, cy + ((s * 7) % 1 - 0.5) * 10);
   if (kind === 'flower') { x.fillStyle = ['#f28b82', '#ffe08a', '#ffffff', '#b9a3e3'][Math.floor(s * 4)]; for (let k = 0; k < 5; k++) { const a = k * 1.256; x.beginPath(); x.arc(Math.cos(a) * 4, Math.sin(a) * 4, 3.5, 0, 7); x.fill(); } x.fillStyle = '#f2c14e'; x.beginPath(); x.arc(0, 0, 2.5, 0, 7); x.fill(); }
@@ -3264,6 +3466,7 @@ function mzDeco(x, kind, cx, cy, s) {
   else if (kind === 'rock') { x.fillStyle = '#9c8a80'; x.beginPath(); x.ellipse(0, 0, 8, 5, 0, 0, 7); x.fill(); }
   else if (kind === 'shell') { x.fillStyle = '#f6c3b5'; x.beginPath(); x.arc(0, 0, 6, Math.PI, 0); x.fill(); }
   else if (kind === 'flask') { x.fillStyle = 'rgba(180,160,230,.8)'; x.beginPath(); x.moveTo(-2, -8); x.lineTo(2, -8); x.lineTo(2, -3); x.lineTo(7, 6); x.lineTo(-7, 6); x.lineTo(-2, -3); x.closePath(); x.fill(); }
+  else if (kind === 'paper') { x.fillStyle = '#fffdf6'; x.strokeStyle = '#c9b48c'; x.lineWidth = 1; x.save(); x.rotate(s * 2); x.fillRect(-5, -4, 10, 8); x.strokeRect(-5, -4, 10, 8); x.restore(); }
   else if (kind === 'gold') { x.fillStyle = '#f2c14e'; x.beginPath(); x.ellipse(0, 2, 7, 3, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(1, -1, 6, 2.5, 0, 0, 7); x.fill(); }
   x.restore();
 }
@@ -3416,13 +3619,13 @@ function runMaze(host, opt) {
       if (!near && Z.door && Math.hypot(Z.door.x + 0.5 - me.x, Z.door.y + 0.5 - me.y) < 1.4) near = keysN >= MZ.CHESTS ? { kind: 'door', st: 'd' + z } : { kind: 'locked', keys: keysN };
       $('#mzRoom', wrap).innerHTML = `${ic('door')} ${z + 1} / ${MZ.ZONES - 1}번 방`;
       $('#mzKey', wrap).innerHTML = `${ic('key')} 열쇠 ${keysN} / ${MZ.CHESTS}`; $('#mzKey', wrap).classList.toggle('on', keysN >= MZ.CHESTS);
-      $('#mzHint', wrap).textContent = keysN >= MZ.CHESTS ? '열쇠를 다 모았어요! 문으로 가요' : '미로 속 보물상자(!)를 찾아 열쇠를 모아요';
+      $('#mzHint', wrap).textContent = keysN >= MZ.CHESTS ? '열쇠를 다 모았어요! 문으로 가요' : ({ maze: '미로 속', room: '방 안 물건 사이', cave: '동굴 속', river: '다리를 건너', garden: '' }[MZ_THEME[z].type] || '') + (MZ_THEME[z].dark ? ' 깜깜해요! 주변을 살피며' : '') + ' 보물상자(!)를 찾아 열쇠를 모아요';
     } else { $('#mzRoom', wrap).innerHTML = `${ic('flag')} 탈출 정원`; $('#mzKey', wrap).innerHTML = `${ic('trophy')} 탈출!`; $('#mzHint', wrap).textContent = '모든 방을 통과했어요!'; }
     const showAct = near && !paused && !timeUp;
     act.classList.toggle('hidden', !showAct); act.classList.toggle('locked', !!(near && near.kind === 'locked'));
     if (showAct) act.innerHTML = near.kind === 'chest' ? `${ic('key')} 보물상자 열기` : near.kind === 'door' ? `${ic('door')} 문 열기` : `${ic('lock')} 잠긴 문`;
     if (!exited && M.zoneOf[pty] && M.zoneOf[pty][ptx] === MZ.ZONES - 1 && got.has('d' + (MZ.ZONES - 2))) { exited = true; sfx('fanfare'); ban.classList.remove('small'); ban.innerHTML = `${ic('trophy')} 탈출 성공!`; ban.classList.remove('hidden'); msgT = 3.5; opt.onExit(); }
-    if (opt.send && t - lastSend > (Math.hypot(me.x - sentX, me.y - sentY) > 0.3 ? 0.8 : 8)) { lastSend = t; sentX = me.x; sentY = me.y; opt.send({ x: Math.round(me.x * 10) / 10, y: Math.round(me.y * 10) / 10, z }); try { sessionStorage.setItem('rv_mzpos_' + ST.session.id, JSON.stringify({ x: me.x, y: me.y })); } catch (e) { } }
+    if (opt.send && t - lastSend > (Math.hypot(me.x - sentX, me.y - sentY) > 0.3 ? 1.5 : 15)) { lastSend = t; sentX = me.x; sentY = me.y; opt.send({ x: Math.round(me.x * 10) / 10, y: Math.round(me.y * 10) / 10, z }); try { sessionStorage.setItem('rv_mzpos_' + ST.session.id, JSON.stringify({ x: me.x, y: me.y })); } catch (e) { } }
     for (const id in others) { const o = others[id]; o.x += (o.tx - o.x) * Math.min(1, dt * 3); o.y += (o.ty - o.y) * Math.min(1, dt * 3); }
     // 그리기
     const dpr = cv.width / Math.max(1, cv.clientWidth), vw = cv.width / dpr, vh = cv.height / dpr, zoom = vw < 600 ? 0.85 : 1.15;
@@ -3444,6 +3647,13 @@ function runMaze(host, opt) {
     x.fillStyle = 'rgba(0,0,0,.18)'; x.beginPath(); x.ellipse(me.x * T, me.y * T + 2, 13, 5, 0, 0, 7); x.fill();
     x.save(); x.translate(me.x * T, me.y * T - bob); if (me.dir < 0) x.scale(-1, 1); x.drawImage(sprMe, -21, -50, 42, 50); x.restore();
     mzNameTag(x, '나', me.x * T, me.y * T - 58, true);
+    if (MZ_THEME[z] && MZ_THEME[z].dark) { // 깜깜한 방: 내 주변만 보여요
+      const ZD = M.zones[z], gx = me.x * T, gy = me.y * T - 10, rr = 3.4 * T;
+      const grd = x.createRadialGradient(gx, gy, rr * 0.55, gx, gy, rr);
+      grd.addColorStop(0, 'rgba(12,8,22,0)'); grd.addColorStop(1, 'rgba(12,8,22,.9)');
+      x.save(); x.beginPath(); x.rect(ZD.ox * T, ZD.oy * T, MZ.ZW * T, MZ.ZH * T); x.clip();
+      x.fillStyle = grd; x.fillRect(ZD.ox * T, ZD.oy * T, MZ.ZW * T, MZ.ZH * T); x.restore();
+    }
     x.setTransform(1, 0, 0, 1, 0, 0);
     const ms = Math.min(mini.width / M.W, mini.height / M.H); mx.clearRect(0, 0, mini.width, mini.height);
     mx.fillStyle = 'rgba(59,47,42,.75)'; mx.fillRect(0, 0, M.W * ms, M.H * ms);
@@ -3484,6 +3694,9 @@ function runMazeSpectator(host, o) {
     const P = pos[msg.p] || (pos[msg.p] = { x: msg.x, y: msg.y }); P.tx = msg.x; P.ty = msg.y; P.seen = Date.now();
   });
   const relay = DB.channel(o.channel + '_all', null);
+  // 학생들끼리 서로 보이게 2초마다 위치 모음을 한 번만 보냄 (바뀐 게 있을 때만, 무료 요금제 메시지 수 아끼기)
+  let lastSnap = '';
+  const relayIv = setInterval(() => { const snap = {}; for (const id in pos) if (pos[id].seen && Date.now() - pos[id].seen < 60000) snap[id] = [Math.round(pos[id].tx * 10) / 10, Math.round(pos[id].ty * 10) / 10]; const k = JSON.stringify(snap); if (k !== lastSnap && k !== '{}') { lastSnap = k; relay.send({ s: snap }); } }, 2000);
   $('[data-cam="all"]', wrap).onclick = () => { follow = null; $('[data-cam="all"]', wrap).classList.add('on'); };
   const size = () => { const dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.max(1, wrap.clientWidth * dpr); cv.height = Math.max(1, wrap.clientHeight * dpr); };
   size(); const ro = new ResizeObserver(size); ro.observe(wrap);
@@ -3499,8 +3712,6 @@ function runMazeSpectator(host, o) {
     if (!alive) return;
     const dt = Math.min(0.08, (ts - (last || ts)) / 1000); last = ts; t += dt;
     for (const id in pos) { const P = pos[id]; P.x += (P.tx - P.x) * Math.min(1, dt * 3); P.y += (P.ty - P.y) * Math.min(1, dt * 3); }
-    relayT += dt;
-    if (relayT > 1) { relayT = 0; const snap = {}; for (const id in pos) if (pos[id].seen) snap[id] = [Math.round(pos[id].tx * 10) / 10, Math.round(pos[id].ty * 10) / 10]; if (Object.keys(snap).length) relay.send({ s: snap }); }
     const dpr = cv.width / Math.max(1, cv.clientWidth), vw = cv.width / dpr, vh = cv.height / dpr;
     let zoom, camX, camY;
     if (follow && pos[follow]) { zoom = 1.1; camX = Math.max(0, Math.min(M.W * T - vw / zoom, pos[follow].x * T - vw / zoom / 2)); camY = Math.max(0, Math.min(M.H * T - vh / zoom, pos[follow].y * T - vh / zoom / 2)); }
@@ -3525,7 +3736,7 @@ function runMazeSpectator(host, o) {
   return {
     refresh: placeUnknown,
     follow(id) { follow = id; $('[data-cam="all"]', wrap).classList.remove('on'); },
-    destroy() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); ch.close(); relay.close(); }
+    destroy() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); ch.close(); relay.close(); clearInterval(relayIv); }
   };
 }
 
@@ -3541,8 +3752,8 @@ function mountMaze(host, { timeLeft, start }) {
   };
   const bc = DB.channel('esc_' + ST.session.id, null);
   const players = {};
-  const loadPlayers = async () => { try { (await DB.select('rv_player', { session_id: ST.session.id })).forEach(p => players[p.id] = p); } catch (e) { } };
-  loadPlayers(); const lp = setInterval(loadPlayers, 20000);
+  const loadPlayers = async () => { try { (await DB.select('rv_player', { session_id: ST.session.id }, { cols: 'id,nickname,avatar' })).forEach(p => players[p.id] = p); } catch (e) { } };
+  loadPlayers(); const lp = setInterval(loadPlayers, 60000);
   let game = null;
   const sub = DB.channel('esc_' + ST.session.id + '_all', msg => { if (game && msg && msg.s && typeof msg.s === 'object') game.setOthers(msg.s); });
   game = runMaze(host, {
@@ -3655,70 +3866,122 @@ function teleDrawPad(host, onChange) {
   host.innerHTML = `<div class="tpad"><canvas width="800" height="600" class="tcv"></canvas>
     <div class="ttools"><div class="tcolors">${TELE_COLORS.map((c, k) => `<button class="tc ${k === 0 ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="색"></button>`).join('')}</div>
     <div class="tsizes">${[4, 10, 22].map((w, k) => `<button class="ts ${k === 1 ? 'on' : ''}" data-w="${w}"><i style="width:${w / 1.4 + 4}px;height:${w / 1.4 + 4}px"></i></button>`).join('')}</div>
-    <div class="tacts"><button class="btn sec small" id="tEr">${ic('pencil')} 지우개</button><button class="btn sec small" id="tUn">${ic('undo')} 되돌리기</button><button class="btn sec small" id="tCl">${ic('refresh')} 모두 지우기</button></div></div></div>`;
+    <div class="tacts"><button class="btn sec small on" data-tool="pen">${ic('pencil')} 펜</button><button class="btn sec small" data-tool="fill">${ic('palette')} 페인트</button><button class="btn sec small" data-tool="erase">지우개</button><button class="btn sec small" id="tUn">${ic('undo')} 되돌리기</button><button class="btn sec small" id="tCl">${ic('refresh')} 모두 지우기</button></div></div></div>`;
   const cv = $('.tcv', host), x = cv.getContext('2d');
   cv.style.touchAction = 'none'; // 그림 그리기는 끌기가 꼭 필요해서 이 그림판만 화면이 움직이지 않음
-  let color = TELE_COLORS[0], width = 10, erase = false, cur = null;
-  const strokes = [], t0 = performance.now();
+  let color = TELE_COLORS[0], width = 10, tool = 'pen', cur = null;
+  const items = [], t0 = performance.now();
   const now = () => Math.round((performance.now() - t0) / 10);
   const pos = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 800), Math.round((e.clientY - r.top) / r.height * 600)]; };
-  const redraw = () => { teleRenderAll(x, { s: strokes }); };
-  cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) { } const [px, py] = pos(e); cur = { c: erase ? 'E' : color, w: erase ? width * 2 : width, p: [[px, py, now()]] }; strokes.push(cur); redraw(); });
-  cv.addEventListener('pointermove', e => { if (!cur) return; const [px, py] = pos(e), l = cur.p[cur.p.length - 1]; if (Math.hypot(px - l[0], py - l[1]) < 3) return; cur.p.push([px, py, now()]); redraw(); });
-  const up = () => { if (cur) { cur = null; onChange && onChange(); } };
+  // 다 그린 것은 따로 그려 두고, 지금 긋는 선만 위에 덧그리기 (페인트가 있어도 빠르게)
+  const base = document.createElement('canvas'); base.width = 800; base.height = 600; const bx = base.getContext('2d');
+  const commit = () => { teleRenderAll(bx, { s: items.filter(k => k !== cur) }); show(); };
+  const show = () => { x.drawImage(base, 0, 0); if (cur) teleStroke(x, cur, cur.p); };
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) { }
+    const [px, py] = pos(e);
+    if (tool === 'fill') { items.push({ f: [px, py], c: color, t: now() }); commit(); sfx('pop'); onChange && onChange(); return; }
+    cur = { c: tool === 'erase' ? 'E' : color, w: tool === 'erase' ? width * 2 : width, p: [[px, py, now()]] }; items.push(cur); show();
+  });
+  cv.addEventListener('pointermove', e => { if (!cur) return; const [px, py] = pos(e), l = cur.p[cur.p.length - 1]; if (Math.hypot(px - l[0], py - l[1]) < 3) return; cur.p.push([px, py, now()]); show(); });
+  const up = () => { if (cur) { cur = null; commit(); onChange && onChange(); } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  $$('.tc', host).forEach(b => b.onclick = () => { color = b.dataset.c; erase = false; $$('.tc', host).forEach(z => z.classList.toggle('on', z === b)); $('#tEr', host).classList.remove('on'); });
+  const setTool = t => { tool = t; $$('[data-tool]', host).forEach(z => z.classList.toggle('on', z.dataset.tool === t)); };
+  $$('[data-tool]', host).forEach(b => b.onclick = () => setTool(b.dataset.tool));
+  $$('.tc', host).forEach(b => b.onclick = () => { color = b.dataset.c; if (tool === 'erase') setTool('pen'); $$('.tc', host).forEach(z => z.classList.toggle('on', z === b)); });
   $$('.ts', host).forEach(b => b.onclick = () => { width = +b.dataset.w; $$('.ts', host).forEach(z => z.classList.toggle('on', z === b)); });
-  $('#tEr', host).onclick = () => { erase = !erase; $('#tEr', host).classList.toggle('on', erase); };
-  $('#tUn', host).onclick = () => { for (let k = strokes.length - 1; k >= 0; k--) { if (!strokes[k].undone && !strokes[k].clear) { strokes[k].undone = now(); break; } } redraw(); };
-  $('#tCl', host).onclick = () => { strokes.push({ clear: now() }); redraw(); };
-  redraw();
+  $('#tUn', host).onclick = () => { for (let k = items.length - 1; k >= 0; k--) { if (items[k].u == null && items[k].x == null) { items[k].u = now(); break; } } commit(); };
+  $('#tCl', host).onclick = () => { items.push({ x: now() }); commit(); };
+  commit();
   return {
-    data() { // 획마다 시간 포함 (지운 것·되돌린 것도 순서대로 다시 보여 주려고)
-      let s = strokes.map(k => k.clear ? { x: k.clear } : Object.assign({ c: k.c, w: k.w, p: k.p }, k.undone ? { u: k.undone } : {}));
+    data() { // 순서와 시간을 함께 저장 (지운 것·되돌린 것·페인트도 순서대로 다시 보여 주려고)
+      let s = items.map(k => k.x != null ? { x: k.x } : k.f ? Object.assign({ f: k.f, c: k.c, t: k.t }, k.u != null ? { u: k.u } : {}) : Object.assign({ c: k.c, w: k.w, p: k.p }, k.u != null ? { u: k.u } : {}));
       let json = JSON.stringify(s);
-      while (json.length > 90000 && s.length > 1) { s = s.map(k => k.p ? Object.assign({}, k, { p: k.p.filter((_, i) => i % 2 === 0 || i === k.p.length - 1) }) : k); json = JSON.stringify(s); if (json.length > 90000) s = s.slice(1); }
+      // Supabase 무료 용량을 생각해 그림 한 장은 60KB 안쪽으로 (넘으면 점을 줄임)
+      while (json.length > 60000 && s.length > 1) { s = s.map(k => k.p ? Object.assign({}, k, { p: k.p.filter((_, i) => i % 2 === 0 || i === k.p.length - 1) }) : k); json = JSON.stringify(s); if (json.length > 60000) s = s.slice(1); }
       return { k: 'draw', s };
     },
-    isEmpty() { return !strokes.some(k => k.p && !k.undone); }
+    isEmpty() { return !items.some(k => (k.p || k.f) && k.u == null); }
   };
 }
-/* 마지막 모습 그리기 */
+function teleStroke(x, st, pts) {
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  x.strokeStyle = st.c === 'E' ? '#ffffff' : st.c; x.fillStyle = x.strokeStyle; x.lineWidth = st.w;
+  if (!pts.length) return;
+  if (pts.length === 1) { x.beginPath(); x.arc(pts[0][0], pts[0][1], st.w / 2, 0, 7); x.fill(); return; }
+  x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]); x.stroke();
+}
+/* 페인트통: 누른 곳과 비슷한 색이 이어진 영역을 칠함 */
+function teleFlood(x, sx, sy, hex) {
+  sx = Math.max(0, Math.min(799, sx | 0)); sy = Math.max(0, Math.min(599, sy | 0));
+  const img = x.getImageData(0, 0, 800, 600), d = img.data, W = 800, H = 600;
+  const n = parseInt(String(hex || '#000000').replace('#', ''), 16), fr = (n >> 16) & 255, fg = (n >> 8) & 255, fb = n & 255;
+  const i0 = (sy * W + sx) * 4, tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2];
+  if (Math.abs(tr - fr) + Math.abs(tg - fg) + Math.abs(tb - fb) < 10) return;
+  const near = i => Math.abs(d[i] - tr) + Math.abs(d[i + 1] - tg) + Math.abs(d[i + 2] - tb) < 110;
+  const seen = new Uint8Array(W * H), stack = [sx, sy];
+  while (stack.length) {
+    const y = stack.pop(), xx = stack.pop();
+    let l = xx; while (l >= 0 && !seen[y * W + l] && near((y * W + l) * 4)) l--; l++;
+    let r = xx; while (r < W && !seen[y * W + r] && near((y * W + r) * 4)) r++;
+    for (let k = l; k < r; k++) {
+      const p = y * W + k; seen[p] = 1; const i = p * 4; d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255;
+      if (y > 0 && !seen[p - W] && near(i - W * 4)) stack.push(k, y - 1);
+      if (y < H - 1 && !seen[p + W] && near(i + W * 4)) stack.push(k, y + 1);
+    }
+  }
+  x.putImageData(img, 0, 0);
+}
+/* upto(시간)까지의 모습 그리기 */
 function teleRenderAll(x, d, upto) {
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, 800, 600);
   const s = (d && d.s) || [];
   let start = 0;
   for (let k = 0; k < s.length; k++) if (s[k].x != null && (upto == null || s[k].x <= upto)) start = k + 1;
-  x.lineCap = 'round'; x.lineJoin = 'round';
   for (let k = start; k < s.length; k++) {
-    const st = s[k]; if (!st.p) continue;
+    const st = s[k];
     if (st.u != null && (upto == null || st.u <= upto)) continue;
-    const pts = upto == null ? st.p : st.p.filter(p => p[2] <= upto);
-    if (!pts.length) continue;
-    x.strokeStyle = st.c === 'E' ? '#ffffff' : st.c; x.fillStyle = x.strokeStyle; x.lineWidth = st.w;
-    if (pts.length === 1) { x.beginPath(); x.arc(pts[0][0], pts[0][1], st.w / 2, 0, 7); x.fill(); continue; }
-    x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]); x.stroke();
+    if (st.f) { if (upto == null || st.t <= upto) teleFlood(x, st.f[0], st.f[1], st.c); continue; }
+    if (!st.p) continue;
+    teleStroke(x, st, upto == null ? st.p : st.p.filter(p => p[2] <= upto));
   }
 }
-/* 그린 순서대로 빠르게 다시 보여 주기 (지운 것·되돌린 것 포함) */
+/* 그린 순서대로 빠르게 다시 보여 주기 (지운 것·되돌린 것·페인트 포함) */
 function teleReplay(cv, d, sec = 6) {
   return new Promise(res => {
     const x = cv.getContext('2d'), s = (d && d.s) || [];
-    let tEnd = 1; s.forEach(k => { if (k.p) k.p.forEach(p => tEnd = Math.max(tEnd, p[2])); if (k.x) tEnd = Math.max(tEnd, k.x); if (k.u) tEnd = Math.max(tEnd, k.u); });
-    // 쉬는 시간은 줄이고 그리는 동작 위주로: 시간을 압축
-    const marks = []; s.forEach(k => { if (k.p) k.p.forEach(p => marks.push(p[2])); if (k.x) marks.push(k.x); if (k.u) marks.push(k.u); }); marks.sort((a, b) => a - b);
+    // 사건(점 찍기·페인트·지우기·되돌리기)을 시간 순서로
+    const ev = [];
+    s.forEach((k, i) => { if (k.p) k.p.forEach((p, j) => ev.push({ t: p[2], i, j })); if (k.f) ev.push({ t: k.t, i, fill: 1 }); if (k.x != null) ev.push({ t: k.x, i, reset: 1 }); if (k.u != null) ev.push({ t: k.u, i, reset: 1 }); });
+    ev.sort((a, b) => a.t - b.t);
+    if (!ev.length) { teleRenderAll(x, d); return res(); }
+    let k = 0; x.fillStyle = '#fff'; x.fillRect(0, 0, 800, 600);
     const t0 = performance.now(), dur = sec * 1000;
     const step = () => {
       if (!cv.isConnected) return res();
-      const u = Math.min(1, (performance.now() - t0) / dur), idx = Math.floor(u * (marks.length - 1));
-      teleRenderAll(x, d, marks.length ? marks[Math.max(0, idx)] : tEnd);
+      const u = Math.min(1, (performance.now() - t0) / dur), target = Math.floor(u * ev.length);
+      for (; k < target; k++) {
+        const e = ev[k];
+        if (e.reset) { teleRenderAll(x, d, e.t); continue; }
+        const st = s[e.i];
+        if (e.fill) { teleFlood(x, st.f[0], st.f[1], st.c); continue; }
+        teleStroke(x, st, e.j ? [st.p[e.j - 1], st.p[e.j]] : [st.p[0]]);
+      }
       if (u < 1) requestAnimationFrame(step); else { teleRenderAll(x, d); res(); }
     };
     step();
   });
 }
 function teleCanvas(d, cls = '') { const c = document.createElement('canvas'); c.width = 800; c.height = 600; c.className = 'tcv-show ' + cls; c.style.touchAction = 'pan-y'; teleRenderAll(c.getContext('2d'), d); return c; }
-
+/* 선생님 화면: 그림은 필요할 때 한 장씩 받아 옴 (실시간 알림에 큰 그림이 빠져 올 수 있어서) */
+const TELE_FULL = new Map();
+async function teleFull(row) {
+  if (!row) return null;
+  if (TELE_FULL.has(row.id)) return TELE_FULL.get(row.id);
+  let full = row;
+  if (!teleParse(row)) { try { const [r] = await DB.select('rv_answer', { id: row.id }); if (r) full = r; } catch (e) { } }
+  const d = teleParse(full); if (d) TELE_FULL.set(row.id, d); return d;
+}
 /* ---------- 안내 · 경고 ---------- */
 function teleRulesHtml() {
   return `<div class="tele-rules">
@@ -3751,7 +4014,7 @@ function T_tele(main, stage, s) {
     let gc = Math.min(teleMaxGroups(N()), c.groups || teleMaxGroups(N()));
     const sizesTxt = () => { const n = N(), g = Math.max(1, Math.min(teleMaxGroups(n), gc)), lo = Math.floor(n / g), hi = Math.ceil(n / g); return n ? `(조마다 ${lo === hi ? lo : lo + '~' + hi}명)` : '(아직 학생이 없어요)'; };
     const draw = () => {
-      main.innerHTML = introCard(stage, `<p class="big-p">조를 자동으로 나누고, 조마다 과학 단어를 그림으로 이어 전해요. 기다리는 학생은 미로 방탈출을 계속해요.</p>
+      main.innerHTML = introCard(stage, `<p class="big-p">조를 자동으로 나누고, 조마다 과학 단어를 그림으로 이어 전해요. 자기 차례가 아닐 때는 <b>방탈출</b>(방 9개: 미로, 도서관, 동굴, 버섯 마을, 용암 다리, 바닷가, 실험실, 꽃 미로, 깜깜한 금고)을 해요.<br><small>방탈출 문제 한 번에 맞히면 ${SCORE.escQ}점 · 탈출 순서 보너스 1등 ${SCORE.exitFirst}점 · 탈출하면 라운지에서 친구와 대결</small></p>
         <div class="tele-set">
           <div><span>조 수</span><button class="btn sec" id="gm">−</button><b>${gc}개 조</b><button class="btn sec" id="gp">+</button><small>${sizesTxt()}</small></div>
           <div><span>그리기 시간</span><button class="btn sec" data-k="draw" data-d="-10">−</button><b>${fmtDur(c.draw)}</b><button class="btn sec" data-k="draw" data-d="10">+</button></div>
@@ -3769,7 +4032,7 @@ function T_tele(main, stage, s) {
         c.groups = gc; const groups = teleMakeGroups(activePlayers().filter(p => p.avatar), gc);
         if (!groups.length || !groups[0].length) { toast('참가한 학생이 없어요', 'bad'); return; }
         const used = new Set(), words = [];
-        for (let rr = 0; rr < c.rounds; rr++) words.push(groups.map(() => { const pool = TELE_WORDS.map((_, k) => k).filter(k => !used.has(k)); const k = pool[Math.floor(Math.random() * pool.length)]; used.add(k); return k; }));
+        for (let rr = 0; rr < c.rounds; rr++) words.push(groups.map(() => { const pool = TELE_WORDS.map((_, k) => k).filter(k => !used.has(k) && teleWordOn(k)); const k = pool[Math.floor(Math.random() * pool.length)]; used.add(k); return k; }));
         setSession({ phase: 'rules', q_index: 0, stage_data: { cfg: c, groups, words, rs: [] } });
       };
     };
@@ -3788,9 +4051,28 @@ function T_tele(main, stage, s) {
         <div class="row"><span class="tp-time">그리기 <button class="btn sec small" data-t="draw:-10">−10초</button><b id="tDraw"></b><button class="btn sec small" data-t="draw:10">+10초</button></span>
         <span class="tp-time">맞히기 <button class="btn sec small" data-t="guess:-5">−5초</button><b id="tGuess"></b><button class="btn sec small" data-t="guess:5">+5초</button></span>
         <label class="chip" title="프로젝터에 비치면 학생들이 제시어를 볼 수 있어요"><input type="checkbox" id="peek"> 그림·답 미리 보기</label><button class="btn" id="rv">${ic('play')} 그림 발표 보기</button></div></div>
-      <div class="tp-sum" id="sum"></div>
+      <div class="row tp-tabs"><button class="chip on" data-tab="tele">${ic('pencil')} 그림 진행</button><button class="chip" data-tab="esc">${ic('door')} 방탈출 중계 <small id="escCnt"></small></button></div>
+      <div id="tabTele"><div class="tp-sum" id="sum"></div>
       <p class="small-p">조마다 첫 번째 사람이 동시에 시작해요. 내기를 누르면 방탈출로 돌아가고 다음 사람 차례가 돼요. 시간이 한참 지나도 안 내면 자동으로 넘어가요. 멈춘 조는 ${ic('next')} 버튼으로 넘길 수 있어요.</p>
-      <div id="tgs" class="tele-groups2"></div></div>`;
+      <div id="tgs" class="tele-groups2"></div></div>
+      <div id="tabEsc" class="hide-tab"><div class="esc-live-body"><div id="eview" class="esc-view"></div><div id="race" class="race"></div></div></div></div>`;
+    // 방탈출 중계: 보이지 않을 때도 켜 두어야 학생들끼리 서로 보임 (위치 모음을 선생님 화면이 다시 보냄)
+    const NQ = mzStations().length;
+    const spec = runMazeSpectator($('#eview', main), { channel: 'esc_' + TC.session.id, players: () => activePlayers().filter(p => p.avatar), progress: id => mzProgress(TC.answers, id) });
+    onStageClean(() => spec.destroy());
+    let tabNow = TC._teleTab || 'tele';
+    const showTab = k => { tabNow = TC._teleTab = k; $$('[data-tab]', main).forEach(b => b.classList.toggle('on', b.dataset.tab === k)); $('#tabTele', main).classList.toggle('hide-tab', k !== 'tele'); $('#tabEsc', main).classList.toggle('hide-tab', k !== 'esc'); spec.refresh(); };
+    $$('[data-tab]', main).forEach(b => b.onclick = () => showTab(b.dataset.tab));
+    const escUpdate = () => {
+      finalizeExits();
+      const order = activePlayers().map(p => Object.assign({ p }, mzProgress(TC.answers, p.id)))
+        .sort((a, b) => (!!b.ex - !!a.ex) || (a.ex && b.ex ? (a.ex.created_at < b.ex.created_at ? -1 : 1) : 0) || (b.solved - a.solved) || (a.lastT < b.lastT ? -1 : 1));
+      $('#escCnt', main).textContent = `(탈출 ${order.filter(r => r.ex).length}/${order.length})`;
+      if (tabNow !== 'esc') return;
+      $('#race', main).innerHTML = order.map((r, k) => `<div class="race-row ${r.ex ? 'out' : ''}" data-p="${r.p.id}" title="눌러서 따라가기">${rankBadge(k + 1)}${avatarImg(r.p.avatar, 36, 44)}<div class="rn">${esc(r.p.nickname)}</div>
+        <div class="bar"><div class="fill" style="width:${(r.ex ? 1 : r.solved / NQ) * 100}%"></div><span>${r.ex ? ic('flag') + ' 탈출!' : `${ic('door')} ${r.zone + 1}번 방 ${ic('key')}${r.keys}`}</span></div><div class="rs">${r.pts}</div></div>`).join('');
+      spec.refresh(); $$('.race-row', main).forEach(el => el.onclick = () => spec.follow(el.dataset.p));
+    };
     let peek = !!TC._telePeek; $('#peek', main).checked = peek;
     $$('[data-t]', main).forEach(b => b.onclick = () => {
       const [k, dv] = b.dataset.t.split(':'), cur = teleCfg(TC.session), lim = { draw: [20, 300], guess: [10, 90] }[k];
@@ -3804,10 +4086,12 @@ function T_tele(main, stage, s) {
       try { await DB.insert('rv_answer', { session_id: TC.session.id, player_id: st.actor, student_no: p ? p.student_no : '', stage: 'tele', qid: teleQid(r, g, i), answer: JSON.stringify({ k: st.kind, skip: 1, s: [], t: '' }), correct: false, points: 0 }); } catch (e) { }
     };
     const skipT = {}, thumbs = {};
-    const thumb = row => { if (thumbs[row.id]) return thumbs[row.id]; const dd = teleParse(row); if (!dd) return ''; const c = teleCanvas(dd); return (thumbs[row.id] = c.toDataURL('image/jpeg', 0.6)); };
+    const thumb = row => { if (thumbs[row.id]) return thumbs[row.id]; const dd = TELE_FULL.get(row.id) || teleParse(row); if (!dd) return ''; const c = teleCanvas(dd); return (thumbs[row.id] = c.toDataURL('image/jpeg', 0.6)); };
     const fmt = sec => sec <= 0 ? '0초' : sec >= 60 ? `${Math.floor(sec / 60)}분 ${Math.round(sec % 60)}초` : `${Math.ceil(sec)}초`;
     const startOf = (gi, cur) => { const prev = cur ? rowOf(gi, cur - 1) : null; return prev ? Date.parse(prev.created_at) : (d.rs && d.rs[r]) || Date.now(); };
+    let escT = 0;
     const update = () => {
+      if (Date.now() - escT > 2500) { escT = Date.now(); escUpdate(); }
       const cfg = teleCfg(TC.session);
       $('#tDraw', main).textContent = fmtDur(cfg.draw); $('#tGuess', main).textContent = fmtDur(cfg.guess);
       let done = 0, drawing = 0, guessing = 0, waitN = 0, finN = 0;
@@ -3818,7 +4102,8 @@ function T_tele(main, stage, s) {
         let left = 0;
         if (cur >= 0) { const lim = ch[cur].kind === 'draw' ? cfg.draw : cfg.guess; left = lim - (now - startOf(gi, cur)) / 1000; ch[cur].kind === 'draw' ? drawing++ : guessing++; }
         const rows = ch.map(st => {
-          const row = rowOf(gi, st.i), p = playerById(st.actor), dd = row && teleParse(row);
+          const row = rowOf(gi, st.i), p = playerById(st.actor), dd = row && (TELE_FULL.get(row.id) || teleParse(row));
+          if (peek && row && !dd) teleFull(row).then(v => { if (v) update(); });
           const state = row ? (dd && dd.skip ? '넘어감' : '완료') : st.i === cur ? (st.kind === 'draw' ? '그리는 중' : '맞히는 중') : '차례 기다림';
           if (!row && st.i !== cur) waitN++; if (row) finN++;
           const esc2 = p ? mzProgress(TC.answers, p.id) : null;
@@ -3843,7 +4128,7 @@ function T_tele(main, stage, s) {
     };
     TC._teleDoneToast = false;
     const iv = setInterval(update, 1000); onStageClean(() => clearInterval(iv));
-    update(); return { update };
+    showTab(tabNow); update(); return { update };
   }
   if (s.phase === 'review') {
     // 조마다 그림과 답을 차례로 보여 주고, 조 점수를 매김
@@ -3857,7 +4142,7 @@ function T_tele(main, stage, s) {
       if (si === -1) { feed.innerHTML = `<div class="tf-card word"><div class="tf-lab">제시어</div><div class="tf-word">${esc(w[0])}</div><div class="tf-unit">${esc(w[1])} ${esc(UNITS[w[1]])}</div></div>`; }
       $('#rvC', main).innerHTML = si < ch.length - 1 ? `<button class="btn huge-btn" id="nx">${ic('next')} ${si < 0 ? '첫 그림 보기' : '다음'}</button>` : '';
       if (si >= ch.length - 1) {
-        const lastRow = rowOf(gi, ch.length - 1), lastData = lastRow && teleParse(lastRow), ok = lastData && normAns(lastData.t) && normAns(lastData.t) === normAns(w[0]);
+        const lastRow = rowOf(gi, ch.length - 1), ok = !!(lastRow && lastRow.correct);
         if (scores.g[gi] == null) scores.g[gi] = ok ? SCORE.tele[0] : null;
         $('#rvC', main).innerHTML = `<div class="tele-score"><span>${ok ? ic('o') + ' 마지막 사람 정답!' : '조 점수'}</span>${SCORE.tele.map(v => `<button class="chip ${scores.g[gi] === v ? 'on' : ''}" data-sc="${v}">${v}</button>`).join('')}<button class="btn huge-btn" id="ng" ${scores.g[gi] == null ? 'disabled' : ''}>${gi < groups.length - 1 ? '다음 조' : '점수 정리'} ${ic('next')}</button></div>`;
         $$('[data-sc]', main).forEach(b => b.onclick = () => { scores.g[gi] = +b.dataset.sc; drawGroup(); });
@@ -3867,13 +4152,18 @@ function T_tele(main, stage, s) {
       const nx = $('#nx', main); if (nx) nx.onclick = () => { si++; addStep(); drawGroup(); };
     };
     const addStep = () => {
-      const g = groups[gi], ch = teleChain(g, r, cfg.mode), st = ch[si], row = rowOf(gi, si), dd = row && teleParse(row), p = playerById(st.actor);
+      const g = groups[gi], ch = teleChain(g, r, cfg.mode), st = ch[si], row = rowOf(gi, si), p = playerById(st.actor);
       const card = document.createElement('div'); card.className = 'tf-card ' + st.kind;
-      card.innerHTML = `<div class="tf-who">${p ? avatarImg(p.avatar, 40, 49) : ''}<b>${esc(nick(st.actor))}</b><small>${st.kind === 'draw' ? '그림' : '맞히기'}</small></div>`;
-      if (!dd || dd.skip) card.insertAdjacentHTML('beforeend', `<div class="tf-skip">시간 안에 하지 못했어요</div>`);
-      else if (st.kind === 'draw') { const c = teleCanvas(null); card.appendChild(c); teleReplay(c, dd, 5); sfx('pop'); }
-      else { card.insertAdjacentHTML('beforeend', `<div class="tf-guess">"${esc(dd.t || '')}"</div>`); sfx('reveal'); }
+      card.innerHTML = `<div class="tf-who">${p ? avatarImg(p.avatar, 40, 49) : ''}<b>${esc(nick(st.actor))}</b><small>${st.kind === 'draw' ? '그림' : '맞히기'}</small></div><div class="tf-load small-p">불러오는 중...</div>`;
       $('#feed', main).appendChild(card); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      (async () => {
+        const dd = row ? await teleFull(row) : null; // 그림은 저장된 곳에서 직접 받아 와서 보여 줌
+        const ld = $('.tf-load', card); if (ld) ld.remove();
+        if (!dd || dd.skip) card.insertAdjacentHTML('beforeend', `<div class="tf-skip">${row ? '시간 안에 하지 못했어요' : '아직 내지 않았어요'}</div>`);
+        else if (st.kind === 'draw') { const c = teleCanvas(null); card.appendChild(c); teleReplay(c, dd, 5); sfx('pop'); }
+        else { card.insertAdjacentHTML('beforeend', `<div class="tf-guess">"${esc(dd.t || '')}"</div>`); sfx('reveal'); }
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      })();
     };
     const drawSummary = () => {
       const all = groups.flatMap((g, k) => g.map(id => ({ id, g: k })));
@@ -3921,7 +4211,7 @@ function S_tele(main, stage, s) {
   }
   const gi = groups.findIndex(g => g.includes(ST.me.id));
   if (s.phase === 'review' || s.phase === 'end') {
-    main.innerHTML = `<div class="card center"><div class="intro-icon">${ic('pencil')}</div><h1>${s.phase === 'end' ? '그림 이어 그리기 끝!' : '그림 발표 시간!'}</h1><p class="big-p">선생님 화면에서 ${gi >= 0 ? `<b>${gi + 1}조</b>를 포함해 ` : ''}모든 조의 그림을 함께 봐요.</p><p class="big-p">친구 그림을 비난하지 않기!</p></div>`;
+    main.innerHTML = `<div class="card center"><div class="intro-icon">${ic('pencil')}</div><h1>${s.phase === 'end' ? '그림 이어 그리기 끝!' : '그림 발표 시간!'}</h1><p class="big-p">선생님 화면에서 ${gi >= 0 ? `<b>${gi + 1}조</b>를 포함해 ` : ''}모든 조의 그림을 함께 봐요.</p><p class="big-p">친구 그림을 비난하지 않기!</p>${(() => { const pr = mzProgress(ST.myAnswers, ST.me.id); return `<p class="big-p">${ic('door')} 방탈출: ${pr.ex ? '탈출 성공!' : `${Math.min(pr.zone + 1, MZ.ZONES - 1)}번 방까지`} · 푼 문제 ${pr.solved}개</p>`; })()}</div>`;
     return;
   }
   if (gi < 0) {
@@ -4657,8 +4947,12 @@ function S_curling(main, stage, s) {
   const pollIv = setInterval(async () => {
     if (!alive) return;
     if (!match) return findMatch();
-    try { const [r] = await DB.select('rv_match', { id: match.id }); if (r) onRow(r); } catch (e) { }
-  }, 2500);
+    // 가볍게 '몇 번째 돌인지'만 확인하고, 바뀌었을 때만 전체를 받기 (무료 요금제 전송량 아끼기)
+    try {
+      const [l] = await DB.select('rv_match', { id: match.id }, { cols: 'id,winner,no:state->no' });
+      if (l && ((+l.no || 0) !== (match.state.no || 0) || (l.winner || null) !== (match.winner || null))) { const [r] = await DB.select('rv_match', { id: match.id }); if (r) onRow(r); }
+    } catch (e) { }
+  }, 3000);
   onStageClean(() => { alive = false; clearInterval(pollIv); });
   function afterView() {
     if (mode !== 'match' || !match) return;
@@ -4846,14 +5140,18 @@ function T_teach(main, stage, s) {
         <div class="teach-sum"><div class="good">선생님을 이긴 학생<b>${cnt.win}</b></div><div>비긴 학생<b>${cnt.draw}</b></div><div class="bad">진 학생<b>${cnt.lose}</b></div><div>못 낸 학생<b>${Math.max(0, activePlayers().length - as.length)}</b></div></div>
         <div class="row center"><button class="btn huge-btn" id="again">${ic('refresh')} 한 판 더</button>${nextStageBtn()}</div></div>`;
       if (!TC._teachRevealed || TC._teachRevealed !== r) { TC._teachRevealed = r; sfx('reveal'); }
-      $('#again', main).onclick = () => setSession({ phase: 'ready', q_index: r + 1, stage_data: {} }); bindNextStage(main);
+      $('#again', main).onclick = () => { TC._teachPick = null; setSession({ phase: 'ready', q_index: r + 1, stage_data: {} }); }; bindNextStage(main);
       return { update() { } };
     }
-    // ready: 선생님이 먼저 몰래 고르기
+    // ready: 선생님이 키보드로 몰래 고르기 (1 묵 · 2 찌 · 3 빠) — 화면에는 무엇을 골랐는지 안 나옴
     main.innerHTML = introCard(stage, `<p class="big-p">선생님과 반 전체가 가위바위보! 학생은 5초 안에 골라야 해요.<br>이기면 +${SCORE.teachWin} · 비기면 +${SCORE.teachDraw}</p>
-      <p class="big-p"><b>${r + 1}판:</b> 학생들이 보지 않게 선생님이 먼저 골라요</p>${rpsButtons('tB')}<p class="small-p" id="tp"></p><button class="btn huge" id="go" disabled>${ic('play')} 5초 시작!</button>`);
-    TC._teachPick = null;
-    $$('#tB .rps-b', main).forEach(b => b.onclick = () => { TC._teachPick = b.dataset.k; $$('#tB .rps-b', main).forEach(x => x.classList.toggle('on', x === b)); $('#tp', main).textContent = '골랐어요! (화면을 가려 주세요)'; $('#go', main).disabled = false; });
+      <div class="teach-key"><b>${r + 1}판:</b> 키보드로 몰래 골라요 <span class="kbd">1</span> 묵 <span class="kbd">2</span> 찌 <span class="kbd">3</span> 빠</div>
+      <p class="big-p" id="tp">${TC._teachPick ? ic('check') + ' 골랐어요! (다시 누르면 바뀌어요)' : '아직 안 골랐어요'}</p>
+      <div class="row center"><button class="btn sec" id="rand">${ic('dice')} 컴퓨터가 대신 고르기</button><button class="btn huge" id="go" ${TC._teachPick ? '' : 'disabled'}>${ic('play')} 5초 시작!</button></div>`);
+    const setPick = k => { TC._teachPick = k; sfx('pop'); $('#tp', main).innerHTML = ic('check') + ' 골랐어요! (다시 누르면 바뀌어요)'; $('#go', main).disabled = false; };
+    const kd = e => { if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return; const k = { '1': 'r', '2': 's', '3': 'p' }[e.key]; if (k) { e.preventDefault(); setPick(k); } };
+    addEventListener('keydown', kd); onStageClean(() => removeEventListener('keydown', kd));
+    $('#rand', main).onclick = () => setPick(RPS[Math.floor(Math.random() * 3)][0]);
     $('#go', main).onclick = () => { if (!TC._teachPick) return; setSession({ phase: 'pick', stage_data: { t0: Date.now() } }); };
     return;
   }
@@ -5021,6 +5319,152 @@ function mountLounge(after) {
       ch.close(); box.remove();
     }
   };
+}
+
+/* =========================================================
+   선생님 문제 관리: 문제·정답 보기, 문제 끄기, 내가 만든 문제·그림 단어 추가
+   저장 위치: rv_session 표의 class_no = 0 줄 하나 (새 SQL 없이 쓰려고)
+   ========================================================= */
+const BANK = { row: null, mc: [], gold: [], words: [], off: [] };
+const BANK_LIMIT = { mc: 200, gold: 100, words: 200 };
+const bankClean = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n);
+function bankOn(id) { return !BANK.off.includes(id); }
+async function bankLoad() {
+  try {
+    const [row] = await DB.select('rv_session', { class_no: 0 }, { order: 'created_at', limit: 1 });
+    BANK.row = row || null;
+    const d = (row && row.stage_data) || {};
+    BANK.mc = (Array.isArray(d.mc) ? d.mc : []).slice(0, BANK_LIMIT.mc).filter(q => q && q.id && UNITS[q.unit] && q.q && Array.isArray(q.opts) && q.opts.length >= 2)
+      .map(q => ({ id: 'u' + bankClean(q.id, 20).replace(/^u/, ''), unit: q.unit, q: bankClean(q.q, 300), opts: q.opts.slice(0, 5).map(o => bankClean(o, 80)), a: Math.max(0, Math.min(q.opts.length - 1, q.a | 0)), exp: bankClean(q.exp, 200), mine: true }));
+    BANK.gold = (Array.isArray(d.gold) ? d.gold : []).slice(0, BANK_LIMIT.gold).filter(q => q && q.id && UNITS[q.unit] && q.q && q.show)
+      .map(q => ({ id: 'ug' + bankClean(q.id, 20).replace(/^ug/, ''), unit: q.unit, q: bankClean(q.q, 300), show: bankClean(q.show, 40), ans: (Array.isArray(q.ans) && q.ans.length ? q.ans : [q.show]).slice(0, 8).map(a => bankClean(a, 40)), exp: bankClean(q.exp, 200), time: 30, mine: true }));
+    BANK.words = (Array.isArray(d.words) ? d.words : []).slice(0, BANK_LIMIT.words).filter(w => Array.isArray(w) && w[0] && UNITS[w[1]]).map(w => [bankClean(w[0], 20), w[1], 'mine']);
+    BANK.off = (Array.isArray(d.off) ? d.off : []).map(x => bankClean(x, 40)).slice(0, 500);
+  } catch (e) { console.warn('문제 은행을 불러오지 못했어요', e); }
+  bankApply();
+}
+/* 내가 만든 문제를 원래 문제 목록에 넣고, 끈 문제는 빼기 */
+const BANK_BASE = { mc: null, gold: null, words: null };
+function bankApply() {
+  if (!BANK_BASE.mc) { BANK_BASE.mc = Q_BANK.slice(); BANK_BASE.gold = Q_GOLD.slice(); BANK_BASE.words = TELE_WORDS.map(w => w.slice()); }
+  const on = q => bankOn(q.id);
+  Q_BANK.length = 0; BANK_BASE.mc.concat(BANK.mc).filter(on).forEach(q => Q_BANK.push(q));
+  Q_GOLD.length = 0; BANK_BASE.gold.concat(BANK.gold).filter(on).forEach(q => Q_GOLD.push(q));
+  // 꺼도 이미 쓰인 문제는 화면에 보여야 해서 찾기 표에는 모두 남김
+  BANK_BASE.mc.concat(BANK.mc).forEach(q => QB_BY_ID[q.id] = q);
+  BANK_BASE.gold.concat(BANK.gold).forEach(q => QG_BY_ID[q.id] = q);
+  // 그림 단어: 번호가 바뀌지 않게 원래 단어 뒤에 내가 만든 단어를 붙이고, 끈 단어는 뽑을 때만 빼기
+  TELE_WORDS.length = 0; BANK_BASE.words.concat(BANK.words).forEach(w => TELE_WORDS.push(w));
+}
+const teleWordOn = k => { const w = TELE_WORDS[k]; return w && bankOn('w:' + w[0]); };
+async function bankSave() {
+  const data = { mc: BANK.mc.map(({ mine, ...q }) => q), gold: BANK.gold.map(({ mine, ...q }) => q), words: BANK.words.map(w => [w[0], w[1]]), off: BANK.off };
+  if (BANK.row) { const [r] = await DB.update('rv_session', { id: BANK.row.id }, { stage_data: data, updated_at: nowIso() }); BANK.row = r || BANK.row; }
+  else BANK.row = await DB.insert('rv_session', { class_no: 0, stage: 'bank', phase: 'bank', q_index: 0, stage_data: data, active: false, updated_at: nowIso() });
+  bankApply();
+}
+
+/* ---------- 선생님 화면: 문제 관리 ---------- */
+function bankOverlay() {
+  let tab = 'mc', unit = 'all';
+  const m = modal(`<h2>${ic('book')} 문제 관리</h2><div class="row bk-tabs"></div><div class="row bk-units"></div><div id="bkBody" class="bk-body"></div>`, { wide: true });
+  const units = Object.keys(UNITS);
+  const draw = () => {
+    $('.bk-tabs', m.el).innerHTML = [['mc', '객관식 (스피드 퀴즈·방탈출)'], ['gold', '골든벨 단답'], ['words', '그림 이어 그리기 단어']].map(([k, n]) => `<button class="chip ${tab === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('');
+    $('.bk-units', m.el).innerHTML = [['all', '전체']].concat(units.map(u => [u, u + ' ' + UNITS[u]])).map(([k, n]) => `<button class="chip small ${unit === k ? 'on' : ''}" data-u="${k}">${n}</button>`).join('');
+    $$('[data-tab]', m.el).forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
+    $$('[data-u]', m.el).forEach(b => b.onclick = () => { unit = b.dataset.u; draw(); });
+    const body = $('#bkBody', m.el);
+    const inU = x => unit === 'all' || x === unit;
+    const offBtn = id => `<button class="btn small ${bankOn(id) ? 'sec' : 'red'}" data-off="${esc(id)}">${bankOn(id) ? '사용 중' : '안 씀'}</button>`;
+    if (tab === 'mc') {
+      const list = BANK_BASE.mc.concat(BANK.mc).filter(q => inU(q.unit));
+      body.innerHTML = `${bankFormMc()}<p class="small-p">[사용 중]을 누르면 그 문제가 게임에 나오지 않아요. 내가 만든 문제는 지울 수 있어요. 바꾼 내용은 다음에 여는 게임부터 반영돼요.</p>
+        <div class="bk-list">${list.map(q => `<div class="bk-item ${bankOn(q.id) ? '' : 'off'}"><div class="bk-q"><span class="unit-tag">${q.unit}</span>${q.mine ? '<span class="pill">내가 만든 문제</span>' : ''} ${esc(q.q).replace(/\n/g, '<br>')}</div>
+          <ol class="bk-opts">${q.opts.map((o, k) => `<li class="${k === q.a ? 'ans' : ''}">${esc(o)}${k === q.a ? ` ${ic('check')}` : ''}</li>`).join('')}</ol>${q.exp ? `<div class="small-p">해설: ${esc(q.exp)}</div>` : ''}
+          <div class="row end">${offBtn(q.id)}${q.mine ? `<button class="btn small red" data-del="mc:${esc(q.id)}">지우기</button>` : ''}</div></div>`).join('')}</div>`;
+      bindMcForm();
+    } else if (tab === 'gold') {
+      const list = BANK_BASE.gold.concat(BANK.gold).filter(q => inU(q.unit));
+      body.innerHTML = `${bankFormGold()}<p class="small-p">골든벨 결승에서는 Ⅰ단원 문제가 나오지 않아요. 정답으로 인정할 말은 쉼표로 여러 개 쓸 수 있어요(띄어쓰기·대소문자는 무시).</p>
+        <div class="bk-list">${list.map(q => `<div class="bk-item ${bankOn(q.id) ? '' : 'off'}"><div class="bk-q"><span class="unit-tag">${q.unit}</span>${q.mine ? '<span class="pill">내가 만든 문제</span>' : ''} ${esc(q.q)}</div>
+          <div class="bk-ans">정답: <b>${esc(q.show)}</b> <small>(인정: ${q.ans.map(esc).join(', ')})</small></div>
+          <div class="row end">${offBtn(q.id)}${q.mine ? `<button class="btn small red" data-del="gold:${esc(q.id)}">지우기</button>` : ''}</div></div>`).join('')}</div>`;
+      bindGoldForm();
+    } else {
+      const list = TELE_WORDS.map((w, k) => ({ w, k })).filter(x => inU(x.w[1]));
+      body.innerHTML = `<div class="bk-form row"><b>단어 추가</b><select id="wU">${units.map(u => `<option value="${u}">${u} ${UNITS[u]}</option>`).join('')}</select><input id="wT" maxlength="20" placeholder="예: 증발 접시"><button class="btn" id="wAdd">${ic('check')} 추가</button></div>
+        <p class="small-p">학생은 제시어의 단원 이름만 힌트로 봐요. 그림으로 그리기 쉬운 낱말이 좋아요.</p>
+        <div class="bk-words">${list.map(({ w }) => `<span class="bk-w ${bankOn('w:' + w[0]) ? '' : 'off'}"><small>${w[1]}</small> ${esc(w[0])} ${w[2] ? `<button class="x" data-delw="${esc(w[0])}" title="지우기">${ic('x')}</button>` : `<button class="x" data-off="${esc('w:' + w[0])}" title="${bankOn('w:' + w[0]) ? '안 쓰기' : '다시 쓰기'}">${bankOn('w:' + w[0]) ? ic('x') : ic('undo')}</button>`}</span>`).join('')}</div>`;
+      $('#wAdd', m.el).onclick = async () => {
+        const t = bankClean($('#wT', m.el).value, 20), u = $('#wU', m.el).value;
+        if (!t) return toast('단어를 써 주세요');
+        if (TELE_WORDS.some(w => w[0] === t)) return toast('이미 있는 단어예요');
+        if (BANK.words.length >= BANK_LIMIT.words) return toast('단어는 ' + BANK_LIMIT.words + '개까지 추가할 수 있어요');
+        BANK.words.push([t, u, 'mine']); await saveAndDraw('단어를 추가했어요');
+      };
+      $$('[data-delw]', m.el).forEach(b => b.onclick = async () => { BANK.words = BANK.words.filter(w => w[0] !== b.dataset.delw); await saveAndDraw('지웠어요'); });
+    }
+    $$('[data-off]', m.el).forEach(b => b.onclick = async () => { const id = b.dataset.off; BANK.off = bankOn(id) ? BANK.off.concat([id]) : BANK.off.filter(x => x !== id); await saveAndDraw(bankOn(id) ? '다시 쓰기로 바꿨어요' : '게임에 나오지 않게 했어요'); });
+    $$('[data-del]', m.el).forEach(b => b.onclick = async () => {
+      const [k, id] = b.dataset.del.split(':'); if (!(await confirmBox('이 문제를 지울까요?'))) return;
+      BANK[k] = BANK[k].filter(q => q.id !== id); await saveAndDraw('지웠어요');
+    });
+  };
+  const saveAndDraw = async msg => { try { await bankSave(); toast(msg, 'good'); } catch (e) { toast('저장하지 못했어요: ' + explainDbError(e), 'bad'); } draw(); };
+  const unitSel = id => `<select id="${id}">${units.map(u => `<option value="${u}">${u} ${UNITS[u]}</option>`).join('')}</select>`;
+  function bankFormMc() {
+    return `<details class="bk-form"><summary>${ic('pencil')} 객관식 문제 만들기</summary>
+      <div class="bk-grid"><label>단원 ${unitSel('mU')}</label><label class="wide">문제 <textarea id="mQ" maxlength="300" rows="2" placeholder="옳게 짝지어진 것은?"></textarea></label>
+      ${[0, 1, 2, 3].map(k => `<label class="opt-in"><input type="radio" name="mA" value="${k}" ${k === 0 ? 'checked' : ''}> 보기 ${k + 1} <input id="mO${k}" maxlength="80"></label>`).join('')}
+      <label class="wide">해설 (선택) <input id="mE" maxlength="200"></label></div>
+      <p class="small-p">정답인 보기의 동그라미를 눌러 주세요. 게임에서는 보기 순서가 섞여 나와요.</p><div class="row end"><button class="btn" id="mAdd">${ic('check')} 문제 추가</button></div></details>`;
+  }
+  function bindMcForm() {
+    $('#mAdd', m.el).onclick = async () => {
+      const q = bankClean($('#mQ', m.el).value, 300), opts = [0, 1, 2, 3].map(k => bankClean($('#mO' + k, m.el).value, 80));
+      const a = +((m.el.querySelector('input[name=mA]:checked') || {}).value || 0);
+      if (!q) return toast('문제를 써 주세요');
+      const used = opts.map((o, k) => ({ o, k })).filter(x => x.o);
+      if (used.length < 2 || !opts[a]) return toast('보기를 2개 이상 쓰고, 정답 보기도 꼭 써 주세요');
+      if (BANK.mc.length >= BANK_LIMIT.mc) return toast('문제는 ' + BANK_LIMIT.mc + '개까지 추가할 수 있어요');
+      BANK.mc.push({ id: 'u' + Date.now().toString(36), unit: $('#mU', m.el).value, q, opts: used.map(x => x.o), a: used.findIndex(x => x.k === a), exp: bankClean($('#mE', m.el).value, 200), mine: true });
+      await saveAndDraw('문제를 추가했어요');
+    };
+  }
+  function bankFormGold() {
+    return `<details class="bk-form"><summary>${ic('pencil')} 골든벨 단답 문제 만들기</summary>
+      <div class="bk-grid"><label>단원 ${unitSel('gU')}</label><label class="wide">문제 <textarea id="gQ" maxlength="300" rows="2"></textarea></label>
+      <label>정답 <input id="gS" maxlength="40" placeholder="예: 일주 운동"></label><label class="wide">정답으로 인정할 말 (쉼표로) <input id="gA" maxlength="200" placeholder="예: 일주운동, 일주 운동"></label>
+      <label class="wide">해설 (선택) <input id="gE" maxlength="200"></label></div><div class="row end"><button class="btn" id="gAdd">${ic('check')} 문제 추가</button></div></details>`;
+  }
+  function bindGoldForm() {
+    $('#gAdd', m.el).onclick = async () => {
+      const q = bankClean($('#gQ', m.el).value, 300), show = bankClean($('#gS', m.el).value, 40);
+      if (!q || !show) return toast('문제와 정답을 써 주세요');
+      const ans = [show].concat($('#gA', m.el).value.split(',').map(x => bankClean(x, 40)).filter(Boolean)).filter((v, i, a) => a.indexOf(v) === i).slice(0, 8);
+      if (BANK.gold.length >= BANK_LIMIT.gold) return toast('문제는 ' + BANK_LIMIT.gold + '개까지 추가할 수 있어요');
+      BANK.gold.push({ id: 'ug' + Date.now().toString(36), unit: $('#gU', m.el).value, q, show, ans, exp: bankClean($('#gE', m.el).value, 200), time: 30, mine: true });
+      await saveAndDraw('문제를 추가했어요');
+    };
+  }
+  draw();
+}
+
+/* ---------- 순위 파일 저장 (엑셀에서 열리는 CSV) ---------- */
+function exportRanking() {
+  const list = rankedPlayers();
+  const by = (pid, f) => TC.answers.filter(a => a.player_id === pid && f(a.stage)).reduce((t, a) => t + (a.points || 0), 0);
+  const cols = [['스피드 퀴즈', s => s === 'speed'], ['행성 중력 받기', s => s === 'catch'], ['그림 이어 그리기', s => s === 'tele'], ['방탈출', s => s === 'escape'], ['탈출 라운지', s => s === 'lounge'], ['컬링', s => s === 'curling'], ['골든벨', s => s === 'golden'], ['보너스 게임', s => ['rps', 'teach', 'five'].includes(s)]];
+  const q = v => { let t = String(v == null ? '' : v); if (/^[=+\-@]/.test(t) && isNaN(+t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const rows = [['순위', '학번', '닉네임', '총점'].concat(cols.map(c => c[0]))]
+    .concat(list.map(r => [r.rank, r.p.student_no, r.p.nickname, r.score].concat(cols.map(c => by(r.p.id, c[1])))));
+  const csv = '﻿' + rows.map(r => r.map(q).join(',')).join('\r\n');
+  const d = new Date(), ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `과학총정리 ${TC.session.class_no}반 순위 ${ymd}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('순위 파일을 저장했어요 (엑셀로 열 수 있어요)', 'good');
 }
 
 document.getElementById('copyYear').textContent = CFG.YEAR;
