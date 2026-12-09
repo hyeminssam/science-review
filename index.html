@@ -391,6 +391,9 @@ div.opt { cursor: default; }
 .bob { animation: bob 1.2s ease-in-out infinite; }
 .snd-tg { display: flex; gap: 8px; flex-wrap: wrap; }
 
+.diag { margin-top: 12px; background: #fff6e6; border: 2px dashed #e0b84a; border-radius: 16px; padding: 10px 14px; font-size: 18px; text-align: center; }
+.diag .err { margin-top: 6px; }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1431,6 +1434,11 @@ const ST = { session: null, me: null, myAnswers: [], unsubs: [], lastKey: '', qS
 function loadEscAttempts() { try { ST.escAttempt = JSON.parse(localStorage.getItem('rv_escatt_' + ST.session.id) || '{}'); } catch (e) { ST.escAttempt = {}; } }
 function saveEscAttempts() { try { localStorage.setItem('rv_escatt_' + ST.session.id, JSON.stringify(ST.escAttempt)); } catch (e) { } }
 
+/* 어느 서버에 연결됐는지 (교사·학생 화면 비교용, 프로젝트 주소 앞부분만) */
+function serverTag() {
+  if (LOCAL_MODE) return '체험 모드 (서버 연결 안 됨)';
+  try { return new URL(CFG.SUPABASE_URL).hostname.split('.')[0].slice(0, 6) + '…'; } catch (e) { return '알 수 없음'; }
+}
 async function findActiveSession(cls) {
   const rows = await DB.select('rv_session', { class_no: cls, active: true }, { order: 'created_at', desc: true, limit: 1 });
   return rows[0] || null;
@@ -1483,7 +1491,9 @@ async function studentEnter(no, cls) {
 }
 
 function waitForSession(no, cls) {
-  app().innerHTML = `<div class="card narrow center"><div class="spin">${ic('clock')}</div><h2>${cls}반 게임이 아직 열리지 않았어요</h2><p class="big-p">선생님이 게임을 열면 자동으로 들어가요.</p><button class="btn sec" id="back">${ic('back')} 처음으로</button></div>`;
+  app().innerHTML = `<div class="card narrow center"><div class="spin">${ic('clock')}</div><h2>${cls}반 게임이 아직 열리지 않았어요</h2><p class="big-p">선생님이 게임을 열면 자동으로 들어가요.</p>
+    <div class="diag"><div>학번 <b>${esc(no)}</b> → <b>${cls}반</b> 게임을 찾는 중</div><div>연결된 서버: <b>${esc(serverTag())}</b></div>
+    ${LOCAL_MODE ? `<div class="err">이 기기는 체험 모드라 선생님 게임에 들어갈 수 없어요. 선생님께 말씀하세요. (config.js 설정 필요)</div>` : '<small>선생님 화면의 반 번호, 서버 이름과 같은지 확인하세요.</small>'}</div><button class="btn sec" id="back">${ic('back')} 처음으로</button></div>`;
   let stop = false;
   $('#back').onclick = () => { stop = true; startScreen(); };
   (async function loop() {
@@ -2060,7 +2070,8 @@ function T_lobby(main) {
   const url = location.href.split('#')[0].split('?')[0];
   main.innerHTML = `<div class="tgrid">
     <div class="card join-card center"><h2>입장하세요!</h2><div id="qr" class="qr"></div><div class="url">${esc(url)}</div>
-      <p class="big-p">학번, 닉네임, 캐릭터 꾸미기 순서로 들어와요<br><b class="warn">${ic('warn')} 닉네임에 실명 쓰지 않기!</b></p></div>
+      <p class="big-p">학번, 닉네임, 캐릭터 꾸미기 순서로 들어와요<br><b class="warn">${ic('warn')} 닉네임에 실명 쓰지 않기!</b></p>
+      <div class="diag">지금 연 게임: <b>${TC.session.class_no}반</b> (학번 1${String(TC.session.class_no).padStart(2, '0')}XX) · 서버: <b>${esc(serverTag())}</b></div></div>
     <div class="card"><div class="row between"><h2>입장한 친구 <small id="cnt"></small></h2>${nextStageBtn(`${ic('play')} 게임 시작`)}</div><div id="joined" class="joined"></div></div></div>`;
   try { if (window.QRCode && /^https?:/.test(url)) new QRCode($('#qr', main), { text: url, width: 210, height: 210 }); } catch (e) { }
   bindNextStage(main);
