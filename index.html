@@ -425,6 +425,7 @@ div.opt { cursor: default; }
 .clab { font-family: var(--display); font-size: 20px; min-width: 52px; }
 .clab2 { font-family: var(--display); font-size: 22px; margin: 14px 0 8px; }
 .sw { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--line2); cursor: pointer; padding: 0; }
+.sw.sw-orig { width: auto; min-width: 64px; border-radius: 22px; background: linear-gradient(135deg,#ffd6e0,#d6ecff 50%,#e2f7d0); font-weight: 800; font-size: 15px; color: #333; padding: 0 10px; }
 .sw.on { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--peach); }
 .sw-custom { position: relative; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--line2); background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); display: inline-block; }
 .sw-custom input { position: absolute; inset: -8px; width: 60px; height: 60px; opacity: 0; cursor: pointer; }
@@ -764,6 +765,12 @@ div.opt { cursor: default; }
 .art-loading small { font-size: 18px; opacity: .75; }
 .ld-ring { width: 64px; height: 64px; border-radius: 50%; border: 8px solid rgba(90, 70, 52, .15); border-top-color: #f2a33a; animation: ldspin .9s linear infinite; }
 @keyframes ldspin { to { transform: rotate(360deg); } }
+
+/* 골든벨: 문제 푸는 동안은 보드판을 몸 앞에, 마감하면 머리 위로 */
+.gh-cv { width: 100%; display: block; }
+.gh-bd { transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); }
+.gh.low .gh-bd { transform: translateY(calc(var(--sc) * var(--sw, 150px) * .62)) scale(.72); }
+.gh.low .gh-seat .gh-bd { animation: none; }
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -1161,152 +1168,199 @@ const QG_BY_ID = Object.fromEntries(Q_GOLD.map(q => [q.id, q]));
 function qImg(q) { return q.img ? Q_IMG()[q.img] : ''; }
 
 /* =========================================================
-   캐릭터 그림 (ChatGPT로 그린 부품을 겹쳐 그리기)
-   부품 그림은 characters.js(window.RV_ART)에 들어 있음
-   색 바꾸는 부품: R = 밝기 비율×100, A = 투명도 → 고른 색으로 칠함
+   그림 인형 캐릭터 (ChatGPT가 그려서 조각낸 characters.js = window.RV_PUPPET)
+   머리·몸·팔·다리 조각을 관절(어깨·엉덩이)에서 돌려서 움직임
+   회색으로 그린 머리·옷·신발은 고른 색으로 칠함
    ========================================================= */
-const ART = { ready: false, W: 0, H: 0, tint: {}, rgba: {}, cache: new Map(), comp: new Map() };
+const ART = { ready: false, W: 0, H: 0, J: null, img: {}, tint: {}, cache: new Map(), comp: new Map(), skinRef: null };
 const AV_PALETTE = ['#2b1d14', '#5a3825', '#8a5a3b', '#c98a4b', '#e8c170', '#fff1c2', '#f7f7f7', '#9aa0a6', '#3b3b45',
   '#e5484d', '#ff8fab', '#f2a7c3', '#ff9f43', '#ffd43b', '#b7e36b', '#40c057', '#20c997', '#66d9e8', '#4dabf7', '#3b5bdb', '#7950f2', '#be4bdb', '#a52a2a', '#ffffff'];
-const SKIN_TONES = ['#ffe8d6', '#f6d2b5', '#f2c9a8', '#e8b48c', '#d49a6a', '#b97a4e', '#8d5a3b', '#6b4430'];
-const EYE_COLORS = ['#3b2a20', '#1e1e24', '#5a3825', '#2f6fdb', '#2fa88a', '#8a4fd6', '#d6486e', '#e0a030'];
+const SKIN_TONES = ['#ffe8d6', '#f9dcc8', '#f2c9a8', '#e8b48c', '#d49a6a', '#b97a4e', '#8d5a3b', '#6b4430'];
+const EYE_COLORS = ['#3b2a20'];
+const ART_ORIG = '#010101'; // 그림 원래 색 그대로
+const ART_CATS = ['hair', 'top', 'bottom', 'set', 'shoes', 'acc', 'eyes', 'nose', 'mouth'];
+const ART_TINT = { hair: 1, top: 1, bottom: 1, set: 1, shoes: 1 };
 
 /* characters.js는 화면을 막지 않게 따로 불러옴 (처음 한 번만 오래 걸리고, 그다음부터는 브라우저에 저장된 것을 씀) */
 function artScript() {
-  if (window.RV_ART) return Promise.resolve(true);
+  if (window.RV_PUPPET) return Promise.resolve(true);
   return new Promise(res => {
     const sc = document.createElement('script'); let done = false;
     const fin = ok => { if (!done) { done = true; res(ok); } };
-    sc.src = 'characters.js'; sc.async = true; sc.onload = () => fin(!!window.RV_ART); sc.onerror = () => fin(false);
-    setTimeout(() => fin(!!window.RV_ART), 60000); // 1분이 지나도 안 오면 간단한 그림으로 시작
+    sc.src = 'characters.js'; sc.async = true; sc.onload = () => fin(!!window.RV_PUPPET); sc.onerror = () => fin(false);
+    setTimeout(() => fin(!!window.RV_PUPPET), 60000);
     document.head.appendChild(sc);
   });
 }
 async function artLoad() {
   await artScript();
-  return new Promise(res => {
-    const A = window.RV_ART;
-    if (!A) return res(false);
-    ART.W = A.W; ART.H = A.H;
-    const jobs = [];
-    const decode = (src, asTint, norm) => new Promise(r => {
-      const im = new Image();
-      im.onload = () => {
-        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
-        const x = c.getContext('2d'); x.drawImage(im, 0, 0);
-        if (!asTint) return r(c);
-        c._norm = !!norm; r(c); // 색칠용 밝기 지도는 처음 쓸 때 픽셀을 읽어요 (시작이 빨라지게)
-      };
-      im.onerror = () => r(null);
-      im.src = src;
-    });
-    const add = (key, src, tint, norm) => { if (!src || typeof src !== 'string') return; jobs.push(decode(src, tint, norm).then(v => { if (v) (tint ? ART.tint : ART.rgba)[key] = v; })); };
-    // body: 기본 옷 없는 몸 (옷을 입으면 기본 옷은 안 보이게). 없으면 base를 씀
-    add('base', A.base, false); add('body', A.body, false); add('skin', A.skin, true); add('ut', A.ut, true); add('ub', A.ub, true);
-    for (const cat of ['hair', 'top', 'bottom', 'shoes', 'hat', 'set']) (A[cat] || []).forEach((p, i) => {
-      const norm = cat !== 'hair' && cat !== 'hat';
-      add(cat + i, cat === 'hair' && p.front ? p.front : p.p, true, norm);
-      if (cat === 'hair' && p.back) add('hair' + i + 'k', p.back, true); // 머리 뒤쪽(몸 뒤에 그림)
-      if (p.p2) add(cat + i + 'b', p.p2, true, norm);
-    });
-    for (const cat of ['eyes', 'nose', 'mouth', 'acc']) (A[cat] || []).forEach((p, i) => { add(cat + i, p.p, false); if (p.t) add(cat + i + 't', p.t, true); });
-    Promise.all(jobs).then(() => { ART.ready = !!ART.rgba.base; res(ART.ready); });
-  });
+  const A = window.RV_PUPPET;
+  if (!A || !A.base || !A.joints) return false;
+  // 위쪽에 여유를 둬서 깡충 뛰어도 머리가 잘리지 않게
+  ART.PAD = Math.round(A.H * 0.1); ART.W = A.W; ART.H = A.H + ART.PAD;
+  ART.J = Object.fromEntries(Object.entries(A.joints).map(([k, v]) => [k, [v[0], v[1] + ART.PAD]]));
+  const jobs = [];
+  const decode = (key, P) => { if (!P || typeof P.s !== 'string' || !/^data:image\/(png|webp|jpeg);base64,/.test(P.s)) return; jobs.push(new Promise(r => {
+    const im = new Image();
+    im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); ART.img[key] = { c, x: +P.x || 0, y: +P.y || 0 }; r(); };
+    im.onerror = () => r(); im.src = P.s;
+  })); };
+  for (const [k, P] of Object.entries(A.base)) decode('base.' + k, P);
+  for (const cat of ART_CATS) (A[cat] || []).forEach((it, i) => { for (const [k, P] of Object.entries(it || {})) if (k !== 'n' && k !== 'h') decode(cat + i + '.' + k, P); });
+  await Promise.all(jobs);
+  ART.ready = !!(ART.img['base.torso'] && ART.img['base.head']);
+  return ART.ready;
 }
-/* 밝기 지도의 기준 밝기(가운데값)가 너무 높으면 100 근처로 맞춰서, 고른 색이 허옇게 바래지 않게 */
-function artNormTint(id) {
-  const d = id.data, hist = new Uint32Array(256); let n = 0;
-  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { hist[d[i]]++; n++; }
-  if (!n) return; let acc = 0, med = 0; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n / 2) { med = v; break; } }
-  if (med <= 118) return; const f = 104 / med;
-  for (let i = 0; i < d.length; i += 4) if (d[i + 3]) d[i] = Math.min(255, Math.round(d[i] * f));
-}
+function artCount(cat) { return ((window.RV_PUPPET || {})[cat] || []).length; }
+function artName(cat, i) { const p = ((window.RV_PUPPET || {})[cat] || [])[i]; return p ? p.n || '' : ''; }
 function hexRgb(h) { const n = parseInt(String(h || '#888888').replace('#', '').padEnd(6, '0').slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-/* 밝기 비율 지도를 고른 색으로 칠한 캔버스 (기준색 = t 1.0, 밝은 곳은 흰색 쪽으로) */
-function artTinted(key, color) {
+
+/* 회색 그림 → 고른 색 (가운데 밝기를 기준색으로, 어두운 곳은 그림자, 밝은 곳은 흰색 쪽으로) */
+function artTintPart(key, color) {
+  if (!color || color === ART_ORIG) { const P0 = ART.img[key]; return P0 || null; }
   const ck = key + '|' + color;
   if (ART.cache.has(ck)) return ART.cache.get(ck);
-  let src = ART.tint[key]; if (!src) return null;
-  if (src.getContext) { const cv = src; src = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height); if (cv._norm) artNormTint(src); ART.tint[key] = src; }
-  const [cr, cg, cb] = hexRgb(color);
-  const out = new ImageData(src.width, src.height), s = src.data, d = out.data;
-  // 아주 밝은 색(흰색 등)은 그림자가 보이게 기준을 살짝 낮춤
-  const lum = (0.3 * cr + 0.59 * cg + 0.11 * cb) / 255, base = lum > 0.85 ? 0.9 : 1;
-  for (let i = 0; i < s.length; i += 4) {
-    const a = s[i + 3]; if (!a) continue;
-    const t = s[i] / 100 * base;
-    let r, g, b;
-    if (t <= 1) { r = cr * t; g = cg * t; b = cb * t; }
-    else { const u = Math.min(1, (t - 1) / 1.5); r = cr + (255 - cr) * u; g = cg + (255 - cg) * u; b = cb + (255 - cb) * u; }
-    d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = a;
+  const P = ART.img[key]; if (!P) return null;
+  let T = ART.tint[key];
+  if (!T) {
+    const id = P.c.getContext('2d').getImageData(0, 0, P.c.width, P.c.height), d = id.data, hist = new Uint32Array(256); let n = 0;
+    const L = new Uint8ClampedArray(d.length / 4);
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) { L[j] = Math.round(0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]); if (d[i + 3] > 128 && L[j] > 70) { hist[L[j]]++; n++; } }
+    let acc = 0, med = 180; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n / 2) { med = v; break; } }
+    T = ART.tint[key] = { id, L, med: Math.max(60, med) };
   }
-  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').putImageData(out, 0, 0);
-  if (ART.cache.size > 400) ART.cache.clear();
-  ART.cache.set(ck, c); return c;
+  const [cr, cg, cb] = hexRgb(color), src = T.id.data, out = new ImageData(T.id.width, T.id.height), o = out.data;
+  const lum = (0.3 * cr + 0.59 * cg + 0.11 * cb) / 255, base = lum > 0.85 ? 0.92 : 1;
+  for (let i = 0, j = 0; i < src.length; i += 4, j++) {
+    const a = src[i + 3]; if (!a) continue;
+    const t = T.L[j] / T.med * base; let r, g, b;
+    if (t <= 1) { r = cr * t; g = cg * t; b = cb * t; }
+    else { const u = Math.min(1, (t - 1) / 0.6); r = cr + (255 - cr) * u; g = cg + (255 - cg) * u; b = cb + (255 - cb) * u; }
+    o[i] = r; o[i + 1] = g; o[i + 2] = b; o[i + 3] = a;
+  }
+  const c = document.createElement('canvas'); c.width = out.width; c.height = out.height; c.getContext('2d').putImageData(out, 0, 0);
+  const R = { c, x: P.x, y: P.y };
+  if (ART.cache.size > 600) ART.cache.clear();
+  ART.cache.set(ck, R); return R;
 }
-function artCount(cat) { return ((window.RV_ART || {})[cat] || []).length; }
-function artName(cat, i) { const p = ((window.RV_ART || {})[cat] || [])[i]; return p ? p.n : ''; }
+/* 피부색 바꾸기: 기본 몸의 밝은 살색 부분만 고른 피부색 쪽으로 (눈·선·회색 옷은 그대로) */
+function artSkinPart(key, tone) {
+  const ck = key + '|skin|' + tone;
+  if (ART.cache.has(ck)) return ART.cache.get(ck);
+  const P = ART.img[key]; if (!P) return null;
+  if (!ART.skinRef) { // 기본 피부색 = 몸통·팔 조각에서 가장 많은 살색
+    const sum = [0, 0, 0]; let n = 0;
+    for (const k of ['base.armL', 'base.armR', 'base.legL', 'base.legR']) { const Q = ART.img[k]; if (!Q) continue; const d = Q.c.getContext('2d').getImageData(0, 0, Q.c.width, Q.c.height).data; for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 200 && artIsSkin(d[i], d[i + 1], d[i + 2])) { sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2]; n++; } }
+    ART.skinRef = n ? sum.map(v => v / n) : [249, 220, 200];
+  }
+  const [tr, tg, tb] = hexRgb(tone), [sr, sg, sb] = ART.skinRef;
+  const c = document.createElement('canvas'); c.width = P.c.width; c.height = P.c.height; const x = c.getContext('2d'); x.drawImage(P.c, 0, 0);
+  if (Math.abs(tr - sr) + Math.abs(tg - sg) + Math.abs(tb - sb) > 12) {
+    const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] && artIsSkin(d[i], d[i + 1], d[i + 2])) { d[i] = Math.min(255, d[i] * tr / sr); d[i + 1] = Math.min(255, d[i + 1] * tg / sg); d[i + 2] = Math.min(255, d[i + 2] * tb / sb); }
+    x.putImageData(id, 0, 0);
+  }
+  const R = { c, x: P.x, y: P.y }; ART.cache.set(ck, R); return R;
+}
+function artIsSkin(r, g, b) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return r >= g && g >= b - 6 && mx > 150 && (mx - mn) > 14 && (mx - mn) < 120; }
 
 /* ---------- 캐릭터 데이터 ---------- */
 function defaultAvatar() {
-  return { v: 2, skin: '#f2c9a8', hair: 0, hairColor: '#5a3825', eyes: 0, eyeColor: '#3b2a20', nose: 0, mouth: 0, cheek: true,
-    top: 0, topColor: '#4dabf7', bottom: 0, bottomColor: '#3b5bdb', shoes: 0, shoesColor: '#f7f7f7', outfit: 'tb', set: 0, setColor: '#e5484d', setColor2: '#3b5bdb', hat: -1, hatColor: '#e5484d', acc: -1 };
+  return { v: 3, skin: '#f9dcc8', hair: 0, hairColor: '#5a3825', eyes: 0, nose: 0, mouth: 0, outfit: 'tb', top: 0, topColor: ART_ORIG, bottom: 0, bottomColor: ART_ORIG, set: 0, setColor: ART_ORIG, shoes: 0, shoesColor: ART_ORIG, acc: -1 };
 }
 function normAvatar(a) {
   const d = defaultAvatar();
-  if (!a || a.v !== 2) return d;
+  if (!a || a.v !== 3) return d;
   const o = Object.assign(d, a);
-  const fix = (k, cat, none) => { const n = artCount(cat); if (!n) { o[k] = none ? -1 : 0; return; } o[k] = Math.max(none ? -1 : 0, Math.min(n - 1, +o[k] || 0)); if (isNaN(o[k])) o[k] = none ? -1 : 0; };
-  fix('hair', 'hair'); fix('eyes', 'eyes'); fix('nose', 'nose'); fix('mouth', 'mouth'); fix('top', 'top'); fix('bottom', 'bottom'); fix('shoes', 'shoes'); fix('set', 'set'); fix('hat', 'hat', true);
-  o.outfit = o.outfit === 'set' && artCount('set') ? 'set' : 'tb'; fix('acc', 'acc', true);
+  const fix = (k, cat, none) => { const n = artCount(cat); if (!n) { o[k] = none ? -1 : 0; return; } o[k] = Math.max(none ? -1 : 0, Math.min(n - 1, Math.floor(+o[k]) || 0)); if (isNaN(o[k])) o[k] = none ? -1 : 0; };
+  fix('hair', 'hair'); fix('eyes', 'eyes'); fix('nose', 'nose'); fix('mouth', 'mouth'); fix('top', 'top'); fix('bottom', 'bottom'); fix('set', 'set'); fix('shoes', 'shoes'); fix('acc', 'acc', true);
+  o.outfit = o.outfit === 'set' && artCount('set') ? 'set' : 'tb';
   const col = v => /^#[0-9a-fA-F]{6}$/.test(v || '') ? v : null;
-  ['skin', 'hairColor', 'eyeColor', 'topColor', 'bottomColor', 'shoesColor', 'hatColor', 'setColor', 'setColor2'].forEach(k => { o[k] = col(o[k]) || d[k]; });
-  return o;
+  ['skin', 'hairColor', 'topColor', 'bottomColor', 'setColor', 'shoesColor'].forEach(k => { o[k] = col(o[k]) || d[k]; });
+  return { v: 3, skin: o.skin, hair: o.hair, hairColor: o.hairColor, eyes: o.eyes, nose: o.nose, mouth: o.mouth, outfit: o.outfit, top: o.top, topColor: o.topColor, bottom: o.bottom, bottomColor: o.bottomColor, set: o.set, setColor: o.setColor, shoes: o.shoes, shoesColor: o.shoesColor, acc: o.acc };
 }
 function randomAvatar() {
   const r = n => Math.floor(Math.random() * Math.max(1, n));
   const bright = AV_PALETTE.slice(9);
-  return normAvatar({ v: 2, skin: pick(SKIN_TONES.slice(0, 6)), hair: r(artCount('hair')), hairColor: pick(AV_PALETTE.slice(0, 7).concat(bright)), eyes: r(artCount('eyes')), eyeColor: pick(EYE_COLORS),
-    nose: r(artCount('nose')), mouth: r(artCount('mouth')), cheek: Math.random() < .7, top: r(artCount('top')), topColor: pick(bright), bottom: r(artCount('bottom')), bottomColor: pick(AV_PALETTE),
-    shoes: r(artCount('shoes')), shoesColor: pick(AV_PALETTE), outfit: Math.random() < .3 ? 'set' : 'tb', set: r(artCount('set')), setColor: pick(bright), setColor2: pick(AV_PALETTE), hat: Math.random() < .35 ? r(artCount('hat')) : -1, hatColor: pick(bright), acc: Math.random() < .25 ? r(artCount('acc')) : -1 });
+  return normAvatar({ v: 3, skin: pick(SKIN_TONES.slice(0, 6)), hair: r(artCount('hair')), hairColor: pick(AV_PALETTE.slice(0, 7).concat(bright)), eyes: r(artCount('eyes')), nose: r(artCount('nose')), mouth: r(artCount('mouth')),
+    outfit: Math.random() < .3 ? 'set' : 'tb', top: r(artCount('top')), topColor: ART_ORIG, bottom: r(artCount('bottom')), bottomColor: ART_ORIG,
+    set: r(artCount('set')), setColor: ART_ORIG, shoes: r(artCount('shoes')), shoesColor: ART_ORIG, acc: Math.random() < .3 ? r(artCount('acc')) : -1 });
 }
-/* 겹쳐 그리기 → ART.W x ART.H 캔버스 */
-function composeAvatar(a) {
+
+/* ---------- 움직임 ----------
+   그림을 자르지 않고 캐릭터 전체를 한 장으로 움직임: bob 위아래(키 비율), tilt 기울기(라디안), sq 찌그러짐(+ 납작) */
+const POSE = { stand: { bob: 0, tilt: 0, sq: 0 }, hold: { bob: 0, tilt: 0, sq: 0 }, up: { bob: 0, tilt: 0, sq: 0 }, cheer: { bob: 0.03, tilt: 0, sq: 0 } };
+function poseMix(a, b, t) { const o = {}; for (const k of ['bob', 'tilt', 'sq']) o[k] = (a[k] || 0) + ((b[k] || 0) - (a[k] || 0)) * t; return o; }
+function poseWalk(ph, amt = 1) { return { bob: Math.abs(Math.sin(ph)) * 0.035 * amt, tilt: Math.sin(ph) * 0.07 * amt, sq: (Math.abs(Math.cos(ph)) - 0.5) * 0.05 * amt }; }
+function poseJump(u) { const h = Math.sin(Math.PI * Math.min(1, Math.max(0, u))); return { bob: h * 0.09, tilt: 0, sq: u < 0.12 ? 0.06 * (1 - u / 0.12) : -h * 0.03 }; } // 0→1: 웅크렸다 번쩍 뛰기
+function poseKey(p) { return typeof p === 'string' ? p : [p.bob || 0, p.tilt || 0, p.sq || 0].map(v => Math.round(v * 300)).join(','); }
+
+/* 겹쳐 그리기: 얼굴 → 눈·코·입 → 머리카락 → 몸(팔다리) → 신발 → 옷 → 장신구 */
+function drawPuppet(x, a, pose) {
+  a = normAvatar(a); const p = typeof pose === 'string' ? (POSE[pose] || POSE.stand) : (pose || POSE.stand), J = ART.J;
+  const part = R => { if (R) x.drawImage(R.c, R.x, R.y); };
+  const set = a.outfit === 'set', S = k => artSkinPart('base.' + k, a.skin);
+  const cloth = (cat, i, k, col) => artTintPart(cat + i + '.' + k, col);
+  const oc = set ? ['set', a.set, a.setColor] : null;
+  const piece = (k, tbCat) => set ? cloth('set', a.set, k, a.setColor) : tbCat ? cloth(tbCat, a[tbCat], k, a[tbCat + 'Color']) : null;
+  x.save(); x.translate(0, ART.PAD || 0);
+  { const fx = ART.W / 2, fy = (ART.H - (ART.PAD || 0)) * 0.985, sq = p.sq || 0; // 발바닥 가운데를 기준으로 기울이고 찌그러뜨림
+    x.translate(fx, fy - (p.bob || 0) * ART.H); if (p.tilt) x.rotate(p.tilt); if (sq) x.scale(1 + sq, 1 - sq); x.translate(-fx, -fy); }
+  // 쌓는 순서: 얼굴 → 눈·코·입 → 머리카락 → 몸(팔다리) → 신발 → 옷 → 장신구
+  part(S('head'));
+  for (const k of ['eyes', 'nose', 'mouth']) part(ART.img[k + a[k] + '.head']);
+  // 쌓는 순서: 얼굴(머리) → 눈·코·입 → 머리카락 → 맨몸 → 신발 → 옷 → 장신구
+  part(S('head'));
+  for (const k of ['eyes', 'nose', 'mouth']) part(ART.img[k + a[k] + '.head']);
+  const hood = set && (((window.RV_PUPPET || {}).set || [])[a.set] || {}).h; // 모자 달린 옷은 머리카락 숨김
+  if (!hood) { part(cloth('hair', a.hair, 'back', a.hairColor)); part(cloth('hair', a.hair, 'front', a.hairColor)); }
+  for (const k of ['legL', 'legR', 'armL', 'armR']) part(S(k));
+  part(S('torso'));
+  part(cloth('shoes', a.shoes, 'legL', a.shoesColor)); part(cloth('shoes', a.shoes, 'legR', a.shoesColor));
+  if (set) { for (const k of ['legL', 'legR', 'armL', 'armR', 'torso', 'skirt']) part(cloth('set', a.set, k, a.setColor)); }
+  else {
+    for (const k of ['legL', 'legR', 'hip', 'skirt']) part(cloth('bottom', a.bottom, k, a.bottomColor));
+    for (const k of ['armL', 'armR', 'torso']) part(cloth('top', a.top, k, a.topColor));
+  }
+  if (a.acc >= 0) part(ART.img['acc' + a.acc + '.head']);
+  x.restore();
+}
+function composeAvatar(a, pose = 'stand') {
   a = normAvatar(a);
-  const key = JSON.stringify(a);
+  const key = JSON.stringify(a) + '|' + poseKey(pose);
   if (ART.comp.has(key)) return ART.comp.get(key);
   const c = document.createElement('canvas'); c.width = ART.W; c.height = ART.H;
-  const x = c.getContext('2d');
-  const put = cv => { if (cv) x.drawImage(cv, 0, 0); };
-  put(artTinted('hair' + a.hair + 'k', a.hairColor)); // 긴 머리 뒤쪽
-  put(ART.rgba.body || ART.rgba.base); put(artTinted('skin', a.skin));
-  // 옷을 입으면 기본 회색 옷(ut·ub)은 그리지 않고, 신발은 옷보다 먼저(아래에) 그림
-  if (a.outfit === 'set') {
-    put(artTinted('shoes' + a.shoes, a.shoesColor));
-    put(artTinted('set' + a.set + 'b', a.setColor2 || a.setColor)); put(artTinted('set' + a.set, a.setColor));
-  } else {
-    put(artTinted('shoes' + a.shoes, a.shoesColor));
-    put(artTinted('bottom' + a.bottom, a.bottomColor));
-    put(artTinted('top' + a.top, a.topColor));
-  }
-  if (a.cheek) { x.fillStyle = 'rgba(255,120,130,.32)'; const cy = ART.H * 0.425; for (const cx of [ART.W * 0.34, ART.W * 0.66]) { x.beginPath(); x.ellipse(cx, cy, ART.W * 0.05, ART.W * 0.028, 0, 0, Math.PI * 2); x.fill(); } }
-  put(ART.rgba['eyes' + a.eyes]); put(artTinted('eyes' + a.eyes + 't', a.eyeColor));
-  { const n = ART.rgba['nose' + a.nose]; if (n) x.drawImage(n, 0, -Math.round(ART.H * 7 / 492)); } put(ART.rgba['mouth' + a.mouth]);
-  put(artTinted('hair' + a.hair, a.hairColor));
-  if (a.hat >= 0) put(artTinted('hat' + a.hat, a.hatColor));
-  if (a.acc >= 0) put(ART.rgba['acc' + a.acc]);
-  if (ART.comp.size > 120) ART.comp.clear();
+  drawPuppet(c.getContext('2d'), a, pose);
+  if (ART.comp.size > 300) ART.comp.clear();
   ART.comp.set(key, c); return c;
 }
 /* w x h 안에 캐릭터를 바닥 가운데에 맞춰 그리기 */
-function drawAvatarArt(ctx, a, x, y, w, h) {
-  let c = composeAvatar(a); const s = Math.min(w / ART.W, h / ART.H);
+function drawAvatarArt(ctx, a, x, y, w, h, pose) {
+  let c = composeAvatar(a, pose); const s = Math.min(w / ART.W, h / ART.H);
   const dw = ART.W * s, dh = ART.H * s;
-  // 아주 작게 그릴 때는 반씩 줄여 가며 그려서 선이 깨지지 않게
   const t = ctx.getTransform ? ctx.getTransform().a : 1;
   while (c.width * 0.5 > dw * t * 1.2) { if (c._half) { c = c._half; continue; } const src = c, h2 = document.createElement('canvas'); h2.width = Math.round(c.width / 2); h2.height = Math.round(c.height / 2); const x2 = h2.getContext('2d'); x2.imageSmoothingQuality = 'high'; x2.drawImage(src, 0, 0, h2.width, h2.height); src._half = h2; c = h2; }
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(c, x + (w - dw) / 2, y + h - dh, dw, dh);
+}
+/* 움직이는 캐릭터 (꾸미기 미리보기): 살랑살랑 흔들리다가 가끔 깡충 */
+function avatarLive(host, a, w = 280, h = 330) {
+  const c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
+  c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.height = h + 'px'; host.appendChild(c);
+  const x = c.getContext('2d'); let raf = 0, alive = true; const t0 = performance.now();
+  const loop = now => {
+    if (!alive || !c.isConnected) return;
+    const t = (now - t0) / 1000;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.scale(dpr, dpr);
+    if (ART.ready) {
+      const hop = (t % 4) < 0.7 ? poseJump((t % 4) / 0.7) : null; // 4초마다 깡충
+      const p = hop || { bob: 0, tilt: Math.sin(t * 1.6) * 0.035, sq: Math.sin(t * 3.2) * 0.012 };
+      const s = Math.min(w / ART.W, h / ART.H); x.save(); x.translate((w - ART.W * s) / 2, h - ART.H * s); x.scale(s, s); x.imageSmoothingQuality = 'high'; drawPuppet(x, a, p); x.restore();
+    } else drawAvatar2D(x, a, 0, 0, w, h);
+    raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+  return { set(na) { a = na; }, destroy() { alive = false; cancelAnimationFrame(raf); c.remove(); } };
 }
 
 /* =========================================================
@@ -1442,7 +1496,7 @@ function drawFace(ctx, cx, cy, s, a) {
 /* ---------- 2D 캐릭터 (순위판, 골든벨, 받기 게임용) ---------- */
 function drawAvatar2D(ctx, a, x, y, w, h) {
   // 그림 파일(characters.js)이 없을 때만 쓰는 간단한 그림
-  const v2 = a && a.v === 2 ? a : null;
+  const v2 = a && (a.v === 2 || a.v === 3) ? a : null;
   a = Object.assign({ skin: '#f2c9a8', hair: 'short', hairColor: '#5a3825', eyes: 'dot', mouth: 'smile', cheek: true, outfit: 'tshirt', outfitColor: '#4dabf7', hat: 'none', hatColor: '#e5484d', extra: 'none' },
     v2 ? { skin: v2.skin, hairColor: v2.hairColor, outfitColor: v2.topColor, cheek: v2.cheek } : (a || {}));
   ctx.save(); ctx.translate(x, y);
@@ -1731,6 +1785,8 @@ function sfx(name) {
     case 'tock': tone(1000, t, 0.06, { type: 'square', gain: 0.09 }); break;
     case 'reveal': tone(400, t, 0.3, { gain: 0.16, to: 1600 }); [1319, 1760].forEach((f, k) => tone(f, t + 0.28 + k * 0.08, 0.35, { type: 'triangle', gain: 0.18 })); break;
     case 'stage': noise(t, 0.5, { ft: 'bandpass', f: 600, fTo: 4000, q: 2, gain: 0.25 }); [784, 1047, 1319].forEach((f, k) => tone(f, t + 0.35 + k * 0.08, 0.3, { type: 'triangle', gain: 0.18 })); break;
+    case 'gbOk': [[1319, 0], [1568, 0.09], [2093, 0.18]].forEach(([f, d]) => tone(f, t + d, 0.5, { type: 'sine', gain: 0.26 })); [2637, 3136].forEach((f, k) => tone(f, t + 0.3 + k * 0.06, 0.25, { type: 'triangle', gain: 0.1 })); break; // 딩동댕
+    case 'gbNo': tone(180, t, 0.5, { type: 'square', gain: 0.16, to: 150, lp: 900 }); tone(120, t, 0.5, { type: 'sawtooth', gain: 0.12, to: 100, lp: 700 }); break; // 땡
     case 'coin': tone(988, t, 0.07, { type: 'square', gain: 0.08 }); tone(1319, t + 0.07, 0.16, { type: 'square', gain: 0.08 }); break;
     case 'star': [1047, 1319, 1568, 2093, 2637].forEach((f, k) => tone(f, t + k * 0.04, 0.14, { type: 'square', gain: 0.06 })); break;
     case 'bonk': tone(180, t, 0.18, { gain: 0.4, to: 55 }); noise(t, 0.08, { ft: 'lowpass', f: 700, gain: 0.25 }); break;
@@ -2157,22 +2213,24 @@ function renderStudent(force) {
    ========================================================= */
 const CUST_TABS = [
   { k: 'skin', label: '피부', colors: 'skin' },
-  { k: 'hair', label: '머리 모양', cat: 'hair', color: 'hairColor', crop: 'head' },
-  { k: 'eyes', label: '눈', cat: 'eyes', color: 'eyeColor', colors: 'eye', crop: 'face' },
-  { k: 'face', label: '코·입·볼', crop: 'face' },
+  { k: 'hair', label: '머리', cat: 'hair', color: 'hairColor', crop: 'head' },
+  { k: 'face', label: '눈·코·입', crop: 'face', need: 'eyes' },
   { k: 'top', label: '윗옷', cat: 'top', color: 'topColor', crop: 'body' },
   { k: 'bottom', label: '아래옷', cat: 'bottom', color: 'bottomColor', crop: 'legs' },
-  { k: 'set', label: '한 벌 옷', cat: 'set', color: 'setColor', color2: 'setColor2', crop: 'outfit' },
+  { k: 'set', label: '한 벌 옷', cat: 'set', color: 'setColor', crop: 'outfit' },
   { k: 'shoes', label: '신발', cat: 'shoes', color: 'shoesColor', crop: 'feet' },
-  { k: 'hat', label: '모자', cat: 'hat', color: 'hatColor', crop: 'head', none: true, need: 'hat' },
-  { k: 'acc', label: '얼굴 장식', cat: 'acc', crop: 'face', none: true }
+  { k: 'acc', label: '장식', cat: 'acc', crop: 'head', none: true }
 ];
-const CROPS = { head: [0.08, 0.0, 0.92, 0.58], face: [0.22, 0.16, 0.78, 0.52], body: [0.12, 0.42, 0.88, 0.86], legs: [0.2, 0.6, 0.8, 1.0], feet: [0.22, 0.82, 0.78, 1.0], outfit: [0.1, 0.42, 0.9, 1.0], full: [0, 0, 1, 1] };
+// 관절 위치로 미리보기 잘라 보기 범위 정하기
+function cropBox(name) {
+  const W = ART.W || 1, H = ART.H || 1, J = ART.J || { neck: [W / 2, H * 0.42], hipL: [W * 0.45, H * 0.62] }, ny = J.neck[1] / H, hy = J.hipL[1] / H;
+  return ({ face: [0.2, ny * 0.35, 0.8, ny + 0.01], head: [0.08, 0, 0.92, ny + 0.06], body: [0.05, ny - 0.04, 0.95, hy + 0.1], legs: [0.15, hy - 0.06, 0.85, 1], feet: [0.15, 0.78, 0.85, 1], outfit: [0.05, ny - 0.04, 0.95, 1], full: [0, 0, 1, 1] })[name] || [0, 0, 1, 1];
+}
 const OUTFIT_MODE = { top: 'tb', bottom: 'tb', set: 'set' };
 function avatarThumb(a, crop, size = 86) {
   const c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
   c.width = c.height = size * dpr; c.style.width = c.style.height = size + 'px';
-  const x = c.getContext('2d'), [x0, y0, x1, y1] = CROPS[crop] || CROPS.full;
+  const x = c.getContext('2d'), [x0, y0, x1, y1] = cropBox(crop);
   if (!ART.ready) { drawAvatar2D(x, a, 0, 0, c.width, c.height); return c; }
   const cv = composeAvatar(a), sw = (x1 - x0) * ART.W, sh = (y1 - y0) * ART.H, s = Math.min(c.width / sw, c.height / sh);
   x.drawImage(cv, x0 * ART.W, y0 * ART.H, sw, sh, (c.width - sw * s) / 2, (c.height - sh * s) / 2, sw * s, sh * s);
@@ -2191,9 +2249,11 @@ function customizeScreen(main) {
     <div class="row end"><button class="btn huge-btn" id="done">${ic('check')} 완성!</button></div>
   </div>`;
   const prev = $('#prev');
-  const drawPrev = () => { prev.innerHTML = ''; prev.appendChild(avatarCanvas(av, 280, 330)); };
-  const colorRow = (key, list, lab = '색') => `<div class="crow"><span class="clab">${lab}</span>${list.map(c => `<button class="sw ${av[key] === c ? 'on' : ''}" data-ck="${key}" data-c="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('')}
-      <label class="sw-custom" title="색 직접 고르기">${ic('palette')}<input type="color" data-ckey="${key}" value="${av[key]}"></label></div>`;
+  let live = null;
+  const drawPrev = () => { if (live) { live.set(av); return; } prev.innerHTML = ''; live = avatarLive(prev, av, 280, 330); };
+  onStageClean && onStageClean(() => live && live.destroy());
+  const colorRow = (key, list, lab = '색') => `<div class="crow"><span class="clab">${lab}</span>${key !== 'skin' && key !== 'hairColor' ? `<button class="sw sw-orig ${av[key] === ART_ORIG ? 'on' : ''}" data-ck="${key}" data-c="${ART_ORIG}" aria-label="원래 색">원래</button>` : ''}${list.map(c => `<button class="sw ${av[key] === c ? 'on' : ''}" data-ck="${key}" data-c="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('')}
+      <label class="sw-custom" title="색 직접 고르기">${ic('palette')}<input type="color" data-ckey="${key}" value="${av[key] === ART_ORIG ? '#888888' : av[key]}"></label></div>`;
   const shapeGrid = (cat, field, crop, none) => {
     const n = artCount(cat);
     if (!n) return '<p class="small-p">그림을 불러오는 중이에요.</p>';
@@ -2217,14 +2277,12 @@ function customizeScreen(main) {
     const t = CUST_TABS.find(x => x.k === tab);
     let h = '';
     if (t.k === 'skin') h = colorRow('skin', SKIN_TONES);
-    else if (t.k === 'face') {
-      h = `<div class="clab2">코</div>${shapeGrid('nose', 'nose', 'face')}<div class="clab2">입</div>${shapeGrid('mouth', 'mouth', 'face')}
-        <div class="crow"><span class="clab">볼터치</span><button class="chip ${av.cheek ? 'on' : ''}" data-cheek="1">있음</button><button class="chip ${!av.cheek ? 'on' : ''}" data-cheek="0">없음</button></div>`;
-    } else {
+    else if (t.k === 'face') h = `<div class="clab2">눈</div>${shapeGrid('eyes', 'eyes', 'face')}<div class="clab2">코</div>${shapeGrid('nose', 'nose', 'face')}<div class="clab2">입</div>${shapeGrid('mouth', 'mouth', 'face')}`;
+    else {
       // 색 고르기를 위에 두어 휴대폰에서도 스크롤 없이 바로 바꿀 수 있게
       const note = t.k === 'set' ? `<p class="small-p outfit-note">${ic('bulb')} 한 벌 옷(한복·우비·원피스 등)을 고르면 윗옷·아래옷은 벗어요.${av.outfit === 'set' ? '' : ' <b>지금은 윗옷+아래옷을 입고 있어요.</b>'}</p>`
         : (t.k === 'top' || t.k === 'bottom') ? `<p class="small-p outfit-note">${ic('bulb')} 윗옷과 아래옷은 함께 입어요.${av.outfit === 'set' ? ' <b>지금은 한 벌 옷을 입고 있어요 — 여기서 고르면 윗옷+아래옷으로 바뀌어요.</b>' : ''}</p>` : '';
-      h = note + (t.color ? colorRow(t.color, t.colors === 'eye' ? EYE_COLORS.concat(AV_PALETTE.slice(9)) : AV_PALETTE, t.color2 ? '윗부분 색' : '색') : '') + (t.color2 ? colorRow(t.color2, AV_PALETTE, '아랫부분 색') : '') + shapeGrid(t.cat, t.k, t.crop, t.none);
+      h = note + (t.color ? colorRow(t.color, AV_PALETTE) : '') + shapeGrid(t.cat, t.k, t.crop, t.none);
     }
     $('#panel').innerHTML = h;
     fillThumbs();
@@ -3034,11 +3092,31 @@ function goldenHall(ps, innerOf, opt = {}) {
     const sc = (1 - r * 0.13).toFixed(2);
     rowsHtml += `<div class="gh-row" style="--sc:${sc}">${seg.map((p, k) => { const no = r * per + k + 1; return `<div class="gh-seat" data-p="${p.id}" style="--d:${((no * 37) % 10) / 10}s">
       <div class="gh-bd">${boardHtml(p.board, innerOf(p), 'mini ' + (opt.cls || ''))}</div>
-      <div class="gh-av">${p.avatar ? avatarImg(p.avatar, 90, 110) : ''}</div><div class="gh-cush"><b>${no}</b></div><div class="gh-name">${esc(p.nickname || '')}</div></div>`; }).join('')}</div>`;
+      <div class="gh-av"><canvas class="gh-cv"></canvas></div><div class="gh-cush"><b>${no}</b></div><div class="gh-name">${esc(p.nickname || '')}</div></div>`; }).join('')}</div>`;
   }
   const sw = Math.round(Math.max(110, Math.min(240, 1280 / Math.max(1, per) - 14)));
-  return `<div class="gh ${opt.cls || ''}" style="--sw:${sw}px"><div class="gh-wall"><i class="gh-spot l"></i><i class="gh-spot r"></i><div class="gh-ring"></div><div class="gh-bell">${GH_BELL}</div><div class="gh-sign">${ic('bell')} 골든벨을 울려라!</div></div>
+  return `<div class="gh ${opt.cls || ''} ${opt.low ? 'low' : ''}" style="--sw:${sw}px"><div class="gh-wall"><i class="gh-spot l"></i><i class="gh-spot r"></i><div class="gh-ring"></div><div class="gh-bell">${GH_BELL}</div><div class="gh-sign">${ic('bell')} 골든벨을 울려라!</div></div>
     <div class="gh-floor">${rowsHtml || '<p class="big-p center">아직 들어온 학생이 없어요</p>'}</div></div>`;
+}
+/* 무대 위 캐릭터 그리기 + 팔 드는 움직임 (hold: 보드판을 몸 앞에, up: 머리 위로 번쩍) */
+function ghDraw(seat, p, pose) {
+  const cv = $('.gh-cv', seat); if (!cv) return;
+  const w = cv.clientWidth || 90, h = Math.round(w * (ART.H || 110) / (ART.W || 90)), dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px'; }
+  const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.scale(dpr, dpr);
+  if (!p || !p.avatar) return;
+  if (ART.ready) drawAvatarArt(x, p.avatar, 0, 0, w, h, pose); else drawAvatar2D(x, p.avatar, 0, 0, w, h);
+}
+function ghPoseAll(root, ps, to, opt = {}) {
+  const seats = $$('.gh-seat', root), byId = Object.fromEntries(ps.map(p => [p.id, p]));
+  const gh = $('.gh', root); if (gh) gh.classList.toggle('low', to !== 'up');
+  if (!opt.animate) { seats.forEach(s => ghDraw(s, byId[s.dataset.p], to)); return; }
+  seats.forEach((s, k) => { // 보드판을 번쩍 들면서 깡충 뛰기
+    const p = byId[s.dataset.p], delay = (opt.stagger || 0) * k, dur = 560, t0 = performance.now() + delay;
+    const step = now => { if (!s.isConnected) return; const u = Math.max(0, Math.min(1, (now - t0) / dur));
+      ghDraw(s, p, poseJump(u)); if (u < 1) requestAnimationFrame(step); };
+    ghDraw(s, p, 'stand'); requestAnimationFrame(step);
+  });
 }
 /* 캐릭터가 보드판을 들고 있는 모습 (닉네임은 아래에) */
 function boardHolder(p, inner, cls = '') {
@@ -3152,14 +3230,17 @@ function T_golden(main, stage, s) {
     const tick = () => { const l = q.time - (Date.now() - start) / 1000; const el = $('#tm', main); if (!el) return; el.textContent = Math.max(0, Math.ceil(l)); el.classList.toggle('low', l <= 5); sndCountdown(cd, l); if (l <= 0) close(); };
     tick(); const iv = setInterval(tick, 250); onStageClean(() => clearInterval(iv));
     const hallPs = activePlayers();
-    $('#gArea', main).innerHTML = goldenHall(hallPs, () => `<div class="gb-txt gh-wait">${ic('pencil')}</div>`, { cls: 'writing' });
+    $('#gArea', main).innerHTML = goldenHall(hallPs, () => `<div class="gb-txt gh-wait">${ic('pencil')}</div>`, { cls: 'writing', low: true });
+    requestAnimationFrame(() => ghPoseAll(main, hallPs, 'hold'));
     $('#ctrl', main).innerHTML = `<button class="btn" id="cl">${ic('hand')} 답 마감</button>`; $('#cl', main).onclick = close;
     const upd = () => { cnt(); const done = new Set(A().map(a => a.player_id)); $$('.gh-seat', main).forEach(c => { const d = done.has(c.dataset.p); c.classList.toggle('done', d); const t = $('.gh-wait', c); if (t) t.innerHTML = d ? ic('check') : ic('pencil'); }); };
     upd(); return { update: upd };
   }
   if (s.phase === 'closed') {
     $('#tm', main).innerHTML = ic('hand');
-    $('#gArea', main).innerHTML = `<p class="big-p center">답을 마감했어요! 모두 보드판을 머리 위로!</p>` + goldenHall(activePlayers(), () => `<div class="gb-txt">?</div>`, { cls: 'hidden-ans' });
+    const cps = activePlayers();
+    $('#gArea', main).innerHTML = `<p class="big-p center">답을 마감했어요! 모두 보드판을 머리 위로!</p>` + goldenHall(cps, () => `<div class="gb-txt">?</div>`, { cls: 'hidden-ans', low: true });
+    requestAnimationFrame(() => { ghPoseAll(main, cps, 'hold'); setTimeout(() => { ghPoseAll(main, cps, 'up', { animate: true, stagger: 60 }); sfx('pop'); }, 350); });
     $('#ctrl', main).innerHTML = `<button class="btn huge-btn green" id="rv">${ic('check')} 정답 확인</button>`;
     $('#rv', main).onclick = () => setSession({ phase: 'reveal' });
     cnt(); return { update: cnt };
@@ -3168,6 +3249,7 @@ function T_golden(main, stage, s) {
   $('#tm', main).innerHTML = ic('check');
   const ps = goldenSeats(activePlayers());
   $('#gArea', main).innerHTML = `<div class="g-ans">정답: <b>${esc(q.show)}</b> <small>(보드판을 누르면 O/X를 바꿀 수 있어요 · 탈락 없이 끝까지 함께해요)</small></div>${goldenHall(ps, () => `<div class="gb-txt">?</div><div class="stamp"></div>`, { cls: 'hidden-ans' })}<div id="gSum" class="rate"></div>`;
+  requestAnimationFrame(() => ghPoseAll(main, ps, 'up'));
   let revealed = 0;
   const fill = (cell) => {
     const a = A().find(x => x.player_id === cell.dataset.p);
@@ -3181,10 +3263,10 @@ function T_golden(main, stage, s) {
   cnt();
   finalizeOrder('golden', q.id, SCORE.goldenBase, SCORE.goldenOrder);
   const cells = $$('.gh-seat', main);
-  const gap = Math.max(140, Math.min(450, 7000 / Math.max(1, cells.length)));
+  const gap = Math.max(650, Math.min(1000, 20000 / Math.max(1, cells.length))); // 한 명씩 정답·오답 소리가 또렷하게 들리게
   const iv = setInterval(() => {
     if (revealed >= cells.length) { clearInterval(iv); summary(); return; }
-    fill(cells[revealed]); { const a = A().find(x => x.player_id === cells[revealed].dataset.p); sfx(a && a.correct ? 'coin' : 'locked'); } revealed++;
+    fill(cells[revealed]); { const a = A().find(x => x.player_id === cells[revealed].dataset.p); sfx(a && a.correct ? 'gbOk' : 'gbNo'); } revealed++;
   }, gap);
   onStageClean(() => clearInterval(iv));
   const summary = () => {
@@ -3722,7 +3804,7 @@ function runMaze(host, opt) {
     for (const Z of M.zones) { if (Z.door && Z.door.x === tx && Z.door.y === ty && !got.has('d' + Z.z)) return true; for (const c of Z.chests) if (c.x === tx && c.y === ty) return true; }
     return false;
   };
-  const R = 0.3;
+  const R = 0.36; // 캐릭터가 벽에 파묻혀 보이지 않게 조금 넉넉히
   const blocked = (nx, ny) => { for (const [ax, ay] of [[-R, -R * 0.3], [R, -R * 0.3], [-R, R], [R, R]]) if (solidAt(Math.floor(nx + ax), Math.floor(ny + ay))) return true; return false; };
   async function interact() {
     if (paused || timeUp || !near) return;
@@ -3773,7 +3855,7 @@ function runMaze(host, opt) {
     // 그리기
     const list = Object.values(others).filter(o => o.spr).sort((a, b) => a.y - b.y);
     if (g3) {
-      g3.render({ px: me.x, py: me.y, dir: me.dir, bob: moving ? Math.abs(Math.sin(me.walk * 12)) * 3 : 0, got, t, zone: z, near: false, dark: !!(M.zoneOf[pty] && MZ_THEME[M.zoneOf[pty][ptx]] && MZ_THEME[M.zoneOf[pty][ptx]].dark),
+      g3.render({ px: me.x, py: me.y, dir: me.dir, walk: moving ? me.walk : 0, bob: 0, got, t, zone: z, near: false, dark: !!(M.zoneOf[pty] && MZ_THEME[M.zoneOf[pty][ptx]] && MZ_THEME[M.zoneOf[pty][ptx]].dark),
         list: list.map(o => ({ id: o.id, key: o.avKey, av: o.av, nick: o.nick, x: o.x, y: o.y })) });
     } else {
     const dpr = cv.width / Math.max(1, cv.clientWidth), vw = cv.width / dpr, vh = cv.height / dpr, zoom = vw < 600 ? 1.5 : 2.0; // 가까이 보기
@@ -3990,10 +4072,23 @@ function mzTextSprite(text, opt = {}) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
   const h = opt.h || 0.34; s.scale.set(h * w / c.height, h, 1); s.renderOrder = 10; return s;
 }
+/* 걷는 그림 인형: 매 프레임 팔다리를 흔들어 다시 그림 */
 function mzAvatarSprite(av, h = 1.15) {
-  const c = mzSprite(av, 96), t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter;
+  const W = ART.ready ? ART.W : 86, H = ART.ready ? ART.H : 100, sc = ART.ready ? 0.5 : 1;
+  const c = document.createElement('canvas'); c.width = Math.round(W * sc); c.height = Math.round(H * sc); const x = c.getContext('2d');
+  const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.05 }));
-  s.scale.set(h * c.width / c.height, h, 1); s.center.set(0.5, 0); return s;
+  s.scale.set(h * c.width / c.height, h, 1); s.center.set(0.5, 0);
+  let lastK = '';
+  s.userData.draw = (pose, flip) => {
+    const k = poseKey(pose) + (flip ? 'f' : ''); if (k === lastK) return; lastK = k;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
+    if (ART.ready) { if (flip) { x.translate(c.width, 0); x.scale(-1, 1); } x.scale(sc, sc); drawPuppet(x, av, pose); }
+    else x.drawImage(mzSprite(av, 100), 0, 0, c.width, c.height);
+    t.needsUpdate = true;
+  };
+  s.userData.draw('stand', false);
+  return s;
 }
 function mz3D(cv, M, stat, opt) {
   const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
@@ -4008,7 +4103,7 @@ function mz3D(cv, M, stat, opt) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(M.W, M.H), new THREE.MeshLambertMaterial({ map: tex }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(M.W / 2, 0, M.H / 2); S.add(floor);
   // 벽: 칸마다 상자 (한 번에 그리기)
-  const WALL_H = 0.7;
+  const WALL_H = 0.95;
   let nWall = 0; for (let y = 0; y < M.H; y++) for (let x = 0; x < M.W; x++) if (M.g[y][x] === 1) nWall++;
   const wallG = new THREE.BoxGeometry(1, WALL_H, 1), wallM = new THREE.MeshLambertMaterial({ color: 0xffffff });
   const walls = new THREE.InstancedMesh(wallG, wallM, nWall), mtx = new THREE.Matrix4(), col = new THREE.Color();
@@ -4058,8 +4153,9 @@ function mz3D(cv, M, stat, opt) {
   function resize(w, h) { R.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); }
   function render(st) {
     const { px, py, dir, bob, got, t, zone, list, dark } = st;
-    me.spr.position.set(px, bob * 0.04, py); me.spr.material.rotation = 0; me.spr.scale.x = Math.abs(me.spr.scale.x) * (dir < 0 ? -1 : 1);
-    me.tag.position.set(px, 1.45 + bob * 0.04, py); shadow.position.set(px, 0.01, py);
+    // 벽을 뚫어 보이지 않게 그림 판을 카메라 쪽으로 조금 당겨 세움
+    me.spr.position.set(px, 0, py + 0.22); me.spr.userData.draw(st.walk > 0 ? poseWalk(st.walk * 11, 1) : 'stand', dir < 0);
+    me.tag.position.set(px, 1.62, py + 0.22); shadow.position.set(px, 0.01, py);
     chests.forEach(c => { const open = got.has(c.st); c.lid.rotation.x = open ? -1.1 : 0; c.lid.position.set(0, open ? 0.5 : 0.43, open ? -0.2 : 0); c.mark.visible = !open; c.mark.position.y = 0.95 + Math.sin(t * 3 + c.k) * 0.06; });
     doors.forEach(d => {
       const open = got.has('d' + d.z); d.g.visible = !open;
@@ -4069,7 +4165,9 @@ function mz3D(cv, M, stat, opt) {
     for (const o of list) {
       seen.add(o.id); let O = others[o.id];
       if (!O || O.key !== o.key) { if (O) { S.remove(O.spr); S.remove(O.tag); } O = others[o.id] = { key: o.key, spr: mzAvatarSprite(o.av, 1.0), tag: mzTextSprite(o.nick || '', { h: 0.26 }) }; O.spr.material.opacity = 0.85; S.add(O.spr); S.add(O.tag); }
-      O.spr.position.set(o.x, 0, o.y); O.tag.position.set(o.x, 1.28, o.y); O.tag.visible = Math.hypot(o.x - px, o.y - py) < 5;
+      const mv = Math.hypot(o.x - (O.px ?? o.x), o.y - (O.py ?? o.y)); O.ph = (O.ph || 0) + (mv > 0.002 ? mv * 9 : 0); if (mv > 0.002 && Math.abs(o.x - O.px) > 0.002) O.fl = o.x < O.px; O.px = o.x; O.py = o.y;
+      if (!O.t || t - O.t > 0.08) { O.t = t; O.spr.userData.draw(mv > 0.002 ? poseWalk(O.ph, 1) : 'stand', !!O.fl); }
+      O.spr.position.set(o.x, 0, o.y + 0.22); O.tag.position.set(o.x, 1.42, o.y + 0.22); O.tag.visible = Math.hypot(o.x - px, o.y - py) < 5;
     }
     for (const id in others) if (!seen.has(id)) { S.remove(others[id].spr); S.remove(others[id].tag); delete others[id]; }
     // 깜깜한 방: 주변만 밝게
