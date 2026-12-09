@@ -608,6 +608,82 @@ div.opt { cursor: default; }
 .lg-duel { text-align: center; } .lg-duel.ask { background: #fff; border: 3px dashed var(--berry); border-radius: 20px; padding: 10px; }
 .lg-duel .rps-b { width: 120px; height: 130px; } .lg-duel .rps-b span { font-size: 56px; }
 
+/* ===== 휴대폰 화면 ===== */
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  #app { padding: 8px 8px 16px; }
+  .card { padding: 14px; border-radius: 22px; margin-bottom: 12px; }
+  h1 { font-size: 28px; } h2 { font-size: 23px; } h3 { font-size: 20px; }
+  .big-p { font-size: 18px; } .small-p { font-size: 15px; }
+  .btn.huge, .btn.huge-btn { font-size: 22px; padding: 14px 22px; }
+  .local-banner { font-size: 13px; padding: 6px 8px; }
+  /* 상단바 */
+  .topbar { gap: 6px; padding: 4px 6px 4px 8px; margin-bottom: 10px; }
+  .topbar img.av { width: 32px; height: 40px; }
+  .tb-name b { font-size: 16px; white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+  .tb-name small { font-size: 12px; }
+  .tb-stage { font-size: 14px; } .tb-stage .ic { display: none; }
+  .tb-score { font-size: 18px; padding: 2px 10px; }
+  /* 꾸미기 */
+  .cust2 { gap: 10px; }
+  .cust2-prev { position: sticky; top: 0; z-index: 5; background: var(--paper); padding-bottom: 6px; }
+  .cust2-prev .small-p { display: none; }
+  .prev-stage { min-height: 0; height: 190px; border-radius: 20px; }
+  .prev-stage canvas { height: 180px !important; width: auto !important; }
+  .ctabs { gap: 5px; } .ctab { font-size: 16px; padding: 5px 11px; }
+  .cpanel { padding: 8px; border-radius: 18px; }
+  .sgrid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .sbtn { border-radius: 14px; }
+  .sw, .sw-custom { width: 36px; height: 36px; }
+  .crow { gap: 6px; margin: 4px 0 10px; }
+  /* 퀴즈 */
+  .opts { gap: 8px; grid-template-columns: 1fr; } .opts.ox { grid-template-columns: 1fr 1fr; } .opt { font-size: 19px; padding: 12px; }
+  .q-text { font-size: 22px; }
+  .timer { min-width: 56px; height: 56px; font-size: 24px; border-width: 4px; }
+  /* 받기 게임 */
+  .ghud { font-size: 18px; flex-wrap: wrap; gap: 4px; } .ghud span { padding: 1px 10px; }
+  .gq-box { padding: 14px; } .gq-t { font-size: 22px; } .gq-q { font-size: 17px; }
+  /* 미로 */
+  .mz-wrap { height: 64vh; border-radius: 16px; }
+  .mz-hud { left: 6px; right: 6px; top: 6px; gap: 4px; }
+  .mz-quest { gap: 4px; } .mz-quest .pill { font-size: 14px; padding: 2px 8px; }
+  .eq-hint { font-size: 14px; padding: 3px 10px; max-width: 92%; }
+  .esc-pad { left: 6px; bottom: 6px; } .esc-pad .padbtn { width: 58px; height: 50px; border-radius: 18px; }
+  .esc-act { font-size: 18px; }
+  .esc-qbox { padding: 12px; border-radius: 20px; }
+  .esc-qbox .opts .opt { font-size: 17px; }
+  /* 그림 이어 그리기 */
+  .tr-sec { padding: 12px 14px; font-size: 18px; } .tr-sec h2 { font-size: 24px; } .tr-sec h3 { font-size: 21px; }
+  .tr-sec li, .tr-steps li { font-size: 18px; } .tr-big { font-size: 20px; }
+  .tw-word { font-size: 22px; } .tw-word b { font-size: 28px; }
+  .tc { width: 34px; height: 34px; } .ts { width: 40px; height: 36px; }
+  .ttools { gap: 6px; } .tacts .btn { font-size: 15px; padding: 6px 10px; }
+  .tele-top .row { gap: 6px; }
+  /* 컬링 */
+  .sweep { font-size: 17px; padding: 14px 4px; }
+  .state-label { font-size: 15px; }
+  .curl-bar .card { padding: 10px; }
+  /* 보너스 */
+  .rps-b { width: 100px; height: 112px; border-radius: 22px; } .rps-b span { font-size: 48px; } .rps-b b { font-size: 20px; }
+  .rps-card.big { gap: 8px; padding: 10px; } .rps-side { width: 110px; }
+  .rps-card.big .rps-f { font-size: 54px; }
+  .teach-cd { font-size: 96px; } .teach-big .rps-f { font-size: 96px; }
+  .five-btn { font-size: 30px; padding: 20px 40px; }
+  .res-big { font-size: 30px; }
+  /* 골든벨 */
+  .gb-txt { font-size: 32px; } .gb-input { font-size: 28px; }
+  .gboard.big { min-height: 200px; }
+  .chip.color.big { width: 44px; height: 44px; } .chip.big { font-size: 17px; padding: 7px 12px; } .chip.emo.big { font-size: 26px; }
+  .lounge { padding: 10px; } .lg-duel .rps-b { width: 90px; height: 100px; }
+}
+/* 휴대폰을 가로로 눕혔을 때 (컬링·미로) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .mz-wrap { height: 86vh; }
+  .rotate-tip { display: none; }
+  .topbar { margin-bottom: 6px; }
+}
+.timer:empty { display: none; }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -985,7 +1061,7 @@ function artLoad() {
       im.src = src;
     });
     const add = (key, src, tint) => { if (!src) return; jobs.push(decode(src, tint).then(v => { if (v) (tint ? ART.tint : ART.rgba)[key] = v; })); };
-    add('base', A.base, false); add('skin', A.skin, true);
+    add('base', A.base, false); add('skin', A.skin, true); add('ut', A.ut, true); add('ub', A.ub, true);
     for (const cat of ['hair', 'top', 'bottom', 'shoes', 'hat']) (A[cat] || []).forEach((p, i) => add(cat + i, p.p, true));
     for (const cat of ['eyes', 'nose', 'mouth', 'acc']) (A[cat] || []).forEach((p, i) => { add(cat + i, p.p, false); if (p.t) add(cat + i + 't', p.t, true); });
     Promise.all(jobs).then(() => { ART.ready = !!ART.rgba.base; res(ART.ready); });
@@ -1047,6 +1123,8 @@ function composeAvatar(a) {
   const x = c.getContext('2d');
   const put = cv => { if (cv) x.drawImage(cv, 0, 0); };
   put(ART.rgba.base); put(artTinted('skin', a.skin));
+  // 기본 속옷(회색)을 고른 옷 색으로 칠해 겉옷과 한 벌처럼 보이게
+  put(artTinted('ub', a.bottomColor)); put(artTinted('ut', a.topColor));
   put(artTinted('bottom' + a.bottom, a.bottomColor));
   put(artTinted('shoes' + a.shoes, a.shoesColor));
   put(artTinted('top' + a.top, a.topColor));
@@ -1977,8 +2055,8 @@ function customizeScreen(main) {
       h = `<div class="clab2">코</div>${shapeGrid('nose', 'nose', 'face')}<div class="clab2">입</div>${shapeGrid('mouth', 'mouth', 'face')}
         <div class="crow"><span class="clab">볼터치</span><button class="chip ${av.cheek ? 'on' : ''}" data-cheek="1">있음</button><button class="chip ${!av.cheek ? 'on' : ''}" data-cheek="0">없음</button></div>`;
     } else {
-      h = shapeGrid(t.cat, t.k, t.crop, t.none);
-      if (t.color) h += colorRow(t.color, t.colors === 'eye' ? EYE_COLORS.concat(AV_PALETTE.slice(9)) : AV_PALETTE);
+      // 색 고르기를 위에 두어 휴대폰에서도 스크롤 없이 바로 바꿀 수 있게
+      h = (t.color ? colorRow(t.color, t.colors === 'eye' ? EYE_COLORS.concat(AV_PALETTE.slice(9)) : AV_PALETTE) : '') + shapeGrid(t.cat, t.k, t.crop, t.none);
     }
     $('#panel').innerHTML = h;
     fillThumbs();
