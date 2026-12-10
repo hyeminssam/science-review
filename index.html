@@ -1601,11 +1601,19 @@ const SupaDB = () => {
     async select(table, eq, opt = {}) {
       let q = apply(sb.from(table).select(opt.cols || '*'), eq);
       for (const [k, v] of Object.entries(opt.neq || {})) q = q.neq(k, v);
+      if (opt.inIds) q = q.in('id', opt.inIds);
       if (opt.order) q = q.order(opt.order, { ascending: !opt.desc });
-      if (opt.limit) q = q.limit(opt.limit);
-      const { data, error } = await q;
-      if (error) throw dbError(error.message, error.code);
-      return data || [];
+      if (opt.limit) { q = q.limit(opt.limit); const { data, error } = await q; if (error) throw dbError(error.message, error.code); return data || []; }
+      // Supabase는 한 번에 1000줄까지만 주므로, 끝까지 나눠 받기 (점수·제출자 수가 중간에 줄어드는 문제 방지)
+      if (!opt.order) q = q.order('id');
+      const out = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await q.range(from, from + 999);
+        if (error) throw dbError(error.message, error.code);
+        out.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+      return out;
     },
     async insert(table, row) {
       const { data, error } = await sb.from(table).insert(row).select().single();
@@ -1663,7 +1671,7 @@ const LocalDB = () => {
   const UNIQUE = { rv_player: [['session_id', 'student_no']], rv_answer: [['player_id', 'stage', 'qid']] };
   return {
     async select(table, eq, opt = {}) {
-      let rows = load(table).filter(r => match(r, eq) && Object.entries(opt.neq || {}).every(([k, v]) => r[k] !== v));
+      let rows = load(table).filter(r => match(r, eq) && Object.entries(opt.neq || {}).every(([k, v]) => r[k] !== v) && (!opt.inIds || opt.inIds.includes(r.id)));
       if (opt.order) rows.sort((a, b) => (a[opt.order] > b[opt.order] ? 1 : -1) * (opt.desc ? -1 : 1));
       if (opt.limit) rows = rows.slice(0, opt.limit);
       if (opt.cols) { const cs = opt.cols.split(',').map(c => c.trim()); rows = rows.map(r => Object.fromEntries(cs.map(c => { const m = /^(\w+):(\w+)->(\w+)$/.exec(c); return m ? [m[1], r[m[2]] ? r[m[2]][m[3]] : null] : [c, r[c]]; }))); }
@@ -2129,6 +2137,13 @@ async function studentResume(sess, me) {
       const [s] = await DB.select('rv_session', { id: ST.session.id });
       if (s && (s.updated_at !== ST.session.updated_at || s.stage !== ST.session.stage || s.phase !== ST.session.phase || s.q_index !== ST.session.q_index)) onStudentSession(s);
       const [p] = await DB.select('rv_player', { id: ST.me.id }); if (p) onStudentMe(p);
+      // 실시간 알림을 놓쳐도 내 점수가 선생님 화면과 같아지도록 가끔 다시 받기
+      if ((ST.pollN = (ST.pollN || 0) + 1) % 3 === 0) {
+        const mine = await DB.select('rv_answer', { player_id: ST.me.id }, { cols: 'id,player_id,stage,qid,correct,points,created_at' });
+        const by = new Map(ST.myAnswers.map(a => [a.id, a])); let ch = false;
+        for (const r of mine) { const o = by.get(r.id); if (!o) { ST.myAnswers.push(r); ch = true; } else if (o.points !== r.points || o.correct !== r.correct) { o.points = r.points; o.correct = r.correct; ch = true; } }
+        if (ch) renderStudentTop();
+      }
     } catch (e) { }
   }, 5000);
   renderStudent(true);
@@ -2433,22 +2448,39 @@ async function openTeacher(sess) {
   TC.unsubs.push(DB.subscribe('rv_match', 'session_id', sess.id, (t, row) => { if (!row) return; upsert(TC.matches, row); teacherDataChanged('match'); }));
   // 실시간 연결이 끊겨도 따라잡도록 주기적으로 다시 읽기
   const poll = setInterval(async () => {
+    if (TC._polling) return; TC._polling = true;
     try {
-      // 그림(큰 데이터)은 다시 받지 않고, 나머지만 가볍게 받기 (Supabase 무료 데이터 전송량 아끼기)
-      const [p, light, full, m] = await Promise.all([DB.select('rv_player', { session_id: sess.id }, { order: 'student_no' }), DB.select('rv_answer', { session_id: sess.id }, { cols: 'id,session_id,player_id,student_no,stage,qid,correct,points,created_at' }), DB.select('rv_answer', { session_id: sess.id }, { neq: { stage: 'tele' } }), DB.select('rv_match', { session_id: sess.id })]);
-      const fullBy = new Map(full.map(r => [r.id, r])), oldBy = new Map(TC.answers.map(r => [r.id, r]));
-      const a = light.map(r => fullBy.get(r.id) || Object.assign({}, r, { answer: (oldBy.get(r.id) || {}).answer }));
-      const changed = p.length !== TC.players.length || a.length !== TC.answers.length || JSON.stringify(m) !== JSON.stringify(TC.matches) || JSON.stringify(p) !== JSON.stringify(TC.players);
+      // 가벼운 칸만 받고, 처음 보는 답만 글자까지 받기 (렉·데이터 전송량 줄이기)
+      const t0 = Date.now();
+      const [p, light, m] = await Promise.all([DB.select('rv_player', { session_id: sess.id }, { order: 'student_no' }), DB.select('rv_answer', { session_id: sess.id }, { cols: 'id,session_id,player_id,student_no,stage,qid,correct,points,created_at' }), DB.select('rv_match', { session_id: sess.id })]);
+      const oldBy = new Map(TC.answers.map(r => [r.id, r]));
+      const need = light.filter(r => !oldBy.has(r.id) && r.stage !== 'tele').map(r => r.id);
+      const fullBy = new Map();
+      for (let i = 0; i < need.length; i += 150) (await DB.select('rv_answer', {}, { inIds: need.slice(i, i + 150) })).forEach(r => fullBy.set(r.id, r));
+      const seen = new Set(light.map(r => r.id));
+      const a = light.map(r => fullBy.get(r.id) || Object.assign({}, oldBy.get(r.id) || {}, r));
+      // 받는 사이에 실시간으로 막 들어온 답은 그대로 두기
+      TC.answers.forEach(r => { if (!seen.has(r.id) && Date.now() - Date.parse(r.created_at || 0) < 60000 + (Date.now() - t0)) a.push(r); });
+      const changed = p.length !== TC.players.length || a.length !== TC.answers.length || a.some(r => { const o = oldBy.get(r.id); return !o || o.points !== r.points || o.correct !== r.correct; }) || JSON.stringify(m) !== JSON.stringify(TC.matches) || JSON.stringify(p) !== JSON.stringify(TC.players);
       TC.players = p; TC.answers = a; TC.matches = m;
       if (changed) teacherDataChanged('poll');
-    } catch (e) { }
-  }, 8000);
+    } catch (e) { } finally { TC._polling = false; }
+  }, 10000);
   TC.unsubs.push(() => clearInterval(poll));
   app().innerHTML = `<div class="tbar" id="tTop"></div><div id="tMain"></div>`;
   renderTeacher(true);
 }
 function activePlayers() { return TC.players.filter(p => !p.kicked); }
-function teacherDataChanged(kind) { renderTeacherTop(); if (TC.panel && TC.panel.update) TC.panel.update(kind); TC.ov.forEach(f => { try { f(kind); } catch (e) { console.warn(e); } }); }
+function teacherDataChanged(kind) {
+  // 학생 여러 명이 동시에 제출해도 화면은 0.25초에 한 번만 다시 그림 (렉 줄이기)
+  (TC._dirty = TC._dirty || new Set()).add(kind);
+  if (TC._dirtyT) return;
+  TC._dirtyT = setTimeout(() => {
+    const kinds = [...TC._dirty]; TC._dirty.clear(); TC._dirtyT = 0;
+    renderTeacherTop();
+    for (const k of kinds) { if (TC.panel && TC.panel.update) TC.panel.update(k); TC.ov.forEach(f => { try { f(k); } catch (e) { console.warn(e); } }); }
+  }, 250);
+}
 async function setSession(patch) {
   const p = Object.assign({}, patch, { updated_at: nowIso() });
   TC.session = Object.assign({}, TC.session, p);
@@ -3303,22 +3335,25 @@ function S_golden(main, stage, s) {
   const who = '', meP = Object.assign({}, ST.me, { board });
   if (s.phase === 'question') {
     if (!ST.qStart[q.id]) ST.qStart[q.id] = performance.now();
-    let sending = false;
+    let sending = false, draft = '';
     const draw = () => {
       const m = mine();
-      main.innerHTML = `<div class="card">${header}${boardHtml(board, `${who}${!m ? `<input class="gb-input" id="gin" maxlength="20" autocomplete="off" placeholder="정답 쓰기">` : `<div class="gb-txt">${esc(m.answer)}</div>`}`, 'big')}
+      main.innerHTML = `<div class="card">${header}${boardHtml(board, `${who}${!m ? `<input class="gb-input" id="gin" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="ko" inputmode="text" enterkeyhint="done" placeholder="정답 쓰기">` : `<div class="gb-txt">${esc(m.answer)}</div>`}`, 'big')}
         <div class="row center">${!m ? `<span class="small-p">답은 한 번만 낼 수 있어요. 먼저 맞힐수록 점수가 높아요!</span><button class="btn huge-btn" id="sub">${ic('send')} 제출</button>` : `<span class="big-p">제출 완료! 정답 확인을 기다려요</span>`}</div></div>`;
       if (!m) {
-        const inp = $('#gin', main); inp.focus();
+        const inp = $('#gin', main); if (draft) inp.value = draft; inp.addEventListener('input', () => { draft = inp.value; });
+        if (document.activeElement !== inp) inp.focus();
         const send = async () => {
-          const txt = inp.value.trim(); if (!txt) { toast('정답을 써 주세요'); return; }
+          inp.blur(); // 한글 조합 중인 글자까지 확정
+          await new Promise(r => setTimeout(r, 30));
+          const txt = (inp.value || draft).trim(); if (!txt) { toast('정답을 써 주세요'); return; }
           if (ST.session.phase !== 'question' || sending) return;
           if (!(await confirmBox(`'${esc(txt)}'(으)로 낼까요?<br>내고 나면 고칠 수 없어요.`))) { inp.focus(); return; }
           sending = true;
           await submitAnswer('golden', q.id, txt, goldenCorrect(q, txt), 0); // 점수는 정답 확인 때 맞힌 순서로 매겨져요
           draw(); tick();
         };
-        $('#sub', main).onclick = send; inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+        $('#sub', main).onclick = send; inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); } });
       }
     };
     const tick = () => { const l = q.time - (performance.now() - ST.qStart[q.id]) / 1000; const el = $('#tm', main); if (el) { el.textContent = Math.max(0, Math.ceil(l)); el.classList.toggle('low', l <= 5); } };
@@ -3971,7 +4006,7 @@ function runMazeSpectator(host, o) {
   return {
     refresh: placeUnknown,
     follow(id) { follow = id; $('[data-cam="all"]', wrap).classList.remove('on'); },
-    destroy() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); if (g3) g3.dispose(); ch.close(); relay.close(); clearInterval(relayIv); }
+    destroy() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); ch.close(); relay.close(); clearInterval(relayIv); }
   };
 }
 
@@ -4079,25 +4114,30 @@ function mzTextSprite(text, opt = {}) {
 }
 /* 걷는 그림 인형: 매 프레임 팔다리를 흔들어 다시 그림 */
 function mzAvatarSprite(av, h = 1.15) {
-  const W = ART.ready ? ART.W : 86, H = ART.ready ? ART.H : 100, sc = ART.ready ? 0.5 : 1;
-  const c = document.createElement('canvas'); c.width = Math.round(W * sc); c.height = Math.round(H * sc); const x = c.getContext('2d');
-  const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.05, depthTest: false }));
-  s.scale.set(h * c.width / c.height, h, 1); s.center.set(0.5, 0); s.renderOrder = 5; // 벽 앞으로 그려 얼굴이 벽에 묻히지 않게
-  let lastK = '';
+  const W = ART.ready ? ART.W : 86, H = ART.ready ? ART.H : 100, sc = ART.ready ? 0.45 : 1;
+  const cw = Math.round(W * sc), chh = Math.round(H * sc);
+  // 걷는 모습은 몇 장만 미리 그려 두고 바꿔 끼우기 (매 프레임 다시 그리면 렉이 심함)
+  const cache = new Map();
+  const make = (pose, flip) => {
+    const c = document.createElement('canvas'); c.width = cw; c.height = chh; const x = c.getContext('2d');
+    if (ART.ready) { if (flip) { x.translate(cw, 0); x.scale(-1, 1); } x.scale(sc, sc); drawPuppet(x, av, pose); }
+    else x.drawImage(mzSprite(av, 100), 0, 0, cw, chh);
+    const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return t;
+  };
+  const first = make('stand', false); cache.set('stand', first);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: first, transparent: true, alphaTest: 0.05, depthTest: false }));
+  s.scale.set(h * cw / chh, h, 1); s.center.set(0.5, 0); s.renderOrder = 5; // 벽 앞으로 그려 얼굴이 벽에 묻히지 않게
+  let lastK = 'stand';
   s.userData.draw = (pose, flip) => {
     const k = poseKey(pose) + (flip ? 'f' : ''); if (k === lastK) return; lastK = k;
-    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
-    if (ART.ready) { if (flip) { x.translate(c.width, 0); x.scale(-1, 1); } x.scale(sc, sc); drawPuppet(x, av, pose); }
-    else x.drawImage(mzSprite(av, 100), 0, 0, c.width, c.height);
-    t.needsUpdate = true;
+    let t = cache.get(k); if (!t) { if (cache.size > 40) { cache.forEach((v, kk) => { if (kk !== 'stand') v.dispose(); }); cache.clear(); cache.set('stand', first); } t = make(pose, flip); cache.set(k, t); }
+    s.material.map = t;
   };
-  s.userData.draw('stand', false);
   return s;
 }
 function mz3D(cv, M, stat, opt) {
-  const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
-  R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  const R = new THREE.WebGLRenderer({ canvas: cv, antialias: (devicePixelRatio || 1) < 1.5, alpha: false, powerPreference: 'high-performance' });
+  R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); // 휴대폰에서 너무 크게 그리지 않기(렉 줄이기)
   const S = new THREE.Scene(); S.background = new THREE.Color(0x3b2f2a);
   const cam = new THREE.PerspectiveCamera(48, 1, 0.1, 80);
   const hemi = new THREE.HemisphereLight(0xffffff, 0xb59a7a, 0.62); S.add(hemi);
@@ -4159,7 +4199,7 @@ function mz3D(cv, M, stat, opt) {
   function render(st) {
     const { px, py, dir, bob, got, t, zone, list, dark } = st;
     // 벽을 뚫어 보이지 않게 그림 판을 카메라 쪽으로 조금 당겨 세움
-    me.spr.position.set(px, 0, py + 0.22); me.spr.renderOrder = 6; me.spr.userData.draw(st.walk > 0 ? poseWalk(st.walk * 11, 1) : 'stand', dir < 0);
+    me.spr.position.set(px, 0, py + 0.22); me.spr.renderOrder = 6; me.spr.userData.draw(st.walk > 0 ? poseWalk(Math.round(st.walk * 11 / 0.785) * 0.785, 1) : 'stand', dir < 0);
     me.tag.position.set(px, 1.62, py + 0.22); shadow.position.set(px, 0.01, py);
     chests.forEach(c => { const open = got.has(c.st); c.lid.rotation.x = open ? -1.1 : 0; c.lid.position.set(0, open ? 0.5 : 0.43, open ? -0.2 : 0); c.mark.visible = !open; c.mark.position.y = 0.95 + Math.sin(t * 3 + c.k) * 0.06; });
     doors.forEach(d => {
@@ -4171,7 +4211,7 @@ function mz3D(cv, M, stat, opt) {
       seen.add(o.id); let O = others[o.id];
       if (!O || O.key !== o.key) { if (O) { S.remove(O.spr); S.remove(O.tag); } O = others[o.id] = { key: o.key, spr: mzAvatarSprite(o.av, 1.0), tag: mzTextSprite(o.nick || '', { h: 0.26 }) }; O.spr.material.opacity = 0.85; S.add(O.spr); S.add(O.tag); }
       const mv = Math.hypot(o.x - (O.px ?? o.x), o.y - (O.py ?? o.y)); O.ph = (O.ph || 0) + (mv > 0.002 ? mv * 9 : 0); if (mv > 0.002 && Math.abs(o.x - O.px) > 0.002) O.fl = o.x < O.px; O.px = o.x; O.py = o.y;
-      if (!O.t || t - O.t > 0.08) { O.t = t; O.spr.userData.draw(mv > 0.002 ? poseWalk(O.ph, 1) : 'stand', !!O.fl); }
+      if (!O.t || t - O.t > 0.08) { O.t = t; O.spr.userData.draw(mv > 0.002 ? poseWalk(Math.round(O.ph / 0.785) * 0.785, 1) : 'stand', !!O.fl); }
       O.spr.position.set(o.x, 0, o.y + 0.22); O.tag.position.set(o.x, 1.42, o.y + 0.22); O.tag.visible = Math.hypot(o.x - px, o.y - py) < 5;
     }
     for (const id in others) if (!seen.has(id)) { S.remove(others[id].spr); S.remove(others[id].tag); delete others[id]; }
@@ -4657,6 +4697,7 @@ function S_tele(main, stage, s) {
 
 /* 원래 컬링(motion) 그대로 옮긴 물리·그리기 */
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let curlSizeT = 0; window.addEventListener('resize', () => { curlSizeT++; });
 function fitCanvas(cv, W, H, maxH) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let w = cv.parentElement.clientWidth || 600, h = w * H / W;
@@ -4700,7 +4741,8 @@ function roundRect(ctx, x, y, w, h, r) {
 /* 속력-시간 작은 그래프 */
 function drawSpark(cv, data, maxV, shade) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = cv.clientWidth || 300, h = cv.clientHeight || 70;
+  if (!cv._w || cv._wt !== curlSizeT) { cv._w = cv.clientWidth || 300; cv._h = cv.clientHeight || 70; cv._wt = curlSizeT; }
+  const w = cv._w, h = cv._h;
   if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
   c.fillStyle = '#f6f9fc'; c.fillRect(0, 0, w, h);
@@ -4911,7 +4953,8 @@ function drawRink(ctx, o) {
 }
 /* 전체 시트 미니맵 */
 function drawMini(cv, stones, cam) {
-  const K = CURLK, dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth || 600, h = cv.clientHeight || 40;
+  if (!cv._w || cv._wt !== curlSizeT) { cv._w = cv.clientWidth || 600; cv._h = cv.clientHeight || 40; cv._wt = curlSizeT; }
+  const K = CURLK, dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv._w, h = cv._h;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const c = cv.getContext('2d'), sx = w / K.LEN, sy = h / K.SW;
   c.setTransform(dpr * sx, 0, 0, dpr * sy, 0, 0);
@@ -5284,7 +5327,7 @@ function S_curling(main, stage, s) {
   const ku = e => { if (KEYS[e.key] === sweepNow) { sweepNow = 0; renderSweep(); } };
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
   onStageClean(() => { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); });
-  function renderSweep() { const can = !!(sim && sim.phase === 'free'); if (!can) sweepNow = 0; $$('.sweep', main).forEach(b => { b.disabled = !can; b.classList.toggle('on', +b.dataset.sw === sweepNow); }); }
+  let lastSw = ''; function renderSweep() { const can = !!(sim && sim.phase === 'free'); if (!can) sweepNow = 0; const k = can + ':' + sweepNow; if (k === lastSw) return; lastSw = k; $$('.sweep', main).forEach(b => { b.disabled = !can; b.classList.toggle('on', +b.dataset.sw === sweepNow); }); }
 
   /* 서버와 맞추기 */
   async function findMatch() {
@@ -5353,14 +5396,15 @@ function S_curling(main, stage, s) {
     title.innerHTML = `${ic('stone')} 컬링 ${round}판`;
     chips.innerHTML = st.pl.map((id, i) => `<span class="pchip ${cur === i && !match.winner ? 'turn' : ''}"><span class="dot" style="background:${STONE_COLORS[i]}"></span>${esc(nickOf(i))} <small>${Math.max(0, st.per - thrownBy(i))}개 남음</small></span>`).join('');
   }
-  const setMsg = h => { const m = $('#cMsg', main); if (m && m.innerHTML !== h) m.innerHTML = h; };
+  let lastMsg = null; const setMsg = h => { if (h === lastMsg) return; lastMsg = h; const m = $('#cMsg', main); if (m) m.innerHTML = h; };
+  const setTxt = (el, v) => { if (el && el._v !== v) { el._v = v; el.textContent = v; } };
   function renderMsg(fr) {
     const tm = $('#cTimer', main);
-    if (mode === 'practice') { tm.textContent = ''; if (s.phase === 'ready') setMsg('연습 중 — 선생님이 시작하면 경기가 시작돼요'); else if (match) setMsg('경기가 끝났어요. 마음껏 연습해요!'); return; }
-    if (fr) { tm.textContent = ''; setMsg((fr.live ? '실시간 · ' : '다시보기 · ') + esc(nickOf(fr.by)) + ' 님이 던지고 있어요'); return; }
-    if (match.winner) { tm.textContent = ''; setMsg('경기 끝!'); return; }
+    if (mode === 'practice') { setTxt(tm, ''); if (s.phase === 'ready') setMsg('연습 중 — 선생님이 시작하면 경기가 시작돼요'); else if (match) setMsg('경기가 끝났어요. 마음껏 연습해요!'); return; }
+    if (fr) { setTxt(tm, ''); setMsg((fr.live ? '실시간 · ' : '다시보기 · ') + esc(nickOf(fr.by)) + ' 님이 던지고 있어요'); return; }
+    if (match.winner) { setTxt(tm, ''); setMsg('경기 끝!'); return; }
     const cur = curlCurIdx(match.state), left = turnLeft();
-    tm.textContent = cur === myIdx && left <= 45 && left > 0 ? Math.ceil(left) : '';
+    setTxt(tm, cur === myIdx && left <= 45 && left > 0 ? String(Math.ceil(left)) : '');
     if (cur === myIdx) setMsg(sim && sim.phase !== 'aim' ? '던지는 중! 친구들과 선생님 화면에도 실시간으로 보여요' : '<b>내 차례!</b> 왼쪽 돌을 눌러 오른쪽으로 밀어요');
     else setMsg(esc(nickOf(cur)) + ' 님 차례예요 — 곧 화면에 보여요');
   }
@@ -5396,14 +5440,18 @@ function S_curling(main, stage, s) {
     } else { draw.stones = mode === 'practice' ? practice : V ? V.stones : []; draw.mine = myIdx >= 0 ? myIdx : null; camGoal = K.LEN - K.VIEW_W; }
     if (sim && sim.phase === 'push') cam = 0; else cam += (camGoal - cam) * Math.min(1, dt * 2.5);
     draw.cam = cam; draw.flash = (fi && fi.flash) || '';
+    // 아무것도 움직이지 않을 때는 1초에 10번만 그리기 (렉 줄이기)
+    const idle = !fr && (!sim || (sim.phase === 'aim' && !sim.drag)) && Math.abs(camGoal - cam) < 0.5;
+    if (idle && now - (G._last || 0) < 100) { raf = requestAnimationFrame(loop); return; }
+    G._last = now;
     curlDrawView(G, mini, draw);
     const lab = $('#cState', main), txt = fi ? fi.label : (mode === 'practice' ? '' : '경기를 지켜보는 중');
-    if (lab.textContent !== txt) lab.textContent = txt;
-    lab.className = 'state-label ' + (fi ? fi.cls : '');
+    setTxt(lab, txt);
+    const lc = 'state-label ' + (fi ? fi.cls : ''); if (lab._c !== lc) { lab._c = lc; lab.className = lc; }
     const v = draw.vel ? Math.hypot(draw.vel.x, draw.vel.y) : 0;
-    $('#cBar', main).style.width = clamp(v / K.VMAX * 100, 0, 100) + '%';
-    $('#cNum', main).textContent = (v / 10).toFixed(1);
-    drawSpark(graphCv, hist, K.VMAX);
+    const bw = clamp(v / K.VMAX * 100, 0, 100).toFixed(1) + '%', bar = $('#cBar', main); if (bar._w !== bw) { bar._w = bw; bar.style.width = bw; }
+    setTxt($('#cNum', main), (v / 10).toFixed(1));
+    const hk = hist.length + ':' + (hist.length ? hist[hist.length - 1][0] : 0); if (graphCv._k !== hk) { graphCv._k = hk; drawSpark(graphCv, hist, K.VMAX); }
     if (mode === 'match' && !fr && (!sim || sim.phase === 'aim')) afterView();
     renderSweep(); renderMsg(fr);
     raf = requestAnimationFrame(loop);
