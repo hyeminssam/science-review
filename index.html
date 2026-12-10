@@ -769,7 +769,7 @@ div.opt { cursor: default; }
 /* 골든벨: 문제 푸는 동안은 보드판을 몸 앞에, 마감하면 머리 위로 */
 .gh-cv { width: 100%; display: block; }
 .gh-bd { transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); }
-.gh.low .gh-bd { transform: translateY(calc(var(--sc) * var(--sw, 150px) * .62)) scale(.72); }
+.gh.low .gh-bd { transform: translateY(calc(var(--sc) * var(--sw, 150px) * .98)) scale(.6); z-index: 2; } /* 답 쓰는 동안 보드판은 몸통 앞 */
 .gh.low .gh-seat .gh-bd { animation: none; }
 
 </style>
@@ -1206,7 +1206,7 @@ async function artLoad() {
     im.onerror = () => r(); im.src = P.s;
   })); };
   for (const [k, P] of Object.entries(A.base)) decode('base.' + k, P);
-  for (const cat of ART_CATS) (A[cat] || []).forEach((it, i) => { for (const [k, P] of Object.entries(it || {})) if (k !== 'n' && k !== 'h') decode(cat + i + '.' + k, P); });
+  for (const cat of ART_CATS) (A[cat] || []).forEach((it, i) => { for (const [k, P] of Object.entries(it || {})) if (!['n', 'h', 'ns', 'fb'].includes(k)) decode(cat + i + '.' + k, P); });
   await Promise.all(jobs);
   ART.ready = !!(ART.img['base.torso'] && ART.img['base.head']);
   return ART.ready;
@@ -1314,9 +1314,14 @@ function drawPuppet(x, a, pose) {
   for (const k of ['eyes', 'nose', 'mouth']) part(ART.img[k + a[k] + '.head']);
   const hood = set && (((window.RV_PUPPET || {}).set || [])[a.set] || {}).h; // 모자 달린 옷은 머리카락 숨김
   if (!hood) { part(cloth('hair', a.hair, 'back', a.hairColor)); part(cloth('hair', a.hair, 'front', a.hairColor)); }
+  const st = set ? (((window.RV_PUPPET || {}).set || [])[a.set] || {}) : {};
+  const shoeIt = ((window.RV_PUPPET || {}).shoes || [])[a.shoes] || {};
+  const clipY = st.ns ? st.fb : shoeIt.fb; // 신발 속 맨발(발가락)은 안 그림
+  if (clipY) { x.save(); x.beginPath(); x.rect(-2000, -2000, 4000, 2000 + clipY); x.clip(); }
   for (const k of ['legL', 'legR', 'armL', 'armR']) part(S(k));
   part(S('torso'));
-  part(cloth('shoes', a.shoes, 'legL', a.shoesColor)); part(cloth('shoes', a.shoes, 'legR', a.shoesColor));
+  if (clipY) x.restore();
+  if (!st.ns) { part(cloth('shoes', a.shoes, 'legL', a.shoesColor)); part(cloth('shoes', a.shoes, 'legR', a.shoesColor)); }
   if (set) { for (const k of ['legL', 'legR', 'armL', 'armR', 'torso', 'skirt']) part(cloth('set', a.set, k, a.setColor)); }
   else {
     for (const k of ['legL', 'legR', 'hip', 'skirt']) part(cloth('bottom', a.bottom, k, a.bottomColor));
@@ -4077,8 +4082,8 @@ function mzAvatarSprite(av, h = 1.15) {
   const W = ART.ready ? ART.W : 86, H = ART.ready ? ART.H : 100, sc = ART.ready ? 0.5 : 1;
   const c = document.createElement('canvas'); c.width = Math.round(W * sc); c.height = Math.round(H * sc); const x = c.getContext('2d');
   const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.05 }));
-  s.scale.set(h * c.width / c.height, h, 1); s.center.set(0.5, 0);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.05, depthTest: false }));
+  s.scale.set(h * c.width / c.height, h, 1); s.center.set(0.5, 0); s.renderOrder = 5; // 벽 앞으로 그려 얼굴이 벽에 묻히지 않게
   let lastK = '';
   s.userData.draw = (pose, flip) => {
     const k = poseKey(pose) + (flip ? 'f' : ''); if (k === lastK) return; lastK = k;
@@ -4154,7 +4159,7 @@ function mz3D(cv, M, stat, opt) {
   function render(st) {
     const { px, py, dir, bob, got, t, zone, list, dark } = st;
     // 벽을 뚫어 보이지 않게 그림 판을 카메라 쪽으로 조금 당겨 세움
-    me.spr.position.set(px, 0, py + 0.22); me.spr.userData.draw(st.walk > 0 ? poseWalk(st.walk * 11, 1) : 'stand', dir < 0);
+    me.spr.position.set(px, 0, py + 0.22); me.spr.renderOrder = 6; me.spr.userData.draw(st.walk > 0 ? poseWalk(st.walk * 11, 1) : 'stand', dir < 0);
     me.tag.position.set(px, 1.62, py + 0.22); shadow.position.set(px, 0.01, py);
     chests.forEach(c => { const open = got.has(c.st); c.lid.rotation.x = open ? -1.1 : 0; c.lid.position.set(0, open ? 0.5 : 0.43, open ? -0.2 : 0); c.mark.visible = !open; c.mark.position.y = 0.95 + Math.sin(t * 3 + c.k) * 0.06; });
     doors.forEach(d => {
