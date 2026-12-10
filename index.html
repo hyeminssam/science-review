@@ -2383,7 +2383,7 @@ function explainDbError(e) {
   if (c === '42P01' || c === 'PGRST205' || /does not exist|could not find the table|schema cache/i.test(m))
     return 'Supabase에 게임용 표(rv_session 등)가 없어요. Supabase → SQL Editor에서 setup.sql 전체를 붙여 넣고 Run 하세요. (teacher-password.sql만 실행하면 이렇게 돼요)';
   if (c === '42501' || /permission denied|row-level security/i.test(m))
-    return 'Supabase 권한 설정이 막혀 있어요. setup.sql 전체를 한 번 더 실행하세요(권한 설정이 다시 들어가요).';
+    return 'Supabase 권한 설정이 막혀 있어요. Supabase → SQL Editor에서 rls-fix.sql 전체를 붙여 넣고 Run 하세요(게임 기록은 그대로예요).';
   if (/invalid api key|jwt|apikey/i.test(m) || c === '401')
     return 'config.js의 SUPABASE_ANON_KEY가 맞지 않아요. Supabase → Project Settings → API의 anon public 키를 다시 복사해 넣으세요.';
   if (/failed to fetch|networkerror|load failed/i.test(m))
