@@ -1206,7 +1206,7 @@ async function artLoad() {
     im.onerror = () => r(); im.src = P.s;
   })); };
   for (const [k, P] of Object.entries(A.base)) decode('base.' + k, P);
-  for (const cat of ART_CATS) (A[cat] || []).forEach((it, i) => { for (const [k, P] of Object.entries(it || {})) if (!['n', 'h', 'ns', 'fb'].includes(k)) decode(cat + i + '.' + k, P); });
+  for (const cat of ART_CATS) (A[cat] || []).forEach((it, i) => { for (const [k, P] of Object.entries(it || {})) if (!['n', 'h', 'ns', 'fb', 'cap'].includes(k)) decode(cat + i + '.' + k, P); });
   await Promise.all(jobs);
   ART.ready = !!(ART.img['base.torso'] && ART.img['base.head']);
   return ART.ready;
@@ -1306,14 +1306,16 @@ function drawPuppet(x, a, pose) {
   x.save(); x.translate(0, ART.PAD || 0);
   { const fx = ART.W / 2, fy = (ART.H - (ART.PAD || 0)) * 0.985, sq = p.sq || 0; // 발바닥 가운데를 기준으로 기울이고 찌그러뜨림
     x.translate(fx, fy - (p.bob || 0) * ART.H); if (p.tilt) x.rotate(p.tilt); if (sq) x.scale(1 + sq, 1 - sq); x.translate(-fx, -fy); }
-  // 쌓는 순서: 얼굴 → 눈·코·입 → 머리카락 → 몸(팔다리) → 신발 → 옷 → 장신구
-  part(S('head'));
-  for (const k of ['eyes', 'nose', 'mouth']) part(ART.img[k + a[k] + '.head']);
   // 쌓는 순서: 얼굴(머리) → 눈·코·입 → 머리카락 → 맨몸 → 신발 → 옷 → 장신구
   part(S('head'));
   for (const k of ['eyes', 'nose', 'mouth']) part(ART.img[k + a[k] + '.head']);
   const hood = set && (((window.RV_PUPPET || {}).set || [])[a.set] || {}).h; // 모자 달린 옷은 머리카락 숨김
-  if (!hood) { part(cloth('hair', a.hair, 'back', a.hairColor)); part(cloth('hair', a.hair, 'front', a.hairColor)); }
+  if (!hood) {
+    // 모자(세트 모자·모자 장신구)를 쓰면 모자 쓴 머리 그림(hat)으로 바꿔 그림
+    const PP = window.RV_PUPPET || {}, setIt = set ? ((PP.set || [])[a.set] || {}) : {}, accCap = a.acc >= 0 && ((PP.acc || [])[a.acc] || {}).cap && !(set && setIt.cap);
+    const capOn = setIt.cap || accCap, hatHair = capOn && cloth('hair', a.hair, 'hat', a.hairColor);
+    part(cloth('hair', a.hair, 'back', a.hairColor)); part(hatHair || cloth('hair', a.hair, 'front', a.hairColor));
+  }
   const st = set ? (((window.RV_PUPPET || {}).set || [])[a.set] || {}) : {};
   const shoeIt = ((window.RV_PUPPET || {}).shoes || [])[a.shoes] || {};
   const clipY = st.ns ? st.fb : shoeIt.fb; // 신발 속 맨발(발가락)은 안 그림
@@ -1327,7 +1329,8 @@ function drawPuppet(x, a, pose) {
     for (const k of ['legL', 'legR', 'hip', 'skirt']) part(cloth('bottom', a.bottom, k, a.bottomColor));
     for (const k of ['armL', 'armR', 'torso']) part(cloth('top', a.top, k, a.topColor));
   }
-  if (a.acc >= 0) part(ART.img['acc' + a.acc + '.head']);
+  const accIt = ((window.RV_PUPPET || {}).acc || [])[a.acc] || {};
+  if (a.acc >= 0 && !(set && st.cap && accIt.cap)) part(ART.img['acc' + a.acc + '.head']); // 모자 달린 세트 옷이면 모자 장신구는 안 씀
   x.restore();
 }
 function composeAvatar(a, pose = 'stand') {
@@ -2487,7 +2490,9 @@ async function setSession(patch) {
   renderTeacher();
   try { await DB.update('rv_session', { id: TC.session.id }, p); } catch (e) { toast('저장 실패: 인터넷 연결을 확인하세요', 'bad'); }
 }
-function gotoStage(id) { return setSession({ stage: id, phase: 'ready', q_index: 0, stage_data: {} }); }
+// 보너스 게임은 다시 할 때 이전 판 기록과 겹치지 않게 다음 판 번호부터 시작
+function nextRound(stage) { let m = -1; for (const a of TC.answers) if (a.stage === stage) { const n = parseInt(String(a.qid || '').replace(/^[a-z]+/i, ''), 10); if (isFinite(n) && n > m) m = n; } return m + 1; }
+function gotoStage(id) { const q = ['rps', 'teach', 'five'].includes(id) ? nextRound(id) : 0; return setSession({ stage: id, phase: 'ready', q_index: q, stage_data: {} }); }
 const bonusRetKey = () => 'rv_bonus_ret_' + (TC.session && TC.session.id);
 function startBonus(id) {
   TC._teachPick = null;
@@ -5096,9 +5101,10 @@ function curlMatchView() {
     frame(dt) {
       if (!V.rp && V.q.length) V.rp = V.q.shift();
       const r = V.rp; if (!r) return null;
-      if (r.live && !r.rep.final && r.rep.f.length < 5 && r.t === 0) return null;
+      // 실시간 경기: 1초쯤 모아 두고 시작해서 중간에 멈칫거리지 않게
+      if (r.live && !r.rep.final && r.rep.f.length < 22 && r.t === 0) return null;
       if (r.live && !r.rep.final && performance.now() - V.lastLive > 12000) { V.rp = null; return null; } // 던지던 기기가 끊김
-      const lag = (r.rep.f.length - 1) / 20 - r.t, speed = V.q.length ? 2.5 : lag > 1.2 ? 2 : lag > 0.5 ? 1.35 : 1;
+      const lag = (r.rep.f.length - 1) / 20 - r.t, speed = V.q.length ? 2.5 : r.rep.final ? (lag > 1.5 ? 1.5 : 1) : lag > 2.5 ? 1.5 : lag > 1.4 ? 1.15 : lag > 0.7 ? 1 : lag > 0.35 ? 0.9 : 0.75; // 남은 장면이 적으면 살짝 느리게
       const s = replayState(r, dt, speed);
       if (r.done) { V.rp = null; if (!V.q.length && V.st) V.stones = V.st.stones || []; }
       return Object.assign(s, { by: r.by, hist: r.hist, live: r.live });
@@ -5286,7 +5292,7 @@ function S_curling(main, stage, s) {
     }
     // 상대와 선생님 화면에 실시간으로 보내기
     sm.upT += dt;
-    if (sm.record && ch && sm.upT > 0.35 && sm.frames.length > sm.sent) {
+    if (sm.record && ch && sm.upT > 0.25 && sm.frames.length > sm.sent) {
       sm.upT = 0; const start = sm.sent, chunk = sm.frames.slice(start, start + 150);
       ch.send({ no: sm.throwNo, by: sm.owner, o: sm.stones.map(x => x.o), start, f: chunk }); sm.sent = start + chunk.length;
     }
@@ -5312,7 +5318,7 @@ function S_curling(main, stage, s) {
     const no = sm.throwNo; V.mine.add(no);
     try { const [cur] = await DB.select('rv_match', { id: match.id }); if (cur && (cur.state.no || 0) !== no) { toast('차례가 이미 넘어가서 이번 돌은 기록되지 않았어요', 'bad'); onRow(cur); setTimeout(() => { if (sim === sm) sim = null; }, 800); return; } } catch (e) { }
     if (ch) ch.send({ no, by: sm.owner, o: sm.stones.map(x => x.o), start: sm.sent, f: sm.frames.slice(sm.sent) });
-    const st = Object.assign({}, match.state, { no: no + 1, stones: final, rep: { no, by: sm.owner, o: sm.stones.map(x => x.o), f: sm.frames } });
+    const st = Object.assign({}, match.state, { no: no + 1, stones: final, rep: null }); // 던진 장면 전체는 실시간으로만 보내고 저장은 안 함 (차례 넘어갈 때 버벅임 줄이기)
     const patch = { state: st, updated_at: nowIso() };
     if (st.no >= curlTotal(st)) patch.winner = 'done';
     for (let k = 0; k < 3; k++) {
@@ -5503,7 +5509,7 @@ function T_rps(main, stage, s) {
   };
   if (s.phase === 'ready') {
     main.innerHTML = introCard(stage, `<p class="big-p">랜덤으로 짝을 지어 가위바위보! 홀수면 한 명은 로봇과 겨뤄요.<br>이기면 +${SCORE.rpsWin} · 비기면 +${SCORE.rpsDraw} · 지면 +${SCORE.rpsLose}</p><button class="btn huge" id="go">${ic('dice')} 짝 짓고 시작</button>`);
-    $('#go', main).onclick = () => makePairs(0); return;
+    $('#go', main).onclick = () => makePairs(Math.max(r, nextRound('rps'))); return;
   }
   const pick = (id, rr) => { const a = TC.answers.find(x => x.player_id === id && x.stage === 'rps' && x.qid === 'p' + rr); return a ? a.answer : null; };
   main.innerHTML = `<div class="card"><div class="row between"><h2>${ic('hand')} 가위바위보 ${r + 1}판 <small id="cnt"></small></h2><div class="row"><button class="btn sec" id="again">${ic('refresh')} 새로 짝 짓고 한 판 더</button>${nextStageBtn()}</div></div><div class="rps-grid" id="g"></div></div>`;
