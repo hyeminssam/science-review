@@ -966,6 +966,9 @@ const SVG_HEAT = `<svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" 
 <text x="420" y="140" font-size="30" font-weight="bold" fill="#1c7ed6">C</text>
 </svg>`;
 
+/* ---------- 앱 구분 (텔레스테이션 따로 만들 때 build_tele.py가 바꿈) ---------- */
+const APP = { clsOff: 0, title: '과학 총정리 대작전' };
+
 /* ---------- 단계 구성 ---------- */
 const STAGES = [
   { id: 'lobby', type: 'lobby', icon: ic('palette'), name: '입장 · 캐릭터 꾸미기', min: 4 },
@@ -1613,7 +1616,8 @@ const LOCAL_MODE = !CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY || !window.supaba
 function dbError(msg, code) { const e = new Error(msg); e.code = code; return e; }
 
 const SupaDB = () => {
-  const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { realtime: { params: { eventsPerSecond: 20 } } });
+  // 브라우저가 예전 조회 결과를 저장해 두고 다시 쓰지 않게(cache: 'no-store') — 새 방을 열었는데 '아직 안 열렸어요'가 뜨던 문제
+  const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { realtime: { params: { eventsPerSecond: 20 } }, global: { fetch: (u, o) => fetch(u, Object.assign({}, o, { cache: 'no-store' })) } });
   const apply = (q, eq) => { for (const [k, v] of Object.entries(eq || {})) q = q.eq(k, v); return q; };
   return {
     async select(table, eq, opt = {}) {
@@ -1996,7 +2000,7 @@ function startScreen() {
   <div class="hero">
     ${HERO_ART}
     <div class="hero-badge">1학년 과학 총정리</div>
-    <h1 class="hero-title">과학 총정리 대작전</h1>
+    <h1 class="hero-title">${APP.title}</h1>
     <p class="hero-sub">퀴즈 · 3D 방탈출 · 미니게임 · 골든벨</p>
     <div class="card start-card">
       <button class="btn huge" id="goStudent">${ic('user')} 학생 입장</button>
@@ -2020,7 +2024,7 @@ function serverTag() {
   try { return new URL(CFG.SUPABASE_URL).hostname.split('.')[0].slice(0, 6) + '…'; } catch (e) { return '알 수 없음'; }
 }
 async function findActiveSession(cls) {
-  const rows = await DB.select('rv_session', { class_no: cls, active: true }, { order: 'created_at', desc: true, limit: 1 });
+  const rows = await DB.select('rv_session', { class_no: cls + APP.clsOff, active: true }, { order: 'created_at', desc: true, limit: 1 });
   return rows[0] || null;
 }
 
@@ -2071,8 +2075,8 @@ async function studentEnter(no, cls) {
 }
 
 function waitForSession(no, cls) {
-  app().innerHTML = `<div class="card narrow center"><div class="spin">${ic('clock')}</div><h2>${cls}반 게임이 아직 열리지 않았어요</h2><p class="big-p">선생님이 게임을 열면 자동으로 들어가요.</p>
-    <div class="diag"><div>학번 <b>${esc(no)}</b> → <b>${cls}반</b> 게임을 찾는 중</div><div>연결된 서버: <b>${esc(serverTag())}</b></div>
+  app().innerHTML = `<div class="card narrow center"><div class="spin">${ic('clock')}</div><h2>${APP.title} ${cls}반 게임이 아직 열리지 않았어요</h2><p class="big-p">선생님이 게임을 열면 자동으로 들어가요.</p>
+    <div class="diag"><div>학번 <b>${esc(no)}</b> → <b>${APP.title} ${cls}반</b> 게임을 찾는 중</div><small>선생님 화면 제목이 다르면(예: 텔레스테이션 / 과학 총정리 대작전) 주소를 다시 확인하세요.</small><div>연결된 서버: <b>${esc(serverTag())}</b></div>
     ${LOCAL_MODE ? `<div class="err">이 기기는 체험 모드라 선생님 게임에 들어갈 수 없어요. 선생님께 말씀하세요. (config.js 설정 필요)</div>` : '<small>선생님 화면의 반 번호, 서버 이름과 같은지 확인하세요.</small>'}</div><button class="btn sec" id="back">${ic('back')} 처음으로</button></div>`;
   let stop = false;
   $('#back').onclick = () => { stop = true; startScreen(); };
@@ -2444,8 +2448,8 @@ async function classMenu(cls) {
     if (sess && !(await confirmBox('진행 중인 게임을 끝내고 새 게임을 열까요?<br>(이전 점수는 이어지지 않아요)'))) return;
     $('#new').disabled = true;
     try {
-      await DB.update('rv_session', { class_no: cls, active: true }, { active: false, updated_at: nowIso() });
-      const s = await DB.insert('rv_session', { class_no: cls, stage: 'lobby', phase: 'ready', q_index: 0, stage_data: {}, active: true, updated_at: nowIso() });
+      await DB.update('rv_session', { class_no: cls + APP.clsOff, active: true }, { active: false, updated_at: nowIso() });
+      const s = await DB.insert('rv_session', { class_no: cls + APP.clsOff, stage: 'lobby', phase: 'ready', q_index: 0, stage_data: {}, active: true, updated_at: nowIso() });
       await openTeacher(s);
     } catch (e) { dbErrorCard(e, () => classMenu(cls), classSelect); }
   };
@@ -2530,7 +2534,7 @@ function renderTeacherTop() {
   const el = $('#tTop'); if (!el) return;
   const s = TC.session;
   const reqs = TC.players.filter(p => p.nick_request && !p.kicked).length;
-  el.innerHTML = `<div class="tb-left"><b>${s.class_no}반</b> 과학 총정리 대작전 <span class="pill">${ic('users')} ${activePlayers().length}명</span></div>
+  el.innerHTML = `<div class="tb-left"><b>${s.class_no % 100}반</b> ${APP.title} <span class="pill">${ic('users')} ${activePlayers().length}명</span></div>
     <div class="stage-chips">${MAIN_STAGES.map((st, i) => `<button class="schip ${st.id === s.stage ? 'on' : ''}" data-s="${st.id}" title="${esc(st.name)}">${st.icon}<span>${i}. ${esc(st.name)}</span></button>`).join('')}
       <button class="schip bonus ${STAGE_BY_ID[s.stage] && STAGE_BY_ID[s.stage].bonus ? 'on' : ''}" id="bonusBtn" title="보너스 게임">${ic('dice')}<span>${STAGE_BY_ID[s.stage] && STAGE_BY_ID[s.stage].bonus ? esc(STAGE_BY_ID[s.stage].name) : '보너스 게임'}</span></button></div>
     <div class="tb-right">
@@ -2750,7 +2754,7 @@ function T_lobby(main) {
   main.innerHTML = `<div class="tgrid">
     <div class="card join-card center"><h2>입장하세요!</h2><div id="qr" class="qr"></div><div class="url">${esc(url)}</div>
       <p class="big-p">학번, 닉네임, 캐릭터 꾸미기 순서로 들어와요<br><b class="warn">${ic('warn')} 닉네임에 실명 쓰지 않기!</b></p>
-      <div class="diag">지금 연 게임: <b>${TC.session.class_no}반</b> (학번 1${String(TC.session.class_no).padStart(2, '0')}XX) · 서버: <b>${esc(serverTag())}</b></div></div>
+      <div class="diag">지금 연 게임: <b>${TC.session.class_no % 100}반</b> (학번 1${String(TC.session.class_no % 100).padStart(2, '0')}XX) · 서버: <b>${esc(serverTag())}</b></div></div>
     <div class="card"><div class="row between"><h2>입장한 친구 <small id="cnt"></small></h2>${nextStageBtn(`${ic('play')} 게임 시작`)}</div><div id="joined" class="joined"></div></div></div>`;
   try { if (window.QRCode && /^https?:/.test(url)) new QRCode($('#qr', main), { text: url, width: 210, height: 210 }); } catch (e) { }
   bindNextStage(main);
@@ -4327,6 +4331,8 @@ function teleChain(group, r, mode) {
   return [...Array(steps).keys()].map(i => ({ i, actor: order[i % n], kind: kind(i) }));
 }
 const teleQid = (r, g, i) => `t:${r}:${g}:${i}`;
+/* 이 방에서 이미 한 판 번호 다음 (교사 화면에서만 씀) */
+function teleNextRound() { let m = -1; for (const a of (TC.answers || [])) { if (a.stage !== 'tele') continue; const k = /^(?:t|ts):(\d+)/.exec(a.qid); if (k) m = Math.max(m, +k[1]); } return m + 1; }
 function teleParse(row) { try { return JSON.parse(row.answer); } catch (e) { return null; } }
 
 /* ---------- 그림판 ---------- */
@@ -4484,7 +4490,8 @@ function T_tele(main, stage, s) {
     let gc = Math.min(teleMaxGroups(N()), c.groups || teleMaxGroups(N()));
     const sizesTxt = () => { const n = N(), g = Math.max(1, Math.min(teleMaxGroups(n), gc)), lo = Math.floor(n / g), hi = Math.ceil(n / g); return n ? `(조마다 ${lo === hi ? lo : lo + '~' + hi}명)` : '(아직 학생이 없어요)'; };
     const draw = () => {
-      main.innerHTML = introCard(stage, `<p class="big-p">조를 자동으로 나누고, 조마다 과학 단어를 그림으로 이어 전해요. 자기 차례가 아닐 때는 <b>방탈출</b>(방 9개: 미로, 도서관, 동굴, 버섯 마을, 용암 다리, 바닷가, 실험실, 꽃 미로, 깜깜한 금고)을 해요.<br><small>방탈출 문제 한 번에 맞히면 ${SCORE.escQ}점 · 탈출 순서 보너스 1등 ${SCORE.exitFirst}점 · 탈출하면 라운지에서 친구와 대결</small></p>
+      const nb = teleNextRound();
+      main.innerHTML = introCard(stage, `${nb ? `<div class="notice">${ic('sparkle')}<div><b>같은 방에서 한 판 더!</b> 점수는 그대로 이어지고, ${nb + 1}번째 판으로 새 제시어가 나와요. 조는 지금 들어와 있는 학생으로 새로 짜요.</div></div>` : ''}<p class="big-p">조를 자동으로 나누고, 조마다 과학 단어를 그림으로 이어 전해요. 자기 차례가 아닐 때는 <b>방탈출</b>(방 9개: 미로, 도서관, 동굴, 버섯 마을, 용암 다리, 바닷가, 실험실, 꽃 미로, 깜깜한 금고)을 해요.<br><small>방탈출 문제 한 번에 맞히면 ${SCORE.escQ}점 · 탈출 순서 보너스 1등 ${SCORE.exitFirst}점 · 탈출하면 라운지에서 친구와 대결</small></p>
         <div class="tele-set">
           <div><span>조 수</span><button class="btn sec" id="gm">−</button><b>${gc}개 조</b><button class="btn sec" id="gp">+</button><small>${sizesTxt()}</small></div>
           <div><span>그리기 시간</span><button class="btn sec" data-k="draw" data-d="-10">−</button><b>${fmtDur(c.draw)}</b><button class="btn sec" data-k="draw" data-d="10">+</button></div>
@@ -4493,7 +4500,7 @@ function T_tele(main, stage, s) {
           <div><span>방식</span><button class="chip ${c.mode === 'alt' ? 'on' : ''}" data-mode="alt">그림 → 맞히기 번갈아</button><button class="chip ${c.mode === 'all' ? 'on' : ''}" data-mode="all">모두 그리고 마지막만 맞히기</button></div>
         </div>
         <p class="big-p">지금 ${activePlayers().length}명 · 한 조는 5명 이상, 조끼리 인원 차이는 최대 1명<br><small>조마다 첫 번째 사람이 동시에 그리기 시작하고, 다 그리면 방탈출로 돌아가요. 그리기 시간은 게임 중에도 바꿀 수 있어요.</small></p>
-        <button class="btn huge" id="go">${ic('warn')} 규칙 안내 화면 띄우기</button>`);
+        <button class="btn huge" id="go">${nb ? `${ic('play')} 한 판 더 시작` : `${ic('warn')} 규칙 안내 화면 띄우기`}</button>`);
       $('#gm', main).onclick = () => { gc = Math.max(1, gc - 1); draw(); };
       $('#gp', main).onclick = () => { if (gc >= teleMaxGroups(N())) { toast('한 조에 5명 이상이어야 해서 더 늘릴 수 없어요'); return; } gc++; draw(); };
       $$('[data-k]', main).forEach(b => b.onclick = () => { const k = b.dataset.k, lim = { draw: [20, 300], guess: [10, 90], rounds: [1, 3] }[k]; c[k] = Math.max(lim[0], Math.min(lim[1], c[k] + +b.dataset.d)); draw(); });
@@ -4501,9 +4508,11 @@ function T_tele(main, stage, s) {
       $('#go', main).onclick = () => {
         c.groups = gc; const groups = teleMakeGroups(activePlayers().filter(p => p.avatar), gc);
         if (!groups.length || !groups[0].length) { toast('참가한 학생이 없어요', 'bad'); return; }
-        const used = new Set(), words = [];
+        // 이미 한 판이 있으면 그다음 번호부터 (같은 방에서 한 판 더 — 예전 그림과 섞이지 않게)
+        const base = teleNextRound(), old = (d.words || []).slice(0, base), used = new Set(old.flat().filter(v => v != null)), words = Array.from({ length: base }, (_, k) => old[k] || null);
         for (let rr = 0; rr < c.rounds; rr++) words.push(groups.map(() => { const pool = TELE_WORDS.map((_, k) => k).filter(k => !used.has(k) && teleWordOn(k)); const k = pool[Math.floor(Math.random() * pool.length)]; used.add(k); return k; }));
-        setSession({ phase: 'rules', q_index: 0, stage_data: { cfg: c, groups, words, rs: [] } });
+        const c2 = Object.assign({}, c, { rounds: base + c.rounds });
+        setSession({ phase: base ? 'play' : 'rules', q_index: base, stage_data: { cfg: c2, groups, words, rs: base ? Object.assign([], { [base]: Date.now() }) : [] } });
       };
     };
     draw(); return;
@@ -4657,8 +4666,10 @@ function T_tele(main, stage, s) {
     drawGroup(); return;
   }
   // end
-  main.innerHTML = `<div class="card center"><div class="intro-icon">${ic('pencil')}</div><h1>그림 이어 그리기 끝!</h1><p class="big-p">조 점수가 순위에 더해졌어요.</p>${nextStageBtn()}</div>`;
+  main.innerHTML = `<div class="card center"><div class="intro-icon">${ic('pencil')}</div><h1>그림 이어 그리기 끝!</h1><p class="big-p">조 점수가 순위에 더해졌어요.</p>
+    <div class="row center"><button class="btn huge blue" id="again">${ic('sparkle')} 같은 방에서 한 판 더</button>${nextStageBtn()}</div></div>`;
   bindNextStage(main);
+  $('#again', main).onclick = () => setSession({ phase: 'ready', stage_data: { cfg: Object.assign({}, cfg, { rounds: 1 }), words: d.words || [] } });
 }
 
 /* ---------- 학생 ---------- */
@@ -6035,7 +6046,7 @@ function exportRanking() {
   const csv = '﻿' + rows.map(r => r.map(q).join(',')).join('\r\n');
   const d = new Date(), ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = `과학총정리 ${TC.session.class_no}반 순위 ${ymd}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  a.download = `${APP.title} ${TC.session.class_no % 100}반 순위 ${ymd}.csv`; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast('순위 파일을 저장했어요 (엑셀로 열 수 있어요)', 'good');
 }
