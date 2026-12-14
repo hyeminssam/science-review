@@ -771,6 +771,21 @@ div.opt { cursor: default; }
 .gh-bd { transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); }
 .gh.low .gh-bd { transform: translateY(calc(var(--sc) * var(--sw, 150px) * .98)) scale(.6); z-index: 2; } /* 답 쓰는 동안 보드판은 몸통 앞 */
 .gh.low .gh-seat .gh-bd { animation: none; }
+/* 탈출 정원 1:1 대결 창 (미로 위에 뜸) */
+.esc-host { position: relative; }
+.lg-pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 30; width: min(560px, 94%); max-height: 92%; overflow: auto; background: #fff8e6; border: 4px solid var(--honey); border-radius: 26px; padding: 16px 18px; box-shadow: 0 12px 40px rgba(60, 40, 20, .3); }
+.lg-pop.hidden { display: none; }
+.lg-pop h3 { font-size: 24px; margin: 0 0 8px; }
+.lg-count { font: 64px Jua, sans-serif; color: var(--berry); }
+.lg-react { width: 100%; min-height: 150px; font-size: 40px; background: #e5484d; }
+.lg-react.go { background: #2f9e44; }
+.lg-tap { width: 100%; min-height: 150px; font-size: 36px; }
+.lg-tap b { font-size: 48px; margin-left: 8px; }
+.lg-q { font-size: 24px; font-weight: 700; margin: 6px 0 12px; line-height: 1.4; }
+.lg-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lg-o { font-size: 22px; min-height: 64px; white-space: normal; }
+.lg-num { font: 34px Jua, sans-serif; } .lg-num.bad { color: #e5484d; }
+@media (max-width: 600px) { .lg-pop h3 { font-size: 20px; } .lg-q { font-size: 20px; } .lg-o { font-size: 18px; } .lg-opts { grid-template-columns: 1fr; } }
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -3517,15 +3532,25 @@ const MZ_THEME = [
   { n: '별빛 실험실', type: 'room', furn: 'lab', floor: ['#e6e8f3', '#dcdfee'], wall: '#7a84b8', top: '#9ea7d6', deco: 'flask' },
   { n: '꽃 정원 미로', type: 'maze', floor: ['#f8e1e8', '#f2d3dd'], wall: '#d07a98', top: '#e79ab4', deco: 'flower' },
   { n: '깜깜한 금고', type: 'cave', dark: true, floor: ['#f1e6c8', '#e8dbb6'], wall: '#6b5a3a', top: '#8a7550', deco: 'gold' },
-  { n: '탈출 정원', type: 'garden', floor: ['#c8eab0', '#bde29f'], wall: '#62a85a', top: '#86c76d', deco: 'flower' }
 ];
+const MZ_GARDEN = { n: '탈출 정원', type: 'garden', floor: ['#c8eab0', '#bde29f'], wall: '#62a85a', top: '#86c76d', deco: 'flower' };
+/* 방 고르기: 선생님이 정한 방 수만큼 9개 방 중에서 무작위로 (stage_data.rooms에 저장해 모두 같은 맵) */
+let MZ_ROOMS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+function mzUseRooms(rooms) {
+  const r = Array.isArray(rooms) && rooms.length ? rooms.filter(v => Number.isInteger(v) && v >= 0 && v < 9).slice(0, 9) : [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  if (r.join() === MZ_ROOMS.join() && MZ_MAP) return;
+  MZ_ROOMS = r; MZ.ZONES = r.length + 1; MZ_MAP = null;
+}
+function mzPickRooms(n) { const a = [0, 1, 2, 3, 4, 5, 6, 7, 8]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, Math.max(1, Math.min(9, n))); }
+function mzTheme(z) { return z >= MZ.ZONES - 1 ? MZ_GARDEN : (MZ_THEME[MZ_ROOMS[z]] || MZ_THEME[0]); }
 function mzRand(seed) { let s = (Math.abs(Math.floor(seed)) % 2147483646) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
-function mzZonePos(z) { return z < 5 ? { col: z, row: 0 } : { col: 9 - z, row: 1 }; }
-function mzExitSide(z) { return z < 4 ? 'R' : z === 4 ? 'B' : 'L'; }
-function mzEntrySide(z) { return z <= 4 ? 'L' : z === 5 ? 'T' : 'R'; }
+// 방을 한 줄에 5개씩, 줄마다 방향을 바꿔 뱀처럼 이어 놓기
+function mzZonePos(z) { const row = Math.floor(z / 5), c = z % 5; return { col: row % 2 ? 4 - c : c, row }; }
+function mzExitSide(z) { const r = Math.floor(z / 5); return Math.floor((z + 1) / 5) !== r ? 'B' : r % 2 ? 'L' : 'R'; }
+function mzEntrySide(z) { if (!z) return 'L'; const r = Math.floor(z / 5); return Math.floor((z - 1) / 5) !== r ? 'T' : r % 2 ? 'R' : 'L'; }
 /* 맵 만들기 (항상 같은 모양). g: 0 바닥, 1 벽, 2 가구·물건, 3 물·용암 */
 function mzBuild() {
-  const { ZW, ZH, ZONES } = MZ, W = ZW * 5, H = ZH * 2;
+  const { ZW, ZH, ZONES } = MZ, W = ZW * Math.min(5, ZONES), H = ZH * Math.ceil(ZONES / 5);
   const g = Array.from({ length: H }, () => new Uint8Array(W).fill(1));
   const zoneOf = Array.from({ length: H }, () => new Int8Array(W).fill(-1));
   const zones = [];
@@ -3534,16 +3559,20 @@ function mzBuild() {
   const inside = s => s === 'L' ? [1, midY] : s === 'R' ? [ZW - 2, midY] : s === 'T' ? [midX, 1] : [midX, ZH - 2];
   const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   for (let z = 0; z < ZONES; z++) {
-    const { col, row } = mzZonePos(z), ox = col * ZW, oy = row * ZH, th = MZ_THEME[z];
+    const { col, row } = mzZonePos(z), ox = col * ZW, oy = row * ZH, th = mzTheme(z);
     for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) zoneOf[oy + y][ox + x] = z;
     const Z = { z, ox, oy, chests: [], door: null, entry: null, furn: [], bridges: [], type: th.type };
     zones.push(Z);
     const L = (x, y) => g[oy + y][ox + x], S = (x, y, v) => { g[oy + y][ox + x] = v; };
-    const rnd = mzRand(7919 * (z + 3));
+    // 방 모양이 막히면(보물상자·문에 못 가면) 다른 모양으로 다시 만들기
+    for (let att = 0; att < 40; att++) {
+    for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) S(x, y, 1);
+    Z.chests = []; Z.door = null; Z.entry = null; Z.furn = []; Z.bridges = [];
+    const rnd = mzRand(7919 * ((z === ZONES - 1 ? 9 : MZ_ROOMS[z]) + 3) + z * 131 + att * 104729);
     if (th.type === 'garden') {
       for (let y = 1; y < ZH - 1; y++) for (let x = 1; x < ZW - 1; x++) S(x, y, 0);
-      const [ex0, ey0] = sidePt('R'); S(ex0, ey0, 0); Z.entry = { x: ox + ex0, y: oy + ey0 };
-      continue;
+      const [ex0, ey0] = sidePt(mzEntrySide(z)); S(ex0, ey0, 0); Z.entry = { x: ox + ex0, y: oy + ey0 };
+      break;
     }
     const ent = mzEntrySide(z), ex = mzExitSide(z), [six, siy] = inside(ent), [dix, diy] = inside(ex);
     if (th.type === 'maze') {
@@ -3612,6 +3641,8 @@ function mzBuild() {
     for (const c of cand) { if (picked.length >= MZ.CHESTS) break; if (!picked.every(p => Math.abs(p.x - c.x) + Math.abs(p.y - c.y) > 6)) continue; if (okWith(c)) { picked.push(c); block.add(c.x + ',' + c.y); } }
     for (const c of cand) { if (picked.length >= MZ.CHESTS) break; if (picked.includes(c)) continue; if (okWith(c)) { picked.push(c); block.add(c.x + ',' + c.y); } }
     Z.chests = picked.map((p, k) => ({ x: ox + p.x, y: oy + p.y, k }));
+    if (Z.chests.length >= MZ.CHESTS) break;
+    }
   }
   for (let z = 0; z < ZONES - 1; z++) {
     const d = zones[z].door, e = zones[z + 1].entry;
@@ -3658,11 +3689,11 @@ function mzRenderStatic() {
   if (MZ_STATIC) return MZ_STATIC;
   const M = mzMap(), T = MZ.T, c = document.createElement('canvas'); c.width = M.W * T; c.height = M.H * T;
   const x = c.getContext('2d');
-  for (let ty = 0; ty < M.H; ty++) for (let tx = 0; tx < M.W; tx++) { const th = MZ_THEME[Math.max(0, M.zoneOf[ty][tx])]; x.fillStyle = th.floor[(tx + ty) % 2]; x.fillRect(tx * T, ty * T, T, T); }
-  for (const d of M.deco) mzDeco(x, MZ_THEME[Math.max(0, M.zoneOf[d.y][d.x])].deco, d.x * T + T / 2, d.y * T + T / 2, d.s);
+  for (let ty = 0; ty < M.H; ty++) for (let tx = 0; tx < M.W; tx++) { const th = mzTheme(Math.max(0, M.zoneOf[ty][tx])); x.fillStyle = th.floor[(tx + ty) % 2]; x.fillRect(tx * T, ty * T, T, T); }
+  for (const d of M.deco) mzDeco(x, mzTheme(Math.max(0, M.zoneOf[d.y][d.x])).deco, d.x * T + T / 2, d.y * T + T / 2, d.s);
   // 물·용암
   for (let ty = 0; ty < M.H; ty++) for (let tx = 0; tx < M.W; tx++) if (M.g[ty][tx] === 3) {
-    const th = MZ_THEME[Math.max(0, M.zoneOf[ty][tx])], lava = th.liquid === 'lava', px = tx * T, py = ty * T;
+    const th = mzTheme(Math.max(0, M.zoneOf[ty][tx])), lava = th.liquid === 'lava', px = tx * T, py = ty * T;
     x.fillStyle = lava ? '#e8572e' : '#4fa8d8'; x.fillRect(px, py, T, T);
     x.fillStyle = lava ? '#ffb347' : '#8fd3f4'; for (let k = 0; k < 2; k++) { x.beginPath(); x.ellipse(px + 8 + k * 14, py + 10 + ((tx + ty + k) % 3) * 6, 6, 2.5, 0, 0, 7); x.fill(); }
     if (ty > 0 && M.g[ty - 1][tx] !== 3) { x.fillStyle = 'rgba(0,0,0,.15)'; x.fillRect(px, py, T, 5); }
@@ -3673,14 +3704,14 @@ function mzRenderStatic() {
   M.zones.forEach(Z => Z.furn.forEach(f => mzFurniture(x, f, T)));
   for (let ty = 0; ty < M.H; ty++) for (let tx = 0; tx < M.W; tx++) if (M.g[ty][tx] === 1) { x.fillStyle = 'rgba(60,40,30,.18)'; x.fillRect(tx * T + 3, ty * T + 6, T, T); }
   for (let ty = 0; ty < M.H; ty++) for (let tx = 0; tx < M.W; tx++) if (M.g[ty][tx] === 1) {
-    const th = MZ_THEME[Math.max(0, M.zoneOf[ty][tx])], px = tx * T, py = ty * T, below = ty + 1 < M.H && M.g[ty + 1][tx] !== 1;
+    const th = mzTheme(Math.max(0, M.zoneOf[ty][tx])), px = tx * T, py = ty * T, below = ty + 1 < M.H && M.g[ty + 1][tx] !== 1;
     x.fillStyle = th.wall; x.fillRect(px, py, T, T);
     x.fillStyle = th.top; x.fillRect(px, py, T, below ? T - 9 : T);
     x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(px + 3, py + 3, T - 6, 4);
     if (below) { x.fillStyle = 'rgba(0,0,0,.12)'; for (let k = 0; k < 3; k++) x.fillRect(px + 4 + k * 10, py + T - 7, 6, 3); }
   }
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '20px Jua, sans-serif';
-  M.zones.forEach((Z, z) => { const px = (Z.ox + MZ.ZW / 2) * T, py = (Z.oy + 0.5) * T; const t = `${z < MZ.ZONES - 1 ? z + 1 + '번 방 · ' : ''}${MZ_THEME[z].n}`; const w = x.measureText(t).width + 30; x.fillStyle = 'rgba(255,253,246,.95)'; x.beginPath(); x.roundRect(px - w / 2, py - 14, w, 28, 14); x.fill(); x.strokeStyle = '#8a6a48'; x.lineWidth = 2.5; x.stroke(); x.fillStyle = '#5a4634'; x.fillText(t, px, py + 1); });
+  M.zones.forEach((Z, z) => { const px = (Z.ox + MZ.ZW / 2) * T, py = (Z.oy + 0.5) * T; const t = `${z < MZ.ZONES - 1 ? z + 1 + '번 방 · ' : ''}${mzTheme(z).n}`; const w = x.measureText(t).width + 30; x.fillStyle = 'rgba(255,253,246,.95)'; x.beginPath(); x.roundRect(px - w / 2, py - 14, w, 28, 14); x.fill(); x.strokeStyle = '#8a6a48'; x.lineWidth = 2.5; x.stroke(); x.fillStyle = '#5a4634'; x.fillText(t, px, py + 1); });
   const G = M.zones[MZ.ZONES - 1], gx = (G.ox + MZ.ZW / 2) * T, gy = (G.oy + MZ.ZH / 2) * T;
   ['#f28b82', '#f6b26b', '#ffe08a', '#9fd47e', '#8fc9ec', '#b9a3e3'].forEach((col, k) => { x.strokeStyle = col; x.lineWidth = 9; x.beginPath(); x.arc(gx, gy + 70, 200 - k * 10, Math.PI, 0); x.stroke(); });
   x.fillStyle = '#f2c14e'; x.strokeStyle = '#7a5a12'; x.lineWidth = 3;
@@ -3853,6 +3884,7 @@ function runMaze(host, opt) {
   const blocked = (nx, ny) => { for (const [ax, ay] of [[-R, -R * 0.3], [R, -R * 0.3], [-R, R], [R, R]]) if (solidAt(Math.floor(nx + ax), Math.floor(ny + ay))) return true; return false; };
   async function interact() {
     if (paused || timeUp || !near) return;
+    if (near.kind === 'player') { opt.duel(near.id); return; }
     if (near.kind === 'locked') { sfx('locked'); say(`${ic('lock')} 열쇠가 ${MZ.CHESTS}개 필요해요!<br><small>이 방의 보물상자를 모두 찾아요 (${near.keys}/${MZ.CHESTS})</small>`); return; }
     const nn = near;
     paused = true; keys.clear(); pad = { x: 0, y: 0 }; act.classList.add('hidden'); act._k = null;
@@ -3890,19 +3922,24 @@ function runMaze(host, opt) {
       if (hudK !== z + ':' + keysN) { hudK = z + ':' + keysN;
       $('#mzRoom', wrap).innerHTML = `${ic('door')} ${z + 1} / ${MZ.ZONES - 1}번 방`;
       $('#mzKey', wrap).innerHTML = `${ic('key')} 열쇠 ${keysN} / ${MZ.CHESTS}`; $('#mzKey', wrap).classList.toggle('on', keysN >= MZ.CHESTS);
-      $('#mzHint', wrap).textContent = keysN >= MZ.CHESTS ? '열쇠를 다 모았어요! 문으로 가요' : ({ maze: '미로 속', room: '방 안 물건 사이', cave: '동굴 속', river: '다리를 건너', garden: '' }[MZ_THEME[z].type] || '') + (MZ_THEME[z].dark ? ' 깜깜해요! 주변을 살피며' : '') + ' 보물상자(!)를 찾아 열쇠를 모아요'; }
-    } else if (hudK !== 'end') { hudK = 'end'; $('#mzRoom', wrap).innerHTML = `${ic('flag')} 탈출 정원`; $('#mzKey', wrap).innerHTML = `${ic('trophy')} 탈출!`; $('#mzHint', wrap).textContent = '모든 방을 통과했어요!'; }
-    const showAct = near && !paused && !timeUp, ak = showAct ? near.kind : '';
+      $('#mzHint', wrap).textContent = keysN >= MZ.CHESTS ? '열쇠를 다 모았어요! 문으로 가요' : ({ maze: '미로 속', room: '방 안 물건 사이', cave: '동굴 속', river: '다리를 건너', garden: '' }[mzTheme(z).type] || '') + (mzTheme(z).dark ? ' 깜깜해요! 주변을 살피며' : '') + ' 보물상자(!)를 찾아 열쇠를 모아요'; }
+    } else {
+      if (hudK !== 'end') { hudK = 'end'; $('#mzRoom', wrap).innerHTML = `${ic('flag')} 탈출 정원`; $('#mzKey', wrap).innerHTML = `${ic('trophy')} 탈출!`; $('#mzHint', wrap).textContent = opt.duel ? '친구에게 다가가 대결을 신청해 보세요! (랜덤 게임)' : '모든 방을 통과했어요!'; }
+      // 탈출 정원: 가까이 있는 친구에게 대결 신청
+      if (opt.duel && exited) { let best = 1.6; for (const id in others) { const o = others[id], d = Math.hypot(o.x - me.x, o.y - me.y); if (o.spr && d < best) { best = d; near = { kind: 'player', id, nick: o.nick }; } } }
+    }
+    const showAct = near && !paused && !timeUp, ak = showAct ? near.kind + (near.id || '') : '';
     if (act._k !== ak) { act._k = ak;
     act.classList.toggle('hidden', !showAct); act.classList.toggle('locked', !!(near && near.kind === 'locked'));
-    if (showAct) act.innerHTML = near.kind === 'chest' ? `${ic('key')} 보물상자 열기` : near.kind === 'door' ? `${ic('door')} 문 열기` : `${ic('lock')} 잠긴 문`; }
+    if (showAct) act.innerHTML = near.kind === 'chest' ? `${ic('key')} 보물상자 열기` : near.kind === 'door' ? `${ic('door')} 문 열기` : near.kind === 'player' ? `${ic('hand')} ${esc(near.nick || '친구')}에게 대결 신청` : `${ic('lock')} 잠긴 문`; }
     if (!exited && M.zoneOf[pty] && M.zoneOf[pty][ptx] === MZ.ZONES - 1 && got.has('d' + (MZ.ZONES - 2))) { exited = true; sfx('fanfare'); ban.classList.remove('small'); ban.innerHTML = `${ic('trophy')} 탈출 성공!`; ban.classList.remove('hidden'); msgT = 3.5; opt.onExit(); }
+    if (opt.gardenSend && exited && z >= MZ.ZONES - 1 && t - (me.gs || -9) > (Math.hypot(me.x - (me.gx || 0), me.y - (me.gy || 0)) > 0.05 ? 0.6 : 5)) { me.gs = t; me.gx = me.x; me.gy = me.y; opt.gardenSend(Math.round(me.x * 100) / 100, Math.round(me.y * 100) / 100); }
     if (opt.send && t - lastSend > (Math.hypot(me.x - sentX, me.y - sentY) > 0.3 ? 1.5 : 15)) { lastSend = t; sentX = me.x; sentY = me.y; opt.send({ x: Math.round(me.x * 10) / 10, y: Math.round(me.y * 10) / 10, z }); try { sessionStorage.setItem('rv_mzpos_' + ST.session.id, JSON.stringify({ x: me.x, y: me.y })); } catch (e) { } }
     for (const id in others) { const o = others[id]; o.x += (o.tx - o.x) * Math.min(1, dt * 3); o.y += (o.ty - o.y) * Math.min(1, dt * 3); }
     // 그리기
     const list = Object.values(others).filter(o => o.spr).sort((a, b) => a.y - b.y);
     if (g3) {
-      g3.render({ px: me.x, py: me.y, dir: me.dir, walk: moving ? me.walk : 0, bob: 0, got, t, zone: z, near: false, dark: !!(M.zoneOf[pty] && MZ_THEME[M.zoneOf[pty][ptx]] && MZ_THEME[M.zoneOf[pty][ptx]].dark),
+      g3.render({ px: me.x, py: me.y, dir: me.dir, walk: moving ? me.walk : 0, bob: 0, got, t, zone: z, near: false, dark: !!(M.zoneOf[pty] && M.zoneOf[pty][ptx] >= 0 && mzTheme(M.zoneOf[pty][ptx]).dark),
         list: list.map(o => ({ id: o.id, key: o.avKey, av: o.av, nick: o.nick, x: o.x, y: o.y })) });
     } else {
     const dpr = cv.width / Math.max(1, cv.clientWidth), vw = cv.width / dpr, vh = cv.height / dpr, zoom = vw < 600 ? 1.5 : 2.0; // 가까이 보기
@@ -3923,7 +3960,7 @@ function runMaze(host, opt) {
     x.fillStyle = 'rgba(0,0,0,.18)'; x.beginPath(); x.ellipse(me.x * T, me.y * T + 2, 13, 5, 0, 0, 7); x.fill();
     x.save(); x.translate(me.x * T, me.y * T - bob); if (me.dir < 0) x.scale(-1, 1); x.drawImage(sprMe, -21, -50, 42, 50); x.restore();
     mzNameTag(x, '나', me.x * T, me.y * T - 58, true);
-    if (MZ_THEME[z] && MZ_THEME[z].dark) { // 깜깜한 방: 내 주변만 보여요
+    if (mzTheme(z).dark) { // 깜깜한 방: 내 주변만 보여요
       const ZD = M.zones[z], gx = me.x * T, gy = me.y * T - 10, rr = 3.4 * T;
       const grd = x.createRadialGradient(gx, gy, rr * 0.55, gx, gy, rr);
       grd.addColorStop(0, 'rgba(12,8,22,0)'); grd.addColorStop(1, 'rgba(12,8,22,.9)');
@@ -3942,6 +3979,7 @@ function runMaze(host, opt) {
   raf = requestAnimationFrame(loop);
   if (window.__RV_TEST) window.__mzDbg = { get: () => ({ x: me.x, y: me.y, near, zone: zoneNow() }), tp: (tx, ty) => { me.x = tx; me.y = ty; } };
   return {
+    pause(v) { paused = !!v; keys.clear(); pad = { x: 0, y: 0 }; },
     setOthers(snap) {
       const seen = new Set();
       for (const [id, v] of Object.entries(snap || {})) {
@@ -4032,29 +4070,43 @@ function mountMaze(host, { timeLeft, start }) {
   const loadPlayers = async () => { try { (await DB.select('rv_player', { session_id: ST.session.id }, { cols: 'id,nickname,avatar' })).forEach(p => players[p.id] = p); } catch (e) { } };
   loadPlayers(); const lp = setInterval(loadPlayers, 60000);
   let game = null;
-  const sub = { close() { } }; // 렉을 줄이려고 미로 안에서는 다른 친구를 보여 주지 않아요 (내 위치는 선생님 화면에만 보내요)
+  // 렉을 줄이려고 미로 방 안에서는 다른 친구를 보여 주지 않고, 탈출 정원에 온 친구끼리만 서로 보여요
+  const gpos = {};
+  // 탈출한 학생만 정원 채널에 들어가요 (방 안에 있는 친구들은 메시지를 받지 않아 렉·전송량이 늘지 않음)
+  let gch = null; const openG = () => gch || (gch = DB.channel('garden_' + ST.session.id, m => { if (m && m.p && m.p !== ST.me.id && Number.isFinite(m.x) && Number.isFinite(m.y)) { gpos[m.p] = { x: m.x, y: m.y, t: Date.now() }; if (!players[m.p] && Date.now() - (openG.lp || 0) > 5000) { openG.lp = Date.now(); loadPlayers(); } } }));
+  if (prog.ex) openG();
+  const gIv = setInterval(() => { if (!gch) return; const snap = {}, now = Date.now(); for (const id in gpos) { if (now - gpos[id].t > 14000) delete gpos[id]; else snap[id] = [gpos[id].x, gpos[id].y]; } game && game.setOthers(snap); }, 250);
+  let lounge = null;
   game = runMaze(host, {
     avatar: ST.me.avatar, got: prog.got, exited: !!prog.ex, meId: ST.me.id, timeLeft, start,
     ask: st => escAsk(host, st, order), onExit,
     send: p => bc.send(Object.assign({ p: ST.me.id }, p)),
+    gardenSend: (x, y) => openG().send({ p: ST.me.id, x, y }),
+    duel: id => lounge && lounge.challenge(id),
     playerInfo: id => players[id]
   });
-  const lounge = mountLounge(host);
-  return { destroy() { game.destroy(); bc.close(); sub.close(); clearInterval(lp); lounge.destroy(); } };
+  lounge = mountLounge(host, { pause: v => game.pause(v), name: id => players[id] && players[id].nickname, avatar: id => players[id] && players[id].avatar });
+  return { destroy() { game.destroy(); bc.close(); gch && gch.close(); clearInterval(gIv); clearInterval(lp); lounge.destroy(); } };
 }
 
 /* ---------- 단계 화면 ---------- */
 function T_escape(main, stage, s) {
+  mzUseRooms(s.stage_data && s.stage_data.rooms);
   const NQ = mzStations().length;
   if (s.phase === 'ready') {
     let mins = (s.stage_data && s.stage_data.min) || ESCAPE_DEFAULT_MIN;
-    main.innerHTML = introCard(stage, `<p class="big-p">모두 <b>같은 미로 맵</b>에서 돌아다녀요. 방 ${MZ.ZONES - 1}개를 지나 탈출 정원으로!<br>방마다 숨은 <b>보물상자 ${MZ.CHESTS}개</b>에서 열쇠를 모아야 문 문제를 풀 수 있어요. (모두 ${NQ}문제, 단원이 골고루 섞임)</p>
+    let nRooms = 9; try { nRooms = +localStorage.getItem('rv_esc_rooms') || 9; } catch (e) { }
+    main.innerHTML = introCard(stage, `<p class="big-p">모두 <b>같은 미로 맵</b>에서 돌아다녀요. 방 9개 중에서 <b>무작위로 고른 방</b>을 지나 탈출 정원으로!<br>방마다 숨은 <b>보물상자 ${MZ.CHESTS}개</b>에서 열쇠를 모아야 문 문제를 풀 수 있어요. (방 하나에 ${MZ.CHESTS + 1}문제, 단원이 골고루 섞임)</p>
+      <div class="time-set"><span>${ic('door')} 방 수</span><button class="btn sec" id="rmM">−</button><b id="rmv">${nRooms}개</b><button class="btn sec" id="rmP">+</button><small id="rmq"></small></div>
       <div class="time-set"><span>${ic('clock')} 제한 시간</span><button class="btn sec" id="tmM">−</button><b id="tmv">${mins}분</b><button class="btn sec" id="tmP">+</button></div>
       <p class="big-p">문제 하나 한 번에 ${SCORE.escQ}점 (틀릴 때마다 −${SCORE.escWrong}, 최소 ${SCORE.escMin}) · 탈출 순서 보너스 1등 ${SCORE.exitFirst}점</p><button class="btn huge" id="go">${ic('play')} 방탈출 시작</button>`);
-    const upd = () => $('#tmv', main).textContent = mins + '분';
+    const upd = () => { $('#tmv', main).textContent = mins + '분'; $('#rmv', main).textContent = nRooms + '개'; $('#rmq', main).textContent = `(모두 ${nRooms * (MZ.CHESTS + 1)}문제)`; };
     $('#tmM', main).onclick = () => { mins = Math.max(3, mins - 1); upd(); };
     $('#tmP', main).onclick = () => { mins = Math.min(40, mins + 1); upd(); };
-    $('#go', main).onclick = () => setSession({ phase: 'play', stage_data: { start: Date.now(), min: mins } });
+    $('#rmM', main).onclick = () => { nRooms = Math.max(1, nRooms - 1); try { localStorage.setItem('rv_esc_rooms', nRooms); } catch (e) { } upd(); };
+    $('#rmP', main).onclick = () => { nRooms = Math.min(9, nRooms + 1); try { localStorage.setItem('rv_esc_rooms', nRooms); } catch (e) { } upd(); };
+    upd();
+    $('#go', main).onclick = () => setSession({ phase: 'play', stage_data: { start: Date.now(), min: mins, rooms: mzPickRooms(nRooms) } });
     return;
   }
   const start = (s.stage_data && s.stage_data.start) || Date.now();
@@ -4085,6 +4137,7 @@ function T_escape(main, stage, s) {
   update(); return { update };
 }
 function S_escape(main, stage, s) {
+  mzUseRooms(s.stage_data && s.stage_data.rooms);
   if (s.phase === 'ready') {
     main.innerHTML = introCard(stage, `<div class="howto"><div>${ic('up')} 방향키나 화면 버튼으로 미로를 돌아다녀요</div><div>${ic('key')} 보물상자(!)를 찾아 문제를 풀면 열쇠! 방마다 ${MZ.CHESTS}개</div><div>${ic('door')} 열쇠를 다 모아 문 앞에서 <b>스페이스</b>나 <b>문 열기</b></div><div>${ic('users')} 친구들도 같은 맵에 있어요</div><div>${ic('x')} 틀리면 5초 뒤 다른 문제 (점수가 조금 줄어요)</div><div>${ic('flag')} 탈출 정원까지 가면 성공!</div><div>${ic('hand')} 탈출하면 <b>탈출 라운지</b>에서 먼저 탈출한 친구에게 가위바위보 대결 신청! (이기면 +50, 지면 −50, 상대가 수락해야 시작)</div></div><p class="big-p">선생님이 시작하면 바로 시작돼요.</p>`);
     return;
@@ -4162,7 +4215,7 @@ function mz3D(cv, M, stat, opt) {
   let k = 0;
   for (let y = 0; y < M.H; y++) for (let x = 0; x < M.W; x++) if (M.g[y][x] === 1) {
     mtx.makeTranslation(x + 0.5, WALL_H / 2, y + 0.5); walls.setMatrixAt(k, mtx);
-    col.set(MZ_THEME[Math.max(0, M.zoneOf[y][x])].top); walls.setColorAt(k, col); k++;
+    col.set(mzTheme(Math.max(0, M.zoneOf[y][x])).top); walls.setColorAt(k, col); k++;
   }
   S.add(walls);
   // 가구: 바닥 그림을 윗면에 붙인 상자
@@ -4172,7 +4225,7 @@ function mz3D(cv, M, stat, opt) {
     // 윗면: 바닥 그림(하나뿐인 텍스처)의 해당 부분만 쓰도록 UV를 바꿈 — 예전엔 가구마다 큰 그림을 복사해 렉이 심했음
     const h = FH[f.kind] || 0.5, geo = new THREE.BoxGeometry(f.w - 0.08, h, f.h - 0.08), uv = geo.attributes.uv;
     for (let i = 8; i < 12; i++) uv.setXY(i, (f.x + uv.getX(i) * f.w) / M.W, 1 - (f.y + f.h) / M.H + uv.getY(i) * f.h / M.H);
-    const sideCol = MZ_THEME[Math.max(0, M.zoneOf[f.y][f.x])].wall;
+    const sideCol = mzTheme(Math.max(0, M.zoneOf[f.y][f.x])).wall;
     const side = sideMats[sideCol] || (sideMats[sideCol] = new THREE.MeshLambertMaterial({ color: new THREE.Color(sideCol).lerp(new THREE.Color(0xffffff), 0.25) }));
     const box = new THREE.Mesh(geo, [side, side, topMat, side, side, side]);
     box.position.set(f.x + f.w / 2, h / 2, f.y + f.h / 2); S.add(box);
@@ -4204,13 +4257,14 @@ function mz3D(cv, M, stat, opt) {
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.32, 20), shadowM); shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.01; S.add(shadow);
   const others = {};
   const camPos = new THREE.Vector3(), look = new THREE.Vector3();
+  const TAG_UP = (() => { const l = Math.hypot(7.0, 3.2); return [3.2 / l, 7.0 / l]; })(); // 카메라 화면의 위쪽 방향(높이, 뒤쪽)
   let first = true;
   function resize(w, h) { R.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); }
   function render(st) {
     const { px, py, dir, bob, got, t, zone, list, dark } = st;
     // 벽을 뚫어 보이지 않게 그림 판을 카메라 쪽으로 조금 당겨 세움
     me.spr.position.set(px, 0, py + 0.22); me.spr.renderOrder = 6; me.spr.userData.draw(st.walk > 0 ? poseWalk(Math.round(st.walk * 11 / 0.785) * 0.785, 1) : 'stand', dir < 0);
-    me.tag.position.set(px, 1.62, py + 0.22); shadow.position.set(px, 0.01, py);
+    me.tag.position.set(px, TAG_UP[0] * 1.36, py + 0.22 - TAG_UP[1] * 1.36); shadow.position.set(px, 0.01, py); // 이름표는 화면에서 머리 위에 오도록 카메라 위쪽 방향으로 올림
     chests.forEach(c => { const open = got.has(c.st); c.lid.rotation.x = open ? -1.1 : 0; c.lid.position.set(0, open ? 0.5 : 0.43, open ? -0.2 : 0); c.mark.visible = !open; c.mark.position.y = 0.95 + Math.sin(t * 3 + c.k) * 0.06; });
     doors.forEach(d => {
       const open = got.has('d' + d.z); d.g.visible = !open;
@@ -4222,7 +4276,7 @@ function mz3D(cv, M, stat, opt) {
       if (!O || O.key !== o.key) { if (O) { S.remove(O.spr); S.remove(O.tag); } O = others[o.id] = { key: o.key, spr: mzAvatarSprite(o.av, 1.0), tag: mzTextSprite(o.nick || '', { h: 0.26 }) }; O.spr.material.opacity = 0.85; S.add(O.spr); S.add(O.tag); }
       const mv = Math.hypot(o.x - (O.px ?? o.x), o.y - (O.py ?? o.y)); O.ph = (O.ph || 0) + (mv > 0.002 ? mv * 9 : 0); if (mv > 0.002 && Math.abs(o.x - O.px) > 0.002) O.fl = o.x < O.px; O.px = o.x; O.py = o.y;
       if (!O.t || t - O.t > 0.08) { O.t = t; O.spr.userData.draw(mv > 0.002 ? poseWalk(Math.round(O.ph / 0.785) * 0.785, 1) : 'stand', !!O.fl); }
-      O.spr.position.set(o.x, 0, o.y + 0.22); O.tag.position.set(o.x, 1.42, o.y + 0.22); O.tag.visible = Math.hypot(o.x - px, o.y - py) < 5;
+      O.spr.position.set(o.x, 0, o.y + 0.22); O.tag.position.set(o.x, TAG_UP[0] * 1.2, o.y + 0.22 - TAG_UP[1] * 1.2); O.tag.visible = Math.hypot(o.x - px, o.y - py) < 5;
     }
     for (const id in others) if (!seen.has(id)) { S.remove(others[id].spr); S.remove(others[id].tag); delete others[id]; }
     // 깜깜한 방: 주변만 밝게
@@ -4422,6 +4476,7 @@ function teleHowHtml(cfg) {
 
 /* ---------- 교사 ---------- */
 function T_tele(main, stage, s) {
+  mzUseRooms(null); // 그림 이어 그리기 속 방탈출은 방 9개 그대로
   const cfg = teleCfg(s), d = s.stage_data || {}, r = s.q_index || 0;
   if (s.phase === 'ready') {
     let c = Object.assign({}, cfg);
@@ -4608,6 +4663,7 @@ function T_tele(main, stage, s) {
 
 /* ---------- 학생 ---------- */
 function S_tele(main, stage, s) {
+  mzUseRooms(null);
   const cfg = teleCfg(s), d = s.stage_data || {}, r = s.q_index || 0, groups = d.groups || [];
   if (s.phase === 'ready') { main.innerHTML = introCard(stage, `<p class="big-p">곧 조를 나누고 그림 이어 그리기를 시작해요!<br>선생님 화면을 봐 주세요.</p>`); return; }
   if (s.phase === 'rules') {
@@ -5084,19 +5140,28 @@ function curlMatchView() {
         const from = V.last; V.last = st.no;
         for (let t = from; t < st.no; t++) {
           if (V.mine.has(t)) continue;
-          const rep = st.rep && st.rep.no === t ? st.rep : null;
-          if (V.rp && V.rp.no === t && V.rp.live) { if (rep && rep.f && rep.f.length >= V.rp.rep.f.length) { V.rp.rep.f = rep.f; V.rp.rep.o = rep.o; } V.rp.rep.final = true; V.rp.live = false; }
+          const rep = st.rep && st.rep.no === t ? st.rep : null, e = V.find(t);
+          if (e) { if (rep && rep.f && rep.f.length >= e.rep.f.length) { e.rep.f = rep.f; e.rep.o = rep.o; } e.rep.final = true; e.live = false; } // 실시간으로 받던 장면은 끝까지 보여 줌
           else if (rep && rep.f && rep.f.length) V.q.push({ no: t, live: false, by: rep.by, rep: { o: rep.o, f: rep.f, final: true }, t: 0, hist: [] });
         }
       }
       if (!V.busy()) V.stones = st.stones || [];
     },
+    find(no) { return [V.rp].concat(V.q).find(e => e && e.no === no); },
     ingest(msg) {
-      const st = V.st; if (!st || !msg || !msg.f || msg.no !== (st.no || 0) || V.mine.has(msg.no)) return;
+      // 다음 사람 돌은 내 화면의 차례 번호가 아직 안 바뀌었어도 받아 둠 (차례가 넘어갈 때 앞부분을 놓쳐 멈추던 문제)
+      const st = V.st; if (!st || !msg || !msg.f || msg.no < (st.no || 0) || V.mine.has(msg.no)) return;
       V.lastLive = performance.now();
-      if (V.rp && !(V.rp.live && V.rp.no === msg.no)) return;
-      if (!V.rp) { if (msg.start !== 0) return; V.rp = { no: msg.no, live: true, by: msg.by, rep: { o: msg.o, f: [], final: false }, t: 0, hist: [] }; }
-      if (V.rp.rep.f.length === msg.start) V.rp.rep.f.push(...msg.f);
+      let e = V.find(msg.no);
+      if (e && !e.live) return;
+      if (!e) {
+        [V.rp].concat(V.q).forEach(o => { if (o && o.live && o.no < msg.no) { o.live = false; o.rep.final = true; } }); // 앞 사람 장면은 다 받은 것으로
+        e = { no: msg.no, live: true, by: msg.by, base: msg.start, rep: { o: msg.o, f: [], final: false }, t: 0, hist: [] };
+        if (!V.rp) V.rp = e; else V.q.push(e);
+      }
+      const have = e.base + e.rep.f.length;
+      if (msg.start <= have) { const add = msg.f.slice(have - msg.start); if (add.length) e.rep.f.push(...add); }
+      else { e.rep.f.push(...msg.f); e.base = msg.start + msg.f.length - e.rep.f.length; } // 중간이 빠지면 건너뛰고 이어 보기
     },
     frame(dt) {
       if (!V.rp && V.q.length) V.rp = V.q.shift();
@@ -5446,6 +5511,7 @@ function S_curling(main, stage, s) {
     if (mode === 'practice') ensurePractice();
     simTick(dt);
     let draw = { stones: [] }, fi = null, hist = [], camGoal;
+    if (sim && sim.phase === 'end' && mode === 'match' && V && V.busy() && V.find(sim.throwNo + 1)) sim = null; // 다음 사람이 벌써 던지면 내 장면은 접고 바로 보여 줌
     const fr = (!sim || sim.phase === 'aim') && V && mode === 'match' ? V.frame(dt) : null;
     if (fr && sim && sim.phase === 'aim') sim = null;
     if (sim && !fr) {
@@ -5665,95 +5731,142 @@ function S_five(main, stage, s) {
 }
 
 /* =========================================================
-   탈출 라운지: 방탈출을 끝낸 학생끼리 가위바위보 대결
-   신청 → 상대가 수락해야 시작. 이기면 +, 지면 − (점수는 작게)
+   탈출 라운지: 탈출 정원에서 돌아다니다가 가까운 친구에게 대결 신청
+   상대가 수락해야 시작(거절 가능). 게임은 5가지 중 무작위 1:1 대결
+   이기면 +, 지면 − (점수는 작게)
    ========================================================= */
-const DUEL = { PTS: 50, MAX: 10, PICK: 8, ASK: 15 };
-function mountLounge(after) {
-  const box = document.createElement('div'); box.className = 'lounge hidden';
-  after.insertAdjacentElement('afterend', box);
+const DUEL = { PTS: 50, MAX: 10, PICK: 8, ASK: 15, INTRO: 3 };
+const DUEL_GAMES = {
+  rps: { n: '가위바위보', how: '가위·바위·보 중 하나를 골라요', lim: 8 },
+  react: { n: '반응 속도 대결', how: '버튼이 초록색으로 바뀌면 최대한 빨리 눌러요! (먼저 누르면 실격)', lim: 10 },
+  math: { n: '빠른 계산 대결', how: '계산 답을 먼저 맞히는 사람이 이겨요', lim: 12 },
+  quiz: { n: '과학 퀴즈 대결', how: '같은 문제! 정답을 더 빨리 맞히면 이겨요', lim: 20 },
+  tap: { n: '5초 연타 대결', how: '5초 동안 버튼을 최대한 많이 눌러요', lim: 5 }
+};
+function duelMake(game, seed) {
+  const r = mzRand(seed), o = {};
+  if (game === 'react') o.wait = 1.5 + r() * 2.5;
+  if (game === 'math') { const a = 12 + Math.floor(r() * 80), b = 5 + Math.floor(r() * 40), plus = r() < 0.6, ans = plus ? a + b : a - b; o.q = `${a} ${plus ? '+' : '−'} ${b} = ?`; const set = new Set([ans]); while (set.size < 4) set.add(ans + (Math.floor(r() * 21) - 10 || 11)); o.opts = [...set].sort(() => r() - 0.5).map(String); o.a = o.opts.indexOf(String(ans)); }
+  if (game === 'quiz') { const pool = Q_BANK.filter(q => !q.img && q.q.length < 70 && q.opts.every(x => x.length < 30)); const q = pool[Math.floor(r() * pool.length)] || Q_BANK[0]; const idx = q.opts.map((_, i) => i).sort(() => r() - 0.5); o.q = q.q; o.opts = idx.map(i => q.opts[i]); o.a = idx.indexOf(q.a); }
+  return o;
+}
+function duelJudge(game, a, b) {
+  if (game === 'rps') return rpsJudge(a, b);
+  const ok = v => !!(v && v.ok);
+  if (game === 'tap') { const x = (a && a.n) || 0, y = (b && b.n) || 0; return x > y ? 1 : x < y ? -1 : 0; }
+  if (ok(a) !== ok(b)) return ok(a) ? 1 : -1;
+  if (!ok(a)) return 0;
+  return a.ms < b.ms ? 1 : a.ms > b.ms ? -1 : 0;
+}
+function mountLounge(host, api = {}) {
+  const box = document.createElement('div'); box.className = 'lg-pop hidden';
+  host.appendChild(box);
   const me = ST.me.id, sid = ST.session.id;
-  let alive = true, escaped = new Set(), seen = {}, names = {}, avs = {}, duel = null, incoming = null, sent = null, lastHtml = '';
+  let alive = true, duel = null, incoming = null, sent = null, lastHtml = '', paused = false;
+  const nm = id => (api.name && api.name(id)) || '친구';
   const myCount = () => ST.myAnswers.filter(a => a.stage === 'lounge').length;
   const ch = DB.channel('lounge_' + sid, msg => onMsg(msg));
   const send = m => ch.send(Object.assign({ from: me }, m));
-  const refresh = async () => {
-    if (!alive) return;
-    if (!myAnswer('escape', 'exit')) { box.classList.add('hidden'); return; }
-    box.classList.remove('hidden');
-    try {
-      const ex = await DB.select('rv_answer', { session_id: sid, stage: 'escape', qid: 'exit' }, { cols: 'player_id' });
-      escaped = new Set(ex.map(a => a.player_id));
-      const need = [...escaped].filter(id => !names[id]);
-      if (need.length) (await DB.select('rv_player', { session_id: sid }, { cols: 'id,nickname,avatar' })).forEach(p => { names[p.id] = p.nickname; avs[p.id] = p.avatar; });
-    } catch (e) { }
-    send({ t: 'here', busy: !!(duel || incoming || sent) });
+  const setPause = v => { if (v !== paused) { paused = v; api.pause && api.pause(v); } };
+  function challenge(id) {
+    if (!myAnswer('escape', 'exit') || duel || incoming || sent) return;
+    if (myCount() >= DUEL.MAX) { toast('대결은 ' + DUEL.MAX + '번까지 할 수 있어요'); return; }
+    const keys = Object.keys(DUEL_GAMES), game = keys[Math.floor(Math.random() * keys.length)];
+    sent = { id: Math.random().toString(36).slice(2, 10), to: id, at: Date.now(), game, seed: Math.floor(Math.random() * 1e9) };
+    send({ t: 'req', id: sent.id, to: id, game, seed: sent.seed }); sfx('pop'); draw();
+  }
+  function startDuel(id, opp, game, seed) {
+    duel = { id, opp, game, seed, d: duelMake(game, seed), mine: undefined, theirs: undefined, oppLocked: false, shown: false, res: null, t0: Date.now() / 1000, taps: 0, goAt: 0, foul: false };
+    duel.playAt = duel.t0 + DUEL.INTRO; duel.end = duel.playAt + DUEL_GAMES[game].lim;
+    sent = null; sfx('stage'); draw();
+  }
+  const playing = () => duel && duel.res == null && Date.now() / 1000 >= duel.playAt;
+  function done(v) { // 내 결과 확정
+    if (!duel || duel.mine !== undefined) return;
+    duel.mine = v; sfx('pop');
+    if (duel.game === 'rps') { send({ t: 'lock', id: duel.id, to: duel.opp }); maybeShow(); }
+    else { duel.shown = true; send({ t: 'show', id: duel.id, to: duel.opp, v }); finish(); }
     draw();
-  };
-  const online = () => [...escaped].filter(id => id !== me && seen[id] && Date.now() - seen[id].t < 15000);
+  }
+  function maybeShow() { if (duel && duel.game === 'rps' && duel.mine !== undefined && duel.oppLocked && !duel.shown) { duel.shown = true; send({ t: 'show', id: duel.id, to: duel.opp, v: duel.mine }); } }
+  async function finish() {
+    if (!duel || duel.res != null || duel.mine === undefined || duel.theirs === undefined) return;
+    const j = duelJudge(duel.game, duel.mine, duel.theirs); duel.res = j; draw();
+    sfx(j > 0 ? 'fanfare' : j < 0 ? 'lose' : 'reveal');
+    await submitAnswer('lounge', 'd_' + duel.id, `${DUEL_GAMES[duel.game].n} ${j > 0 ? '승' : j < 0 ? '패' : '무'} vs ${nm(duel.opp)}`, j > 0, j > 0 ? DUEL.PTS : j < 0 ? -DUEL.PTS : 0);
+  }
+  const fmtRes = (g, v) => g === 'rps' ? rpsFace(v) : g === 'tap' ? `<b class="lg-num">${(v && v.n) || 0}번</b>` : v && v.ok ? `<b class="lg-num">${(v.ms / 1000).toFixed(2)}초</b>` : `<b class="lg-num bad">${v && v.foul ? '실격' : '실패'}</b>`;
+  function gameHtml() {
+    const g = duel.game, d = duel.d;
+    if (duel.mine !== undefined) return `<p class="big-p">끝! 상대를 기다리는 중... <b class="lgCd"></b></p>`;
+    if (g === 'rps') return `<p class="big-p">무엇을 낼까요? <b class="lgCd"></b>초</p>${rpsButtons('lgB')}`;
+    if (g === 'react') return `<button class="btn huge lg-react" id="lgR">기다려요...</button><p class="small-p">초록색 <b>지금!</b>이 되면 눌러요</p>`;
+    if (g === 'tap') return `<button class="btn huge lg-tap" id="lgT">연타! <b id="lgTn">0</b></button><p class="big-p"><b class="lgCd"></b>초</p>`;
+    return `<div class="lg-q">${esc(d.q).replace(/\n/g, '<br>')}</div><div class="lg-opts">${d.opts.map((o, i) => `<button class="btn lg-o" data-o="${i}">${esc(o)}</button>`).join('')}</div><p class="small-p"><b class="lgCd"></b>초</p>`;
+  }
   function draw() {
     if (!alive) return;
-    let h;
+    let h = '';
     if (duel) {
-      const opp = duel.opp, j = duel.res;
-      h = `<div class="lg-duel"><h3>${ic('hand')} ${esc(names[opp] || '친구')} 님과 대결!</h3>
-        ${duel.res == null ? (duel.mine ? `<p class="big-p">냈어요: ${RPS_BY[duel.mine][2]} — 상대를 기다리는 중... <b class="lgCd"></b></p>` : `<p class="big-p">무엇을 낼까요? <b class="lgCd"></b>초</p>${rpsButtons('lgB')}`)
-          : `<div class="rps-card"><div class="rps-side ${j > 0 ? 'win' : j < 0 ? 'lose' : 'draw'}"><b>나</b>${rpsFace(duel.mine)}</div><span class="vs">VS</span><div class="rps-side ${j < 0 ? 'win' : j > 0 ? 'lose' : 'draw'}"><b>${esc(names[opp] || '친구')}</b>${rpsFace(duel.theirs)}</div></div>
-            <div class="res-big ${j > 0 ? 'good' : j < 0 ? 'bad' : ''}">${j > 0 ? `이겼어요! +${DUEL.PTS}` : j < 0 ? `졌어요 −${DUEL.PTS}` : '비겼어요 (0점)'}</div><button class="btn" id="lgOk">확인</button>`}</div>`;
+      const G = DUEL_GAMES[duel.game], now = Date.now() / 1000;
+      h = `<div class="lg-duel"><h3>${ic('hand')} ${esc(nm(duel.opp))} 님과 <b>${G.n}</b>!</h3>`;
+      if (duel.res != null) { const j = duel.res;
+        h += `<div class="rps-card"><div class="rps-side ${j > 0 ? 'win' : j < 0 ? 'lose' : 'draw'}"><b>나</b>${fmtRes(duel.game, duel.mine)}</div><span class="vs">VS</span><div class="rps-side ${j < 0 ? 'win' : j > 0 ? 'lose' : 'draw'}"><b>${esc(nm(duel.opp))}</b>${fmtRes(duel.game, duel.theirs)}</div></div>
+          <div class="res-big ${j > 0 ? 'good' : j < 0 ? 'bad' : ''}">${j > 0 ? `이겼어요! +${DUEL.PTS}` : j < 0 ? `졌어요 −${DUEL.PTS}` : '비겼어요 (0점)'}</div><button class="btn" id="lgOk">확인</button>`; }
+      else if (now < duel.playAt) h += `<p class="big-p">${G.how}</p><div class="lg-count lgPre"></div>`;
+      else h += gameHtml();
+      h += '</div>';
     } else if (incoming) {
-      h = `<div class="lg-duel ask"><h3>${ic('hand')} <b>${esc(names[incoming.from] || '친구')}</b> 님이 가위바위보 대결을 신청했어요!</h3><p>이기면 +${DUEL.PTS}점, 지면 −${DUEL.PTS}점</p><div class="row center"><button class="btn green" id="lgAcc">${ic('check')} 수락</button><button class="btn sec" id="lgDec">${ic('x')} 거절</button></div></div>`;
-    } else {
-      const list = online(), left = DUEL.MAX - myCount();
-      h = `<h3>${ic('trophy')} 탈출 라운지 <small>탈출한 친구와 보너스 가위바위보 · 이기면 +${DUEL.PTS}, 지면 −${DUEL.PTS} · 남은 대결 ${Math.max(0, left)}번</small></h3>
-        ${sent ? `<p class="big-p">${esc(names[sent.to] || '친구')} 님의 수락을 기다리는 중... <button class="btn sec small" id="lgCancel">취소</button></p>` : ''}
-        <div class="lg-list">${list.length ? list.map(id => `<div class="lg-p">${avs[id] ? avatarImg(avs[id], 40, 49) : ''}<b>${esc(names[id] || '?')}</b>${seen[id].busy ? '<small>대결 중</small>' : `<button class="btn small" data-duel="${id}" ${sent || left <= 0 ? 'disabled' : ''}>대결 신청</button>`}</div>`).join('') : '<p class="small-p">아직 라운지에 다른 친구가 없어요. 친구가 탈출하면 여기에 보여요!</p>'}</div>`;
+      h = `<div class="lg-duel ask"><h3>${ic('hand')} <b>${esc(nm(incoming.from))}</b> 님이 대결을 신청했어요!</h3><p class="big-p">게임: <b>${DUEL_GAMES[incoming.game] ? DUEL_GAMES[incoming.game].n : '랜덤 게임'}</b><br>이기면 +${DUEL.PTS}점, 지면 −${DUEL.PTS}점 · 남은 대결 ${Math.max(0, DUEL.MAX - myCount())}번</p><div class="row center"><button class="btn green" id="lgAcc">${ic('check')} 수락</button><button class="btn sec" id="lgDec">${ic('x')} 거절</button></div></div>`;
+    } else if (sent) {
+      h = `<div class="lg-duel"><p class="big-p">${esc(nm(sent.to))} 님에게 <b>${DUEL_GAMES[sent.game].n}</b> 대결을 신청했어요. 수락을 기다리는 중... <button class="btn sec small" id="lgCancel">취소</button></p></div>`;
     }
-    const cd = () => { const el = $('.lgCd', box); if (el && duel) el.textContent = Math.max(0, Math.ceil(duel.end - Date.now() / 1000)); };
-    if (h === lastHtml) { cd(); return; } lastHtml = h; box.innerHTML = h; cd();
-    $$('[data-duel]', box).forEach(b => b.onclick = () => { if (myCount() >= DUEL.MAX) return toast('대결은 ' + DUEL.MAX + '번까지 할 수 있어요'); sent = { id: Math.random().toString(36).slice(2, 10), to: b.dataset.duel, at: Date.now() }; send({ t: 'req', id: sent.id, to: sent.to }); sfx('pop'); draw(); });
+    box.classList.toggle('hidden', !h); setPause(!!(duel || incoming));
+    tickUi();
+    if (h === lastHtml) return; lastHtml = h; box.innerHTML = h; tickUi();
     const c = $('#lgCancel', box); if (c) c.onclick = () => { send({ t: 'cancel', id: sent.id, to: sent.to }); sent = null; draw(); };
-    const acc = $('#lgAcc', box); if (acc) acc.onclick = () => { const r = incoming; incoming = null; if (myCount() >= DUEL.MAX) { send({ t: 'dec', id: r.id, to: r.from }); toast('대결은 ' + DUEL.MAX + '번까지 할 수 있어요'); draw(); return; } send({ t: 'acc', id: r.id, to: r.from }); startDuel(r.id, r.from); };
+    const acc = $('#lgAcc', box); if (acc) acc.onclick = () => { const r = incoming; incoming = null; if (myCount() >= DUEL.MAX) { send({ t: 'dec', id: r.id, to: r.from }); toast('대결은 ' + DUEL.MAX + '번까지 할 수 있어요'); draw(); return; } send({ t: 'acc', id: r.id, to: r.from }); startDuel(r.id, r.from, r.game, r.seed); };
     const dec = $('#lgDec', box); if (dec) dec.onclick = () => { send({ t: 'dec', id: incoming.id, to: incoming.from }); incoming = null; draw(); };
-    $$('#lgB .rps-b', box).forEach(b => b.onclick = () => { if (!duel || duel.mine) return; duel.mine = b.dataset.k; sfx('pop'); send({ t: 'lock', id: duel.id, to: duel.opp }); maybeShow(); draw(); });
+    $$('#lgB .rps-b', box).forEach(b => b.onclick = () => playing() && done(b.dataset.k));
+    $$('.lg-o', box).forEach(b => b.onclick = () => { if (!playing()) return; const ms = Math.round((Date.now() / 1000 - duel.playAt) * 1000); done({ ok: +b.dataset.o === duel.d.a, ms, pick: +b.dataset.o }); });
+    const rb = $('#lgR', box); if (rb) rb.onpointerdown = e => { e.preventDefault(); if (!playing()) return; const now = Date.now() / 1000, go = duel.playAt + duel.d.wait; if (now < go) done({ ok: false, foul: true, ms: 99999 }); else done({ ok: true, ms: Math.round((now - go) * 1000) }); };
+    const tb = $('#lgT', box); if (tb) tb.onpointerdown = e => { e.preventDefault(); if (!playing() || duel.mine !== undefined) return; duel.taps++; const n = $('#lgTn', box); if (n) n.textContent = duel.taps; };
     const ok = $('#lgOk', box); if (ok) ok.onclick = () => { duel = null; draw(); };
   }
-  function startDuel(id, opp) { duel = { id, opp, mine: null, theirs: null, oppLocked: false, shown: false, res: null, end: Date.now() / 1000 + DUEL.PICK }; sent = null; sfx('stage'); draw(); }
-  function maybeShow() { if (duel && duel.mine && duel.oppLocked && !duel.shown) { duel.shown = true; send({ t: 'show', id: duel.id, to: duel.opp, k: duel.mine }); } }
-  async function finish() {
-    if (!duel || duel.res != null || !duel.mine || !duel.theirs) return;
-    const j = rpsJudge(duel.mine, duel.theirs); duel.res = j; draw();
-    sfx(j > 0 ? 'fanfare' : j < 0 ? 'lose' : 'reveal');
-    await submitAnswer('lounge', 'd_' + duel.id, `${j > 0 ? '승' : j < 0 ? '패' : '무'} vs ${names[duel.opp] || ''}`, j > 0, j > 0 ? DUEL.PTS : j < 0 ? -DUEL.PTS : 0);
+  function tickUi() { // 숫자·색처럼 자주 바뀌는 부분만 고치기
+    if (!duel) return;
+    const now = Date.now() / 1000, cd = $('.lgCd', box), pre = $('.lgPre', box);
+    if (pre) pre.textContent = Math.max(1, Math.ceil(duel.playAt - now));
+    if (cd) cd.textContent = Math.max(0, Math.ceil(duel.end - now));
+    const rb = $('#lgR', box); if (rb && duel.mine === undefined) { const go = now >= duel.playAt + duel.d.wait; if (rb._go !== go) { rb._go = go; rb.textContent = go ? '지금!' : '기다려요...'; rb.classList.toggle('go', go); if (go) sfx('tick'); } }
   }
   function onMsg(m) {
-    if (!alive || !m || !m.from || m.from === me) return;
-    if (m.t === 'here') { seen[m.from] = { t: Date.now(), busy: !!m.busy }; if (!duel && !incoming) draw(); return; }
-    if (m.to !== me) return;
+    if (!alive || !m || !m.from || m.from === me || m.to !== me) return;
     if (m.t === 'req') {
-      if (duel || incoming || sent || !myAnswer('escape', 'exit')) { send({ t: 'dec', id: m.id, to: m.from, busy: 1 }); return; }
-      incoming = { id: m.id, from: m.from, at: Date.now() }; sfx('coin'); draw();
+      if (duel || incoming || sent || !myAnswer('escape', 'exit') || !DUEL_GAMES[m.game]) { send({ t: 'dec', id: m.id, to: m.from, busy: 1 }); return; }
+      incoming = { id: m.id, from: m.from, at: Date.now(), game: m.game, seed: m.seed }; sfx('coin'); draw();
     } else if (m.t === 'cancel') { if (incoming && incoming.id === m.id) { incoming = null; draw(); } }
-    else if (m.t === 'acc') { if (sent && sent.id === m.id) startDuel(m.id, m.from); }
+    else if (m.t === 'acc') { if (sent && sent.id === m.id) startDuel(m.id, m.from, sent.game, sent.seed); }
     else if (m.t === 'dec') { if (sent && sent.id === m.id) { sent = null; toast(m.busy ? '상대가 지금 다른 일을 하고 있어요' : '상대가 대결을 거절했어요'); draw(); } }
     else if (m.t === 'lock') { if (duel && duel.id === m.id) { duel.oppLocked = true; maybeShow(); } }
-    else if (m.t === 'show') { if (duel && duel.id === m.id && duel.mine && RPS_BY[m.k]) { duel.theirs = m.k; if (!duel.shown) maybeShow(); finish(); } }
+    else if (m.t === 'show') { if (duel && duel.id === m.id && duel.theirs === undefined) { duel.theirs = duel.game === 'rps' ? (RPS_BY[m.v] ? m.v : null) : m.v; if (duel.game === 'rps' && !duel.shown) maybeShow(); finish(); } }
     else if (m.t === 'gone') { if (duel && duel.id === m.id && duel.res == null) { toast('상대가 자리를 떠서 대결이 취소됐어요'); duel = null; draw(); } if (incoming && incoming.id === m.id) { incoming = null; draw(); } }
   }
-  // 시간 처리: 신청 15초, 고르기 8초 (못 고르면 취소)
   const tick = setInterval(() => {
     if (!alive) return;
-    const now = Date.now();
+    const now = Date.now(), s = now / 1000;
     if (sent && now - sent.at > DUEL.ASK * 1000) { send({ t: 'cancel', id: sent.id, to: sent.to }); sent = null; toast('상대가 응답하지 않았어요'); draw(); }
     if (incoming && now - incoming.at > DUEL.ASK * 1000) { incoming = null; draw(); }
     if (duel && duel.res == null) {
-      if (now / 1000 > duel.end + 4) { if (!duel.mine || !duel.theirs) { toast('시간 안에 둘 다 내지 못해서 대결이 취소됐어요'); duel = null; } }
+      if (s >= duel.end && duel.mine === undefined) done(duel.game === 'tap' ? { ok: true, n: duel.taps } : duel.game === 'rps' ? null : { ok: false, ms: 99999 }); // 시간 끝
+      if (s > duel.end + 5 && duel.theirs === undefined) { toast('상대의 결과가 오지 않아 대결이 취소됐어요'); duel = null; }
       draw();
     }
-  }, 500);
-  refresh(); const iv = setInterval(refresh, 5000);
+  }, 100);
   return {
+    challenge,
     destroy() {
-      alive = false; clearInterval(iv); clearInterval(tick);
+      alive = false; clearInterval(tick); setPause(false);
       if (duel && duel.res == null) send({ t: 'gone', id: duel.id, to: duel.opp });
       if (sent) send({ t: 'cancel', id: sent.id, to: sent.to });
       if (incoming) send({ t: 'dec', id: incoming.id, to: incoming.from, busy: 1 });
