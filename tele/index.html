@@ -1609,7 +1609,8 @@ const LOCAL_MODE = !CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY || !window.supaba
 function dbError(msg, code) { const e = new Error(msg); e.code = code; return e; }
 
 const SupaDB = () => {
-  const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { realtime: { params: { eventsPerSecond: 20 } } });
+  // 브라우저가 예전 조회 결과를 저장해 두고 다시 쓰지 않게(cache: 'no-store') — 새 방을 열었는데 '아직 안 열렸어요'가 뜨던 문제
+  const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { realtime: { params: { eventsPerSecond: 20 } }, global: { fetch: (u, o) => fetch(u, Object.assign({}, o, { cache: 'no-store' })) } });
   const apply = (q, eq) => { for (const [k, v] of Object.entries(eq || {})) q = q.eq(k, v); return q; };
   return {
     async select(table, eq, opt = {}) {
@@ -2067,8 +2068,8 @@ async function studentEnter(no, cls) {
 }
 
 function waitForSession(no, cls) {
-  app().innerHTML = `<div class="card narrow center"><div class="spin">${ic('clock')}</div><h2>${cls}반 게임이 아직 열리지 않았어요</h2><p class="big-p">선생님이 게임을 열면 자동으로 들어가요.</p>
-    <div class="diag"><div>학번 <b>${esc(no)}</b> → <b>${cls}반</b> 게임을 찾는 중</div><div>연결된 서버: <b>${esc(serverTag())}</b></div>
+  app().innerHTML = `<div class="card narrow center"><div class="spin">${ic('clock')}</div><h2>${APP.title} ${cls}반 게임이 아직 열리지 않았어요</h2><p class="big-p">선생님이 게임을 열면 자동으로 들어가요.</p>
+    <div class="diag"><div>학번 <b>${esc(no)}</b> → <b>${APP.title} ${cls}반</b> 게임을 찾는 중</div><small>선생님 화면 제목이 다르면(예: 텔레스테이션 / 과학 총정리 대작전) 주소를 다시 확인하세요.</small><div>연결된 서버: <b>${esc(serverTag())}</b></div>
     ${LOCAL_MODE ? `<div class="err">이 기기는 체험 모드라 선생님 게임에 들어갈 수 없어요. 선생님께 말씀하세요. (config.js 설정 필요)</div>` : '<small>선생님 화면의 반 번호, 서버 이름과 같은지 확인하세요.</small>'}</div><button class="btn sec" id="back">${ic('back')} 처음으로</button></div>`;
   let stop = false;
   $('#back').onclick = () => { stop = true; startScreen(); };
@@ -4323,6 +4324,8 @@ function teleChain(group, r, mode) {
   return [...Array(steps).keys()].map(i => ({ i, actor: order[i % n], kind: kind(i) }));
 }
 const teleQid = (r, g, i) => `t:${r}:${g}:${i}`;
+/* 이 방에서 이미 한 판 번호 다음 (교사 화면에서만 씀) */
+function teleNextRound() { let m = -1; for (const a of (TC.answers || [])) { if (a.stage !== 'tele') continue; const k = /^(?:t|ts):(\d+)/.exec(a.qid); if (k) m = Math.max(m, +k[1]); } return m + 1; }
 function teleParse(row) { try { return JSON.parse(row.answer); } catch (e) { return null; } }
 
 /* ---------- 그림판 ---------- */
@@ -4478,9 +4481,12 @@ function T_tele(main, stage, s) {
     let c = Object.assign({}, cfg);
     const N = () => activePlayers().filter(p => p.avatar).length;
     let gc = Math.min(teleMaxGroups(N()), c.groups || teleMaxGroups(N()));
+    let keepScore = TC._teleKeep !== false;
     const sizesTxt = () => { const n = N(), g = Math.max(1, Math.min(teleMaxGroups(n), gc)), lo = Math.floor(n / g), hi = Math.ceil(n / g); return n ? `(조마다 ${lo === hi ? lo : lo + '~' + hi}명)` : '(아직 학생이 없어요)'; };
     const draw = () => {
-      main.innerHTML = introCard(stage, `<p class="big-p">조를 자동으로 나누고, 조마다 과학 단어를 그림으로 이어 전해요. 자기 차례가 아닐 때는 <b>방탈출</b>(방 9개: 미로, 도서관, 동굴, 버섯 마을, 용암 다리, 바닷가, 실험실, 꽃 미로, 깜깜한 금고)을 해요.<br><small>방탈출 문제 한 번에 맞히면 ${SCORE.escQ}점 · 탈출 순서 보너스 1등 ${SCORE.exitFirst}점 · 탈출하면 라운지에서 친구와 대결</small></p>
+      const nb = teleNextRound();
+      main.innerHTML = introCard(stage, `${nb ? `<div class="notice">${ic('sparkle')}<div><b>같은 방에서 한 판 더!</b> ${nb + 1}번째 판으로 새 제시어가 나와요. 조는 지금 들어와 있는 학생으로 새로 짜요.
+          <div class="row" style="margin-top:8px"><span>점수:</span><button class="chip ${keepScore ? 'on' : ''}" data-ks="1">${ic('check')} 그대로 이어 하기</button><button class="chip ${keepScore ? '' : 'on'}" data-ks="0">${ic('sparkle')} 모두 0점부터 다시</button></div></div></div>` : ''}<p class="big-p">조를 자동으로 나누고, 조마다 과학 단어를 그림으로 이어 전해요. 자기 차례가 아닐 때는 <b>방탈출</b>(방 9개: 미로, 도서관, 동굴, 버섯 마을, 용암 다리, 바닷가, 실험실, 꽃 미로, 깜깜한 금고)을 해요.<br><small>방탈출 문제 한 번에 맞히면 ${SCORE.escQ}점 · 탈출 순서 보너스 1등 ${SCORE.exitFirst}점 · 탈출하면 라운지에서 친구와 대결</small></p>
         <div class="tele-set">
           <div><span>조 수</span><button class="btn sec" id="gm">−</button><b>${gc}개 조</b><button class="btn sec" id="gp">+</button><small>${sizesTxt()}</small></div>
           <div><span>그리기 시간</span><button class="btn sec" data-k="draw" data-d="-10">−</button><b>${fmtDur(c.draw)}</b><button class="btn sec" data-k="draw" data-d="10">+</button></div>
@@ -4489,17 +4495,26 @@ function T_tele(main, stage, s) {
           <div><span>방식</span><button class="chip ${c.mode === 'alt' ? 'on' : ''}" data-mode="alt">그림 → 맞히기 번갈아</button><button class="chip ${c.mode === 'all' ? 'on' : ''}" data-mode="all">모두 그리고 마지막만 맞히기</button></div>
         </div>
         <p class="big-p">지금 ${activePlayers().length}명 · 한 조는 5명 이상, 조끼리 인원 차이는 최대 1명<br><small>조마다 첫 번째 사람이 동시에 그리기 시작하고, 다 그리면 방탈출로 돌아가요. 그리기 시간은 게임 중에도 바꿀 수 있어요.</small></p>
-        <button class="btn huge" id="go">${ic('warn')} 규칙 안내 화면 띄우기</button>`);
+        <button class="btn huge" id="go">${nb ? `${ic('play')} 한 판 더 시작` : `${ic('warn')} 규칙 안내 화면 띄우기`}</button>`);
       $('#gm', main).onclick = () => { gc = Math.max(1, gc - 1); draw(); };
       $('#gp', main).onclick = () => { if (gc >= teleMaxGroups(N())) { toast('한 조에 5명 이상이어야 해서 더 늘릴 수 없어요'); return; } gc++; draw(); };
       $$('[data-k]', main).forEach(b => b.onclick = () => { const k = b.dataset.k, lim = { draw: [20, 300], guess: [10, 90], rounds: [1, 3] }[k]; c[k] = Math.max(lim[0], Math.min(lim[1], c[k] + +b.dataset.d)); draw(); });
       $$('[data-mode]', main).forEach(b => b.onclick = () => { c.mode = b.dataset.mode; draw(); });
-      $('#go', main).onclick = () => {
+      $$('[data-ks]', main).forEach(b => b.onclick = () => { keepScore = TC._teleKeep = b.dataset.ks === '1'; draw(); });
+      $('#go', main).onclick = async () => {
+        if (nb && !keepScore) {
+          if (!(await confirmBox('모든 학생의 점수를 0점으로 되돌리고 새로 시작할까요?<br>(학생과 캐릭터, 방탈출 진행은 그대로예요)'))) return;
+          try { await DB.update('rv_answer', { session_id: TC.session.id }, { points: 0 }); TC.answers.forEach(a => a.points = 0); toast('점수를 0점으로 되돌렸어요', 'good'); }
+          catch (e) { toast('점수를 되돌리지 못했어요. 인터넷 연결을 확인하세요', 'bad'); return; }
+          TC._teleKeep = true;
+        }
         c.groups = gc; const groups = teleMakeGroups(activePlayers().filter(p => p.avatar), gc);
         if (!groups.length || !groups[0].length) { toast('참가한 학생이 없어요', 'bad'); return; }
-        const used = new Set(), words = [];
+        // 이미 한 판이 있으면 그다음 번호부터 (같은 방에서 한 판 더 — 예전 그림과 섞이지 않게)
+        const base = teleNextRound(), old = (d.words || []).slice(0, base), used = new Set(old.flat().filter(v => v != null)), words = Array.from({ length: base }, (_, k) => old[k] || null);
         for (let rr = 0; rr < c.rounds; rr++) words.push(groups.map(() => { const pool = TELE_WORDS.map((_, k) => k).filter(k => !used.has(k) && teleWordOn(k)); const k = pool[Math.floor(Math.random() * pool.length)]; used.add(k); return k; }));
-        setSession({ phase: 'rules', q_index: 0, stage_data: { cfg: c, groups, words, rs: [] } });
+        const c2 = Object.assign({}, c, { rounds: base + c.rounds });
+        setSession({ phase: base ? 'play' : 'rules', q_index: base, stage_data: { cfg: c2, groups, words, rs: base ? Object.assign([], { [base]: Date.now() }) : [] } });
       };
     };
     draw(); return;
@@ -4653,8 +4668,10 @@ function T_tele(main, stage, s) {
     drawGroup(); return;
   }
   // end
-  main.innerHTML = `<div class="card center"><div class="intro-icon">${ic('pencil')}</div><h1>그림 이어 그리기 끝!</h1><p class="big-p">조 점수가 순위에 더해졌어요.</p>${nextStageBtn()}</div>`;
+  main.innerHTML = `<div class="card center"><div class="intro-icon">${ic('pencil')}</div><h1>그림 이어 그리기 끝!</h1><p class="big-p">조 점수가 순위에 더해졌어요.</p>
+    <div class="row center"><button class="btn huge blue" id="again">${ic('sparkle')} 같은 방에서 한 판 더</button>${nextStageBtn()}</div></div>`;
   bindNextStage(main);
+  $('#again', main).onclick = () => setSession({ phase: 'ready', stage_data: { cfg: Object.assign({}, cfg, { rounds: 1 }), words: d.words || [] } });
 }
 
 /* ---------- 학생 ---------- */
