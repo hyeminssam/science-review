@@ -787,6 +787,11 @@ div.opt { cursor: default; }
 .lg-num { font: 34px Jua, sans-serif; } .lg-num.bad { color: #e5484d; }
 @media (max-width: 600px) { .lg-pop h3 { font-size: 20px; } .lg-q { font-size: 20px; } .lg-o { font-size: 18px; } .lg-opts { grid-template-columns: 1fr; } }
 
+/* 미로 위 내 점수 */
+.mz-score { background: #fff3c4 !important; }
+.mz-score.pop { animation: scPop .6s ease; }
+@keyframes scPop { 0% { transform: scale(1); } 40% { transform: scale(1.25); background: #ffd43b; } 100% { transform: scale(1); } }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1716,6 +1721,13 @@ const LocalDB = () => {
         if (h && h !== await pinHash(args.old_pin || '')) return 'wrong';
         localStorage.setItem('rvlocal_teacher', await pinHash(args.new_pin)); return 'ok';
       }
+      if (fn === 'rv_clear_old') { // 체험 모드: 지난 게임 지우기
+        if (h && h !== await pinHash(args.pin || '')) return -1;
+        const gone = new Set(load('rv_session').filter(s => s.class_no >= args.lo && s.class_no <= args.hi && s.id !== args.keep).map(s => s.id));
+        save('rv_session', load('rv_session').filter(s => !gone.has(s.id)));
+        for (const t of ['rv_player', 'rv_answer', 'rv_match']) save(t, load(t).filter(r => !gone.has(r.session_id)));
+        return gone.size;
+      }
       throw dbError('unknown rpc');
     },
     async update(table, eq, patch) {
@@ -2121,9 +2133,9 @@ async function tryAutoResume() {
   if (!saved) return false;
   try {
     const [p] = await DB.select('rv_player', { id: saved.playerId });
-    if (!p || p.token !== saved.token || p.kicked) return false;
+    if (!p || p.token !== saved.token || p.kicked) { localStorage.removeItem('rv_me'); return false; }
     const [s] = await DB.select('rv_session', { id: p.session_id });
-    if (!s || !s.active) return false;
+    if (!s || !s.active || s.class_no < APP.clsOff || s.class_no > APP.clsOff + 99) { localStorage.removeItem('rv_me'); return false; } // 끝난 게임·다른 게임 기록은 지움
     studentResume(s, p); return true;
   } catch (e) { return false; }
 }
@@ -2343,6 +2355,7 @@ function customizeScreen(main) {
 /* =========================================================
    선생님
    ========================================================= */
+let TC_PIN = ''; // 지난 기록 지우기에 쓰는 선생님 비밀번호 (이 창에서만 기억, 저장하지 않음)
 const TC = { session: null, players: [], answers: [], matches: [], unsubs: [], key: '', panel: null, ov: new Set() };
 
 async function teacherLogin() {
@@ -2365,7 +2378,7 @@ async function teacherLogin() {
   const go = async () => {
     $('#ok').disabled = true; $('#err').textContent = '';
     try {
-      if (await DB.rpc('rv_teacher_check', { pin: $('#pin').value })) { sessionStorage.setItem('rv_teacher', '1'); classSelect(); return; }
+      if (await DB.rpc('rv_teacher_check', { pin: $('#pin').value })) { TC_PIN = $('#pin').value; sessionStorage.setItem('rv_teacher', '1'); classSelect(); return; }
       $('#err').textContent = '비밀번호가 맞지 않아요.';
     } catch (e) { $('#err').textContent = '연결에 문제가 있어요. 다시 눌러 주세요.'; }
     $('#ok').disabled = false; $('#pin').select();
@@ -2394,7 +2407,7 @@ function teacherSetPin(first) {
     $('#ok').disabled = true;
     try {
       const r = await DB.rpc('rv_teacher_set', { old_pin: old, new_pin: n1 });
-      if (r === 'ok') { toast('비밀번호를 저장했어요', 'good'); sessionStorage.setItem('rv_teacher', '1'); classSelect(); return; }
+      if (r === 'ok') { TC_PIN = n1; toast('비밀번호를 저장했어요', 'good'); sessionStorage.setItem('rv_teacher', '1'); classSelect(); return; }
       $('#err').textContent = r === 'wrong' ? '지금 비밀번호가 맞지 않아요.' : r === 'short' ? '6자 이상으로 정해 주세요.' : '저장하지 못했어요.';
     } catch (e) { $('#err').textContent = '연결에 문제가 있어요. 다시 눌러 주세요.'; }
     $('#ok').disabled = false;
@@ -2427,6 +2440,32 @@ function dbErrorCard(e, retry, back) {
     <div class="row end"><button class="btn sec" id="eBack">${ic('back')} 뒤로</button><button class="btn" id="eRetry">${ic('refresh')} 다시 시도</button></div></div>`;
   $('#eBack').onclick = back; $('#eRetry').onclick = retry;
 }
+/* 새 게임을 열 때 이 게임(총정리 / 텔레스테이션)의 지난 기록을 모두 정리
+   1) 다른 방은 모두 끝난 상태로 → 같은 기기를 쓰던 앞 반 학생 기록으로 들어가지 않음
+   2) 지난 게임 기록 지우기(clear-old.sql을 실행해 두었을 때) */
+async function clearOldGames(keepId) {
+  const lo = APP.clsOff + 1, hi = APP.clsOff + 99;
+  try {
+    const act = await DB.select('rv_session', { active: true });
+    for (const r of act) if (r.id !== keepId && r.class_no >= lo && r.class_no <= hi) await DB.update('rv_session', { id: r.id }, { active: false, updated_at: nowIso() });
+  } catch (e) { console.warn(e); }
+  if (!TC_PIN) TC_PIN = await askPin();
+  if (!TC_PIN) return;
+  try {
+    const n = await DB.rpc('rv_clear_old', { pin: TC_PIN, keep: keepId, lo, hi });
+    if (n === -1) { TC_PIN = ''; toast('비밀번호가 맞지 않아 지난 기록은 지우지 못했어요', 'bad'); }
+    else if (n > 0) toast(`지난 게임 기록 ${n}개를 지웠어요`, 'good');
+  } catch (e) { console.warn(e); toast('지난 기록 지우기를 쓰려면 Supabase에서 clear-old.sql을 한 번 실행해 주세요', 'bad'); }
+}
+function askPin() {
+  return new Promise(res => {
+    const m = modal(`<h2>${ic('key')} 선생님 비밀번호</h2><p class="big-p">지난 게임 기록을 지우려면 비밀번호를 한 번 더 넣어 주세요.</p><input class="big" id="apin" type="password" autocomplete="current-password"><div class="row end"><button class="btn sec" data-n>건너뛰기</button><button class="btn" data-y>확인</button></div>`, { onClose: () => res('') });
+    const inp = m.el.querySelector('#apin'); setTimeout(() => inp.focus(), 50);
+    const ok = () => { const v = inp.value; m.el.parentNode.remove(); res(v); };
+    m.el.querySelector('[data-y]').onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
+    m.el.querySelector('[data-n]').onclick = () => { m.el.parentNode.remove(); res(''); };
+  });
+}
 async function classMenu(cls) {
   app().innerHTML = `<div class="card narrow center"><h2>${cls}반</h2><p class="big-p">불러오는 중...</p></div>`;
   let sess;
@@ -2438,11 +2477,11 @@ async function classMenu(cls) {
   $('#back').onclick = classSelect;
   if (sess) $('#cont').onclick = () => openTeacher(sess).catch(e => dbErrorCard(e, () => classMenu(cls), classSelect));
   $('#new').onclick = async () => {
-    if (sess && !(await confirmBox('진행 중인 게임을 끝내고 새 게임을 열까요?<br>(이전 점수는 이어지지 않아요)'))) return;
+    if (!(await confirmBox(`새 게임을 열까요?<br><b>지난 게임 기록(모든 반의 학생·점수·그림)은 모두 지워져요.</b>${sess ? '<br>지금 진행 중인 게임도 끝나요.' : ''}`))) return;
     $('#new').disabled = true;
     try {
-      await DB.update('rv_session', { class_no: cls + APP.clsOff, active: true }, { active: false, updated_at: nowIso() });
       const s = await DB.insert('rv_session', { class_no: cls + APP.clsOff, stage: 'lobby', phase: 'ready', q_index: 0, stage_data: {}, active: true, updated_at: nowIso() });
+      await clearOldGames(s.id);
       await openTeacher(s);
     } catch (e) { dbErrorCard(e, () => classMenu(cls), classSelect); }
   };
@@ -4082,8 +4121,11 @@ function mountMaze(host, { timeLeft, start }) {
     duel: id => lounge && lounge.challenge(id),
     playerInfo: id => players[id]
   });
+  // 내 점수를 미로 위에 실시간으로 (대결·문제 점수가 바로 반영)
+  const scEl = document.createElement('span'); scEl.className = 'pill mz-score'; const q = $('.mz-quest', host); if (q) q.appendChild(scEl);
+  let lastSc = null; const scIv = setInterval(() => { const v = myScore(); if (v !== lastSc) { if (lastSc !== null) { scEl.classList.remove('pop'); void scEl.offsetWidth; scEl.classList.add('pop'); } lastSc = v; scEl.innerHTML = `${ic('star')} ${v.toLocaleString()}점`; } }, 300);
   lounge = mountLounge(host, { pause: v => game.pause(v), name: id => players[id] && players[id].nickname, avatar: id => players[id] && players[id].avatar });
-  return { destroy() { game.destroy(); bc.close(); gch && gch.close(); clearInterval(gIv); clearInterval(lp); lounge.destroy(); } };
+  return { destroy() { game.destroy(); clearInterval(scIv); bc.close(); gch && gch.close(); clearInterval(gIv); clearInterval(lp); lounge.destroy(); } };
 }
 
 /* ---------- 단계 화면 ---------- */
@@ -5748,7 +5790,7 @@ function S_five(main, stage, s) {
    상대가 수락해야 시작(거절 가능). 게임은 5가지 중 무작위 1:1 대결
    이기면 +, 지면 − (점수는 작게)
    ========================================================= */
-const DUEL = { PTS: 50, MAX: 10, PICK: 8, ASK: 15, INTRO: 3 };
+const DUEL = { PTS: 50, MAX: Infinity, PICK: 8, ASK: 15, INTRO: 3 }; // 대결 횟수 제한 없음
 const DUEL_GAMES = {
   rps: { n: '가위바위보', how: '가위·바위·보 중 하나를 골라요', lim: 8 },
   react: { n: '반응 속도 대결', how: '버튼이 초록색으로 바뀌면 최대한 빨리 눌러요! (먼저 누르면 실격)', lim: 10 },
@@ -5806,7 +5848,9 @@ function mountLounge(host, api = {}) {
     if (!duel || duel.res != null || duel.mine === undefined || duel.theirs === undefined) return;
     const j = duelJudge(duel.game, duel.mine, duel.theirs); duel.res = j; draw();
     sfx(j > 0 ? 'fanfare' : j < 0 ? 'lose' : 'reveal');
-    await submitAnswer('lounge', 'd_' + duel.id, `${DUEL_GAMES[duel.game].n} ${j > 0 ? '승' : j < 0 ? '패' : '무'} vs ${nm(duel.opp)}`, j > 0, j > 0 ? DUEL.PTS : j < 0 ? -DUEL.PTS : 0);
+    const did = duel.id;
+    await submitAnswer('lounge', 'd_' + did, `${DUEL_GAMES[duel.game].n} ${j > 0 ? '승' : j < 0 ? '패' : '무'} vs ${nm(duel.opp)}`, j > 0, j > 0 ? DUEL.PTS : j < 0 ? -DUEL.PTS : 0);
+    draw(); // 반영된 점수 바로 보여 주기
   }
   const fmtRes = (g, v) => g === 'rps' ? rpsFace(v) : g === 'tap' ? `<b class="lg-num">${(v && v.n) || 0}번</b>` : v && v.ok ? `<b class="lg-num">${(v.ms / 1000).toFixed(2)}초</b>` : `<b class="lg-num bad">${v && v.foul ? '실격' : '실패'}</b>`;
   function gameHtml() {
@@ -5825,17 +5869,18 @@ function mountLounge(host, api = {}) {
       h = `<div class="lg-duel"><h3>${ic('hand')} ${esc(nm(duel.opp))} 님과 <b>${G.n}</b>!</h3>`;
       if (duel.res != null) { const j = duel.res;
         h += `<div class="rps-card"><div class="rps-side ${j > 0 ? 'win' : j < 0 ? 'lose' : 'draw'}"><b>나</b>${fmtRes(duel.game, duel.mine)}</div><span class="vs">VS</span><div class="rps-side ${j < 0 ? 'win' : j > 0 ? 'lose' : 'draw'}"><b>${esc(nm(duel.opp))}</b>${fmtRes(duel.game, duel.theirs)}</div></div>
-          <div class="res-big ${j > 0 ? 'good' : j < 0 ? 'bad' : ''}">${j > 0 ? `이겼어요! +${DUEL.PTS}` : j < 0 ? `졌어요 −${DUEL.PTS}` : '비겼어요 (0점)'}</div><button class="btn" id="lgOk">확인</button>`; }
+          <div class="res-big ${j > 0 ? 'good' : j < 0 ? 'bad' : ''}">${j > 0 ? `이겼어요! +${DUEL.PTS}` : j < 0 ? `졌어요 −${DUEL.PTS}` : '비겼어요 (0점)'}</div><p class="big-p">내 점수 <b class="lgMy">${myScore().toLocaleString()}</b>점</p><button class="btn" id="lgOk">확인</button>`; }
       else if (now < duel.playAt) h += `<p class="big-p">${G.how}</p><div class="lg-count lgPre"></div>`;
       else h += gameHtml();
       h += '</div>';
     } else if (incoming) {
-      h = `<div class="lg-duel ask"><h3>${ic('hand')} <b>${esc(nm(incoming.from))}</b> 님이 대결을 신청했어요!</h3><p class="big-p">게임: <b>${DUEL_GAMES[incoming.game] ? DUEL_GAMES[incoming.game].n : '랜덤 게임'}</b><br>이기면 +${DUEL.PTS}점, 지면 −${DUEL.PTS}점 · 남은 대결 ${Math.max(0, DUEL.MAX - myCount())}번</p><div class="row center"><button class="btn green" id="lgAcc">${ic('check')} 수락</button><button class="btn sec" id="lgDec">${ic('x')} 거절</button></div></div>`;
+      h = `<div class="lg-duel ask"><h3>${ic('hand')} <b>${esc(nm(incoming.from))}</b> 님이 대결을 신청했어요!</h3><p class="big-p">게임: <b>${DUEL_GAMES[incoming.game] ? DUEL_GAMES[incoming.game].n : '랜덤 게임'}</b><br>이기면 +${DUEL.PTS}점, 지면 −${DUEL.PTS}점 · 지금 내 점수 <b>${myScore().toLocaleString()}점</b></p><div class="row center"><button class="btn green" id="lgAcc">${ic('check')} 수락</button><button class="btn sec" id="lgDec">${ic('x')} 거절</button></div></div>`;
     } else if (sent) {
       h = `<div class="lg-duel"><p class="big-p">${esc(nm(sent.to))} 님에게 <b>${DUEL_GAMES[sent.game].n}</b> 대결을 신청했어요. 수락을 기다리는 중... <button class="btn sec small" id="lgCancel">취소</button></p></div>`;
     }
     box.classList.toggle('hidden', !h); setPause(!!(duel || incoming));
     tickUi();
+    const my = $('.lgMy', box); if (my) my.textContent = myScore().toLocaleString();
     if (h === lastHtml) return; lastHtml = h; box.innerHTML = h; tickUi();
     const c = $('#lgCancel', box); if (c) c.onclick = () => { send({ t: 'cancel', id: sent.id, to: sent.to }); sent = null; draw(); };
     const acc = $('#lgAcc', box); if (acc) acc.onclick = () => { const r = incoming; incoming = null; if (myCount() >= DUEL.MAX) { send({ t: 'dec', id: r.id, to: r.from }); toast('대결은 ' + DUEL.MAX + '번까지 할 수 있어요'); draw(); return; } send({ t: 'acc', id: r.id, to: r.from }); startDuel(r.id, r.from, r.game, r.seed); };
